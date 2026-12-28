@@ -68,6 +68,8 @@ Then fill in `.env`:
 | `SESSION_SECRET`                                                    | At least 32 random characters: `openssl rand -base64 48`                                                     |
 | `VITE_ENABLE_GPS_SIM`                                               | `true`, for the simulated drive                                                                              |
 
+**The map can look different from my video**, because I use my own Google map ID. For the 3D view, create a map ID in Google Cloud for a JavaScript vector map with tilt and rotation, and set it as `VITE_GOOGLE_MAP_ID`. Without it the app uses the demo map of Google, and everything else works the same.
+
 The database passwords work as they are. To change them, do it before the first `docker compose up`, in the four URLs too.
 
 ```sh

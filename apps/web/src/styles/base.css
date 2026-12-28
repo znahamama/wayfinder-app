@@ -1,0 +1,910 @@
+/*
+ * Base styles: elements, focus, motion, the layout shell and the ui/ primitives.
+ * Every value comes from tokens.css. Element rules skip Google's map (.gm-style), whose
+ * controls keep Google's own look.
+ */
+
+/* Reset */
+*:where(:not(.gm-style *)),
+*:where(:not(.gm-style *))::before,
+*:where(:not(.gm-style *))::after {
+  box-sizing: border-box;
+}
+/* Hidden means hidden: a component's own display rule must not show it again. */
+[hidden]:where(:not(.gm-style *)) {
+  display: none !important;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--wf-canvas);
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Headings and text: weight 500 for titles and numbers, 400 for text. No other weights. */
+h1 {
+  margin: 0 0 var(--wf-space-4);
+  font: var(--wf-weight-medium) var(--wf-type-title) var(--wf-font);
+}
+h2,
+h3,
+h4 {
+  margin: var(--wf-space-6) 0 var(--wf-space-2);
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+p {
+  margin: var(--wf-space-2) 0;
+}
+strong,
+b,
+th,
+dd,
+summary {
+  font-weight: var(--wf-weight-medium);
+}
+small {
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+a {
+  color: var(--wf-accent);
+  text-underline-offset: 2px;
+}
+ul,
+ol {
+  padding-left: var(--wf-space-5);
+}
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: var(--wf-space-1) var(--wf-space-2);
+  border-bottom: var(--wf-border);
+  text-align: left;
+}
+details > summary {
+  min-height: var(--wf-target);
+  padding: var(--wf-space-3) 0;
+  cursor: pointer;
+}
+
+/* Form controls */
+label {
+  color: var(--wf-ink);
+}
+input:where(:not([type='checkbox'], [type='radio']):not(.gm-style *)),
+select:where(:not(.gm-style *)),
+textarea:where(:not(.gm-style *)) {
+  min-height: var(--wf-target);
+  padding: 10px var(--wf-space-3);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-input);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+  font: inherit;
+  transition: border-color var(--wf-duration) ease;
+}
+input:where(:not([type='checkbox'], [type='radio']):not(.gm-style *)),
+textarea:where(:not(.gm-style *)) {
+  border: var(--wf-field-border);
+}
+textarea {
+  resize: vertical;
+}
+input:where(:not([type='checkbox'], [type='radio'])):hover,
+select:hover,
+textarea:hover {
+  border-color: var(--wf-ink-2);
+}
+::placeholder {
+  color: var(--wf-placeholder);
+  opacity: 1;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  margin: 0 var(--wf-space-2) 0 0;
+  vertical-align: middle;
+  accent-color: var(--wf-accent);
+}
+
+/* Buttons: the secondary look by default. 48 px tall. */
+button:where(:not(.gm-style *)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wf-space-2);
+  min-height: var(--wf-button-height);
+  padding: 0 var(--wf-space-4);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-input);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-body) var(--wf-font);
+  cursor: pointer;
+  transition:
+    background-color var(--wf-duration) ease,
+    border-color var(--wf-duration) ease;
+}
+button:where(:not(.gm-style *)):hover:not(:disabled) {
+  border-color: var(--wf-ink-2);
+}
+button:where(:not(.gm-style *)):disabled {
+  background: var(--wf-track);
+  color: var(--wf-placeholder);
+  cursor: not-allowed;
+}
+/* Pressed: at once, without a transition. */
+button:where(:not(.gm-style *)):active:not(:disabled) {
+  opacity: 0.7;
+  transition: none;
+}
+.wf-button--primary {
+  border-color: var(--wf-accent);
+  background: var(--wf-accent);
+  color: var(--wf-surface);
+}
+.wf-button--primary:hover:not(:disabled) {
+  border-color: var(--wf-ink);
+  background: color-mix(in srgb, var(--wf-accent) 88%, var(--wf-ink));
+}
+.wf-button--primary:disabled {
+  border-color: var(--wf-line);
+}
+.wf-button--destructive {
+  border-color: var(--wf-danger);
+  color: var(--wf-danger);
+}
+.wf-button--destructive:hover:not(:disabled) {
+  border-color: var(--wf-danger);
+  background: var(--wf-canvas);
+}
+.wf-button--destructive:disabled {
+  border-color: var(--wf-line);
+}
+/* Waiting for an answer: the button's own colours, quieter. Its size and words stay. */
+button[aria-busy='true']:where(:not(.gm-style *)):disabled {
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+  cursor: progress;
+  opacity: 0.6;
+}
+button.wf-button--primary[aria-busy='true']:disabled {
+  border-color: var(--wf-accent);
+  background: var(--wf-accent);
+  color: var(--wf-surface);
+}
+button.wf-button--destructive[aria-busy='true']:disabled {
+  border-color: var(--wf-danger);
+  color: var(--wf-danger);
+}
+.wf-icon-button {
+  width: var(--wf-target);
+  min-height: var(--wf-target);
+  height: var(--wf-target);
+  padding: 0;
+}
+
+/* Focus: a visible 2 px accent ring on everything focusable. */
+:focus-visible {
+  outline: var(--wf-focus-width) solid var(--wf-accent);
+  outline-offset: var(--wf-focus-offset);
+}
+
+/* After a click there is no frame, wherever the focus goes from there (ui/inputMode.ts). */
+:root[data-pointer] :focus-visible {
+  outline: none;
+}
+
+/*
+ * Every scrollbar of the app is thin and quiet, without a track, and ends before the round corners of
+ * its box. Google's own parts keep theirs.
+ */
+:where(:not(.gm-style, .gm-style *))::-webkit-scrollbar {
+  width: var(--wf-scrollbar);
+  height: var(--wf-scrollbar);
+}
+:where(:not(.gm-style, .gm-style *))::-webkit-scrollbar-track {
+  margin: var(--wf-scroll-end, 0);
+  background: transparent;
+}
+:where(:not(.gm-style, .gm-style *))::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-scroll-thumb) content-box;
+}
+:where(:not(.gm-style, .gm-style *))::-webkit-scrollbar-corner {
+  background: transparent;
+}
+/* A browser without these. Together with them, Chrome would use only this. */
+@supports not selector(::-webkit-scrollbar) {
+  :where(:not(.gm-style, .gm-style *)) {
+    scrollbar-color: var(--wf-scroll-thumb) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+/* Dialogs float, so they get the soft shadow. */
+dialog {
+  --wf-scroll-end: var(--wf-radius-panel);
+  width: min(28rem, calc(100vw - 2 * var(--wf-space-4)));
+  padding: var(--wf-panel-padding);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-panel);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+  box-shadow: var(--wf-shadow-float);
+}
+dialog h2 {
+  margin-top: 0;
+}
+dialog::backdrop {
+  background: color-mix(in srgb, var(--wf-ink) 40%, transparent);
+}
+
+/* Layout shell. 1024 px and up: a panel of 400 px, and the map to the edges. */
+.wf-shell {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'header header'
+    'panel map';
+  height: 100vh;
+  height: 100dvh;
+  background: var(--wf-canvas);
+}
+.wf-shell-header {
+  grid-area: header;
+  min-width: 0;
+}
+.wf-shell-panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* A scrollbar that comes or goes never changes the width of the content. */
+  scrollbar-gutter: stable;
+  padding: var(--wf-panel-padding);
+  padding-bottom: 0;
+}
+.wf-shell-panel-body {
+  flex: 1 0 auto;
+  padding-bottom: var(--wf-panel-padding);
+}
+.wf-shell-map {
+  grid-area: map;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  /* To the edges with square corners, which cut nothing off. Only a tablet's own bars take room:
+     Google's logo and terms are at the bottom. */
+  margin: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+  overflow: hidden;
+  background: var(--wf-track);
+}
+/* Without a map the message fills the frame with its own surface and border. */
+.wf-shell-map:has(.map-unavailable) {
+  background: none;
+}
+/* The sticky action slot: the bottom of the panel. */
+.wf-shell-action {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2);
+  margin: 0 calc(-1 * var(--wf-panel-padding));
+  padding: var(--wf-space-3) var(--wf-panel-padding);
+  border-top: var(--wf-border);
+  background: var(--wf-canvas);
+}
+
+/* 768 to 1023 px: the same split with a 360 px panel and an inset map. */
+@media (max-width: 1023px) {
+  .wf-shell {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+  .wf-shell-map {
+    margin: var(--wf-space-3);
+    /* 12 px at the bottom: a 20 px corner cuts into the end of Google's attribution text. */
+    border-radius: var(--wf-radius-panel) var(--wf-radius-panel) var(--wf-radius-input)
+      var(--wf-radius-input);
+  }
+}
+
+/*
+ * From 768 px, for a trip, History and Preferences: the map fills the window and the panel floats over
+ * it. The two share one cell of the grid, the panel above. Its widths and the breakpoints are also in
+ * ui/breakpoints.ts. The panel stops above Google's logo, which is at the bottom left of the map.
+ */
+@media (min-width: 768px) {
+  .wf-shell--floating {
+    /* A second guard: nothing in here makes the page longer than the window. */
+    overflow: clip;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'stage';
+  }
+  .wf-shell--floating > .wf-shell-map {
+    grid-area: stage;
+    /* A stacking context of its own, below the panel: nothing in the map can lie over the panel, as
+       the message for a missing key did, which has a z-index. */
+    z-index: 0;
+    margin: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+    border-radius: 0;
+  }
+  .wf-shell--floating > .wf-shell-panel {
+    --wf-panel-gap: 12px;
+    grid-area: stage;
+    position: relative;
+    z-index: 1;
+    width: 360px;
+    margin: var(--wf-panel-gap) 0 calc(48px + env(safe-area-inset-bottom))
+      calc(var(--wf-panel-gap) + env(safe-area-inset-left));
+    padding: 0;
+    /* Only the body scrolls. */
+    overflow: visible;
+    scrollbar-gutter: auto;
+    border-radius: var(--wf-radius-floating);
+    /* Solid: no name on the map shines through the text. */
+    background: var(--wf-surface);
+    box-shadow: var(--wf-shadow-panel);
+  }
+  .wf-shell--floating .wf-shell-panel-body {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    --wf-scroll-end: var(--wf-radius-floating);
+    padding: var(--wf-space-5) var(--wf-space-6);
+    border-radius: var(--wf-radius-floating);
+  }
+  /* The message in place of a map: in the part that the panel leaves free. */
+  .wf-shell--floating .map-unavailable,
+  .wf-shell--floating .wf-shell-map > .error-banner {
+    border-width: 0;
+    margin: 0;
+    padding-left: calc(360px + 2 * var(--wf-space-6));
+  }
+  .wf-shell--floating .wf-shell-map > .error-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    border-radius: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .wf-shell--floating > .wf-shell-panel {
+    --wf-panel-gap: 16px;
+    width: 400px;
+    margin-bottom: calc(52px + env(safe-area-inset-bottom));
+  }
+  .wf-shell--floating .map-unavailable,
+  .wf-shell--floating .wf-shell-map > .error-banner {
+    padding-left: calc(400px + 2 * var(--wf-space-6));
+  }
+}
+@media (min-width: 1280px) {
+  .wf-shell--floating > .wf-shell-panel {
+    width: 440px;
+  }
+  .wf-shell--floating .map-unavailable,
+  .wf-shell--floating .wf-shell-map > .error-banner {
+    padding-left: calc(440px + 2 * var(--wf-space-6));
+  }
+}
+/*
+ * From 768 px, on Start: the map fills the window. The title, one card and the examples stand in the
+ * middle of it. The panel is a layer over the map that lets the pointer through. Only its parts take
+ * it. It ends 40 px above the bottom of the map, so that nothing reaches Google's logo and terms.
+ */
+@media (min-width: 768px) {
+  .wf-shell--start {
+    overflow: clip;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'stage';
+  }
+  .wf-shell--start > .wf-shell-map {
+    grid-area: stage;
+    /* Below the composer, with all that is in it. */
+    z-index: 0;
+    margin: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+    border-radius: 0;
+  }
+  .wf-shell--start > .wf-shell-panel {
+    grid-area: stage;
+    z-index: 1;
+    margin: 0 env(safe-area-inset-right) calc(40px + env(safe-area-inset-bottom))
+      env(safe-area-inset-left);
+    padding: 0;
+    overflow: visible;
+    scrollbar-gutter: auto;
+    background: none;
+    pointer-events: none;
+  }
+  /* One column down to the card, which takes the height that is left and scrolls. */
+  .wf-shell--start .wf-shell-panel-body,
+  .wf-shell--start .panel,
+  .wf-shell--start .wf-planning-page,
+  .wf-shell--start .wf-planning {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+  }
+  .wf-shell--start .wf-shell-action {
+    display: none;
+  }
+  /* A notice between the links and the card. */
+  .wf-shell--start .panel > :not(.wf-panel-header, .wf-planning-page),
+  .wf-shell--start .wf-planning-page > .notice {
+    flex: none;
+    max-width: var(--wf-composer-width);
+    pointer-events: auto;
+  }
+  /* The message in place of a map: in the part that the card leaves free. */
+  .wf-shell--start .map-unavailable,
+  .wf-shell--start .wf-shell-map > .error-banner {
+    height: 100%;
+    margin: 0;
+    padding-left: calc(50% + var(--wf-composer-width) / 2 + var(--wf-space-6));
+    border-width: 0;
+    border-radius: 0;
+  }
+  .wf-shell--start .wf-shell-map > .error-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: var(--wf-space-6);
+    /* The name of the missing key is longer than the space beside the card. */
+    overflow-wrap: anywhere;
+  }
+}
+@media (min-width: 768px) and (max-width: 1191px) {
+  .wf-shell--start .map-unavailable,
+  .wf-shell--start .wf-shell-map > .error-banner {
+    /* The card is at the left, 20 px from the edge. */
+    padding-left: calc(var(--wf-composer-width) + 20px + var(--wf-space-6));
+  }
+}
+/* With a route the card is where the panel is, and so is what is free beside it. */
+@media (min-width: 1024px) {
+  .wf-shell--start:has(.wf-start-stage--route) .map-unavailable,
+  .wf-shell--start:has(.wf-start-stage--route) .wf-shell-map > .error-banner {
+    padding-left: calc(400px + 2 * var(--wf-space-6));
+  }
+  .wf-shell--start .wf-planning-page:has(> * > .wf-start-stage--route) > .notice {
+    align-self: flex-start;
+    max-width: 400px;
+    margin-left: var(--wf-space-5);
+  }
+}
+@media (min-width: 1280px) {
+  .wf-shell--start:has(.wf-start-stage--route) .map-unavailable,
+  .wf-shell--start:has(.wf-start-stage--route) .wf-shell-map > .error-banner {
+    padding-left: calc(440px + 2 * var(--wf-space-6));
+  }
+  .wf-shell--start .wf-planning-page:has(> * > .wf-start-stage--route) > .notice {
+    max-width: 440px;
+  }
+}
+/* On a tablet nothing is free beside the card, which goes to the top: the message is below it. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wf-shell--start .map-unavailable,
+  .wf-shell--start .wf-shell-map > .error-banner {
+    align-items: flex-end;
+    padding: 0 var(--wf-space-6) 56px;
+  }
+  .wf-shell--start .map-unavailable {
+    align-items: center;
+    justify-content: flex-end;
+  }
+}
+/* From planning to the saved trip: the same layer, with a card as wide as the floating panel. */
+@media (min-width: 768px) {
+  .wf-planning-live {
+    --wf-planning-card: 360px;
+  }
+  .wf-shell--planning .map-unavailable,
+  .wf-shell--planning .wf-shell-map > .error-banner {
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--wf-space-6) 0 calc(360px + 2 * var(--wf-space-6));
+  }
+}
+@media (min-width: 1024px) {
+  .wf-planning-live {
+    --wf-planning-card: 400px;
+  }
+  .wf-shell--planning .map-unavailable,
+  .wf-shell--planning .wf-shell-map > .error-banner {
+    padding-left: calc(400px + 2 * var(--wf-space-6));
+  }
+}
+@media (min-width: 1280px) {
+  .wf-planning-live {
+    --wf-planning-card: 440px;
+  }
+  .wf-shell--planning .map-unavailable,
+  .wf-shell--planning .wf-shell-map > .error-banner {
+    padding-left: calc(440px + 2 * var(--wf-space-6));
+  }
+}
+/* Above a phone the page never scrolls, only the panel does. */
+@media (min-width: 768px) {
+  body {
+    overflow: hidden;
+  }
+  /* What scrolls also holds what is placed absolutely in it. Without this, the hidden words for a
+     screen reader (.wf-sr-only) keep their place below the window and make the page longer. */
+  .wf-shell-panel,
+  .wf-shell-panel-body {
+    position: relative;
+  }
+  /* In the middle of the window. ":modal" makes this stronger than the space between neighbours in
+     a stage (planning.css), which moved the dialog to the top. */
+  dialog:modal {
+    margin: auto;
+  }
+}
+
+/* Below 768 px: one column. The map on top, the page scrolls below it. */
+@media (max-width: 767px) {
+  html {
+    scroll-padding-top: 40vh;
+    scroll-padding-top: 40dvh;
+  }
+  /* The Start stage only: a shorter map, so both first actions are in view. The two go together. */
+  html:has(.wf-start-stage) {
+    scroll-padding-top: 30vh;
+    scroll-padding-top: 30dvh;
+  }
+  /* The measured bar (AppShell) includes the safe area. Without a measure: a bar of one row. */
+  html:has(.wf-shell--with-action) {
+    scroll-padding-bottom: var(
+      --wf-action-height,
+      calc(var(--wf-button-height) + 2 * var(--wf-space-3) + env(safe-area-inset-bottom))
+    );
+  }
+  .wf-shell {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .wf-shell-panel {
+    order: 2;
+    overflow: visible;
+    padding: var(--wf-panel-padding-mobile);
+    padding-bottom: 0;
+  }
+  .wf-shell-panel-body {
+    padding-bottom: var(--wf-panel-padding-mobile);
+  }
+  .wf-shell--with-action .wf-shell-panel-body {
+    padding-bottom: calc(
+      var(
+          --wf-action-height,
+          calc(var(--wf-button-height) + 2 * var(--wf-space-3) + env(safe-area-inset-bottom))
+        ) +
+        var(--wf-panel-padding-mobile)
+    );
+  }
+  .wf-shell-map {
+    order: 1;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 40vh;
+    height: 40dvh;
+    flex: none;
+    margin: 0;
+    /* Full width and opaque: the page scrolls out of sight under it, also around the inset map. */
+    padding: var(--wf-space-2) var(--wf-space-2) 0;
+    border-radius: 0;
+    background: var(--wf-canvas);
+  }
+  .wf-shell:has(.wf-start-stage) .wf-shell-map:not(:has(.map-unavailable)) {
+    height: 30vh;
+    height: 30dvh;
+  }
+  .wf-shell-map:has(.map-unavailable) {
+    position: static;
+    height: auto;
+    padding: var(--wf-panel-padding-mobile) var(--wf-panel-padding-mobile) 0;
+  }
+  .wf-shell-action {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    margin: 0;
+    padding: var(--wf-space-3) var(--wf-panel-padding-mobile)
+      calc(var(--wf-space-3) + env(safe-area-inset-bottom));
+    background: var(--wf-surface);
+  }
+  /* Nothing to press: no bar. */
+  .wf-shell-action:has(> .wf-action-target:empty) {
+    display: none;
+  }
+}
+
+/*
+ * The narrowest phones, Start only: the whole request box is above the action bar at 360 x 800. The
+ * spacing gives most of the room (also in planning.css), the map the rest. Its two values go together.
+ */
+@media (max-width: 380px) {
+  html:has(.wf-start-stage) {
+    scroll-padding-top: 28vh;
+    scroll-padding-top: 28dvh;
+  }
+  .wf-shell:has(.wf-start-stage) .wf-shell-map:not(:has(.map-unavailable)) {
+    height: 28vh;
+    height: 28dvh;
+  }
+  .wf-shell:has(.wf-start-stage) .wf-shell-panel {
+    padding-top: var(--wf-space-2);
+  }
+}
+
+/* Icon */
+.wf-icon {
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+}
+
+/* Banner: one sentence, an icon and at most one action. */
+.wf-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wf-space-2);
+  margin: var(--wf-space-2) 0;
+  padding: var(--wf-space-3);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-input);
+}
+.wf-banner > .wf-icon {
+  margin-top: 0;
+}
+.wf-banner-text {
+  flex: 1;
+  margin: 0;
+  align-self: center;
+}
+.wf-banner .wf-button {
+  flex: none;
+  min-height: var(--wf-target);
+}
+.wf-banner--info {
+  border-color: var(--wf-line);
+  background: var(--wf-track);
+  color: var(--wf-ink);
+}
+.wf-banner--warning {
+  border-color: var(--wf-warning-bg);
+  background: var(--wf-warning-bg);
+  color: var(--wf-warning);
+}
+.wf-banner--error {
+  border-color: var(--wf-danger);
+  background: var(--wf-surface);
+  color: var(--wf-danger);
+}
+
+/* Chip: a pill. Status chips always pair an icon with words. */
+.wf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wf-space-1);
+  min-height: 28px;
+  padding: var(--wf-space-1) 10px;
+  border: 1px solid transparent;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-track);
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+}
+.wf-chip--at-risk {
+  background: var(--wf-warning-bg);
+  color: var(--wf-warning);
+}
+.wf-chip--late {
+  background: var(--wf-closed-bg);
+  color: var(--wf-danger);
+}
+.wf-chip--not-verified {
+  border: 1px dashed var(--wf-ink-2);
+  background: var(--wf-surface);
+  color: var(--wf-ink-2);
+}
+.wf-chip--unknown {
+  border-color: var(--wf-line);
+  background: var(--wf-surface);
+  color: var(--wf-ink-2);
+}
+
+/* Card */
+.wf-card {
+  display: block;
+  margin: 0;
+  padding: var(--wf-space-3);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-card);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+}
+button.wf-card {
+  width: 100%;
+  min-height: var(--wf-button-height);
+  height: auto;
+  padding: var(--wf-space-3);
+  border-radius: var(--wf-radius-card);
+  font-weight: var(--wf-weight-regular);
+  text-align: left;
+  justify-content: flex-start;
+}
+
+/* Media slot: fixed sizes, so nothing shifts when a photo arrives. */
+.wf-media {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--wf-radius-media);
+}
+.wf-media--40 {
+  width: 40px;
+  height: 40px;
+}
+.wf-media--48 {
+  width: 48px;
+  height: 48px;
+}
+.wf-media--52 {
+  width: 52px;
+  height: 52px;
+}
+.wf-media--56 {
+  width: 56px;
+  height: 56px;
+}
+.wf-media--tile {
+  background: var(--wf-accent-soft);
+  color: var(--wf-accent);
+}
+.wf-media--skeleton {
+  background: linear-gradient(90deg, var(--wf-track) 0%, var(--wf-canvas) 50%, var(--wf-track) 100%)
+    0 0 / 200% 100% var(--wf-track);
+  animation: wf-shimmer 1.2s linear infinite;
+}
+@keyframes wf-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* A photo in a media slot or frame. */
+.wf-media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wf-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--wf-radius-media);
+}
+.wf-frame--wide {
+  aspect-ratio: 16 / 9;
+}
+.wf-frame--banner {
+  aspect-ratio: 3 / 1;
+}
+
+/* Photo credit: the smallest text, wrapping to two lines at most. */
+.wf-credit {
+  margin: var(--wf-space-1) 0 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-small) var(--wf-font);
+}
+.wf-credit p {
+  margin: 0;
+}
+.wf-credit a {
+  color: inherit;
+  text-decoration: underline;
+}
+.wf-credit--line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* The Google Maps logo, with its clear space. */
+.wf-maps-logo {
+  display: inline-block;
+  padding: var(--wf-space-2);
+  line-height: 0;
+}
+.wf-maps-logo img {
+  width: auto;
+}
+
+/* Read by screen readers, not shown. */
+.wf-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Breadcrumb */
+.wf-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.wf-breadcrumb li + li::before {
+  content: '/';
+  margin-right: var(--wf-space-2);
+  color: var(--wf-placeholder);
+}
+.wf-breadcrumb [aria-current='step'] {
+  color: var(--wf-ink);
+  font-weight: var(--wf-weight-medium);
+}
+
+/* Everything respects reduced motion: no transitions and no shimmer. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

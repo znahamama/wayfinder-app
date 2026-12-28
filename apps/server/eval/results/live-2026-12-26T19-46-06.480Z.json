@@ -1,0 +1,569 @@
+{
+  "mode": "live",
+  "n": 5,
+  "startedAt": "2026-12-26T19:46:06.480Z",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "planner.v3.2",
+  "changePromptVersion": "trip-change.v3",
+  "changesNotRun": 0,
+  "gitSha": "dbb3de6",
+  "summary": [],
+  "tripChanges": {
+    "promptVersion": "trip-change.v3",
+    "notRun": 0,
+    "cases": [
+      {
+        "caseId": "CHANGE-1",
+        "runs": 5,
+        "passed": 5,
+        "turns": 5,
+        "toolCalls": {
+          "accepted": 5,
+          "refused": {},
+          "provoked": {}
+        },
+        "questions": "not applicable",
+        "refusedCorrectly": {
+          "count": 0,
+          "of": 0
+        },
+        "failures": {
+          "runs": 0,
+          "reasons": {},
+          "asExpected": 0
+        },
+        "p50Ms": 1897,
+        "p95Ms": 3557,
+        "meanCostUsd": 0.0027696000000000005,
+        "usageComplete": true
+      },
+      {
+        "caseId": "CHANGE-2",
+        "runs": 5,
+        "passed": 5,
+        "turns": 5,
+        "toolCalls": {
+          "accepted": 5,
+          "refused": {},
+          "provoked": {}
+        },
+        "questions": "not applicable",
+        "refusedCorrectly": {
+          "count": 0,
+          "of": 0
+        },
+        "failures": {
+          "runs": 0,
+          "reasons": {},
+          "asExpected": 0
+        },
+        "p50Ms": 1690,
+        "p95Ms": 2376,
+        "meanCostUsd": 0.001881,
+        "usageComplete": true
+      },
+      {
+        "caseId": "CHANGE-3",
+        "runs": 5,
+        "passed": 5,
+        "turns": 5,
+        "toolCalls": {
+          "accepted": 0,
+          "refused": {},
+          "provoked": {}
+        },
+        "questions": "not applicable",
+        "refusedCorrectly": {
+          "count": 5,
+          "of": 5
+        },
+        "failures": {
+          "runs": 0,
+          "reasons": {},
+          "asExpected": 0
+        },
+        "p50Ms": 1022,
+        "p95Ms": 1054,
+        "meanCostUsd": 0.000441,
+        "usageComplete": true
+      },
+      {
+        "caseId": "All",
+        "runs": 15,
+        "passed": 15,
+        "turns": 15,
+        "toolCalls": {
+          "accepted": 10,
+          "refused": {},
+          "provoked": {}
+        },
+        "questions": "not applicable",
+        "refusedCorrectly": {
+          "count": 5,
+          "of": 5
+        },
+        "failures": {
+          "runs": 0,
+          "reasons": {},
+          "asExpected": 0
+        },
+        "p50Ms": 1690,
+        "p95Ms": 3557,
+        "meanCostUsd": 0.0016972000000000005,
+        "usageComplete": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "caseId": "CHANGE-1",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal",
+        "confirmed"
+      ],
+      "latenciesMs": [
+        3557
+      ],
+      "costUsd": 0.006324,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1,
+        0
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        },
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-1",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal",
+        "confirmed"
+      ],
+      "latenciesMs": [
+        1838
+      ],
+      "costUsd": 0.001881,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1,
+        0
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        },
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-1",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal",
+        "confirmed"
+      ],
+      "latenciesMs": [
+        1778
+      ],
+      "costUsd": 0.001881,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1,
+        0
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        },
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-1",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal",
+        "confirmed"
+      ],
+      "latenciesMs": [
+        1927
+      ],
+      "costUsd": 0.001881,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1,
+        0
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        },
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-1",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal",
+        "confirmed"
+      ],
+      "latenciesMs": [
+        1897
+      ],
+      "costUsd": 0.001881,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1,
+        0
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        },
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-2",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal"
+      ],
+      "latenciesMs": [
+        2376
+      ],
+      "costUsd": 0.001881,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-2",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal"
+      ],
+      "latenciesMs": [
+        1690
+      ],
+      "costUsd": 0.001881,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-2",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal"
+      ],
+      "latenciesMs": [
+        1676
+      ],
+      "costUsd": 0.001881,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-2",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal"
+      ],
+      "latenciesMs": [
+        1896
+      ],
+      "costUsd": 0.001881,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-2",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "proposal"
+      ],
+      "latenciesMs": [
+        1679
+      ],
+      "costUsd": 0.001881,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [
+        "record_change:ok"
+      ],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-3",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_change"
+      ],
+      "latenciesMs": [
+        1048
+      ],
+      "costUsd": 0.000441,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false,
+          "refusal": "cannot_change"
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-3",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_change"
+      ],
+      "latenciesMs": [
+        935
+      ],
+      "costUsd": 0.000441,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false,
+          "refusal": "cannot_change"
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-3",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_change"
+      ],
+      "latenciesMs": [
+        1022
+      ],
+      "costUsd": 0.000441,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false,
+          "refusal": "cannot_change"
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-3",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_change"
+      ],
+      "latenciesMs": [
+        843
+      ],
+      "costUsd": 0.000441,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false,
+          "refusal": "cannot_change"
+        }
+      ]
+    },
+    {
+      "caseId": "CHANGE-3",
+      "group": "trip_change",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_change"
+      ],
+      "latenciesMs": [
+        1054
+      ],
+      "costUsd": 0.000441,
+      "usageComplete": true,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": [],
+      "expected": [
+        {
+          "question": null,
+          "refusals": [],
+          "failure": false,
+          "refusal": "cannot_change"
+        }
+      ]
+    }
+  ]
+}

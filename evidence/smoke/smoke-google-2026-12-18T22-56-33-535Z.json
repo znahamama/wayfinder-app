@@ -1,0 +1,72 @@
+{
+  "script": "smoke-google",
+  "ranAt": "2026-12-18T22:56:33.535Z",
+  "allPassed": false,
+  "checks": [
+    {
+      "check": "1a places.searchText origin",
+      "status": 403,
+      "latencyMs": 298,
+      "pass": false,
+      "reason": "http_error"
+    },
+    {
+      "check": "1b places.searchText destination",
+      "status": 403,
+      "latencyMs": 125,
+      "pass": false,
+      "reason": "http_error"
+    },
+    {
+      "check": "2 routes.computeRoutes direct",
+      "pass": false,
+      "status": null,
+      "latencyMs": null,
+      "reason": "skipped_dependency_failed"
+    },
+    {
+      "check": "3 places.searchText along route",
+      "pass": false,
+      "status": null,
+      "latencyMs": null,
+      "reason": "skipped_dependency_failed"
+    },
+    {
+      "check": "4 routes.computeRoutes via waypoint",
+      "pass": false,
+      "status": null,
+      "latencyMs": null,
+      "reason": "skipped_dependency_failed"
+    },
+    {
+      "check": "5 routes.computeRouteMatrix 3x3",
+      "pass": false,
+      "status": null,
+      "latencyMs": null,
+      "reason": "skipped_dependency_failed"
+    },
+    {
+      "check": "6 geocoding",
+      "status": 200,
+      "latencyMs": 249,
+      "pass": false,
+      "reason": "http_error",
+      "counts": {
+        "results": 0
+      },
+      "flags": {
+        "placeIdPresent": false
+      }
+    },
+    {
+      "check": "7 browser key rejected by Routes",
+      "status": 200,
+      "latencyMs": 395,
+      "pass": false,
+      "reason": "not_rejected",
+      "flags": {
+        "rejected": false
+      }
+    }
+  ]
+}

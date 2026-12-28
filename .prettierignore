@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+apps/server/src/generated
+apps/server/prisma/migrations
+evidence
+apps/server/eval/results
+apps/server/eval/report.md
+apps/server/eval/unseen-cases.md
+docs
+package-lock.json
+
+apps/server/eval/results/
+apps/server/eval/report.md

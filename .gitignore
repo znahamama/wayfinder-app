@@ -1,0 +1,22 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build and test outputs
+dist/
+build/
+coverage/
+e2e/.output/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Generated Prisma client
+apps/server/src/generated/

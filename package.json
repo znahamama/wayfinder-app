@@ -1,0 +1,44 @@
+{
+  "name": "wayfinder",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run build -w @wayfinder/shared && concurrently -n server,web -c blue,green \"npm run dev -w @wayfinder/server\" \"npm run dev -w @wayfinder/web\"",
+    "build": "npm run build -w @wayfinder/shared && npm run build -w @wayfinder/server && npm run build -w @wayfinder/web",
+    "lint": "npm run build -w @wayfinder/shared && eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "npm run build -w @wayfinder/shared && npm run typecheck -w @wayfinder/server && npm run typecheck -w @wayfinder/web && tsc -p e2e/tsconfig.json",
+    "test": "npm run build -w @wayfinder/shared && npm run test -w @wayfinder/server && npm run test -w @wayfinder/web",
+    "test:e2e": "npm run build -w @wayfinder/shared && playwright test -c e2e/playwright.config.ts",
+    "eval:fake": "npm run build -w @wayfinder/shared && npm run eval -w @wayfinder/server -- --mode fake",
+    "eval:selftest": "npm run build -w @wayfinder/shared && npm run eval:selftest -w @wayfinder/server",
+    "eval:live": "npm run build -w @wayfinder/shared && npm run eval -w @wayfinder/server -- --mode live",
+    "db:migrate": "npm run db:migrate -w @wayfinder/server",
+    "db:reset": "npm run db:reset -w @wayfinder/server",
+    "purge": "npm run build -w @wayfinder/shared && npm run purge -w @wayfinder/server",
+    "smoke:google": "npm run smoke:google -w @wayfinder/server",
+    "smoke:anthropic": "npm run smoke:anthropic -w @wayfinder/server"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
+  }
+}

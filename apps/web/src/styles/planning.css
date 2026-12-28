@@ -1,0 +1,2939 @@
+/*
+ * The planning screens (UI increment 3). Tokens only: no raw colour. Weights 400 and 500.
+ * Sections are 24 px apart, items 8 to 12 px. Loaded after styles.css, the legacy layer.
+ */
+
+/* Screen head: eyebrow, then the screen title. */
+.wf-screen-head {
+  margin: 0 0 var(--wf-space-6);
+}
+.wf-eyebrow {
+  margin: 0 0 var(--wf-space-1);
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+}
+.panel .wf-screen-title,
+.wf-screen-title {
+  margin: 0;
+  font: var(--wf-weight-medium) var(--wf-type-title) var(--wf-font);
+}
+.wf-screen-sub {
+  margin: var(--wf-space-1) 0 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+
+/* A place name is untrusted text shown as itself: no quotation marks around it. */
+.wf-plans q.place-name,
+.wf-planning q.place-name {
+  quotes: none;
+}
+
+/* The blocks of Plans stand close together, so that the first stop is in view with the plans. */
+.wf-plans > * + * {
+  margin-top: var(--wf-space-3);
+}
+.wf-plans > .wf-screen-head {
+  margin-bottom: 0;
+}
+/* The numbers belong to the head above them. */
+.wf-plans > .wf-trip-head + .wf-plan-summary,
+.wf-planning-stage > .wf-trip-head + .wf-plan-summary {
+  margin-top: 0;
+}
+
+/* The head of a plan is small: only the minutes below it are big. */
+.wf-trip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-3);
+  min-width: 0;
+}
+.panel .wf-trip-title,
+.wf-trip-title {
+  min-width: 0;
+  margin: 0;
+  font: var(--wf-weight-medium) var(--wf-type-trip-title) var(--wf-font);
+  overflow-wrap: anywhere;
+}
+.wf-trip-to {
+  display: inline-block;
+  text-transform: capitalize;
+}
+.panel .wf-trip-aside,
+.wf-trip-aside {
+  flex: none;
+  margin: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+/* The blocks of the other stages, 24 px apart. */
+.wf-planning-stage > * + * {
+  margin-top: var(--wf-space-6);
+}
+/* These have a margin of their own further down, which would win over the rule above. */
+.wf-planning-stage > * + .wf-quiet-note,
+.wf-planning-stage > * + .wf-start-facts {
+  margin-top: var(--wf-space-6);
+}
+.wf-quiet-note {
+  margin-top: var(--wf-space-3);
+}
+
+.wf-quiet-note {
+  margin: var(--wf-space-2) 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+/* The request, where it is shown in full. */
+.wf-request-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Requirements word for word, a line for each. */
+.wf-requirement strong {
+  font-weight: var(--wf-weight-medium);
+}
+.wf-requirement-note {
+  display: block;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-small) var(--wf-font);
+}
+
+/* The end of a plan: what is met, and how it was chosen. Each line opens in place. */
+.wf-met-line,
+.wf-how > summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--wf-space-1);
+  width: 100%;
+  min-height: var(--wf-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  text-align: left;
+  cursor: pointer;
+}
+.wf-met-line > .wf-icon,
+.wf-how > summary > .wf-icon {
+  flex: none;
+  color: var(--wf-accent);
+}
+.wf-met-line > .wf-expand,
+.wf-how > summary > .wf-expand {
+  display: inline-flex;
+}
+.wf-met-details:not([hidden]) {
+  padding-bottom: var(--wf-space-3);
+}
+.wf-plan-end > .wf-source {
+  padding-top: var(--wf-space-1);
+}
+
+/* Plan notices: never hidden */
+.wf-plan-notices:empty {
+  display: none;
+}
+.wf-plan-notices {
+  display: grid;
+  gap: var(--wf-space-1);
+}
+.wf-plan-notices > * {
+  margin: 0;
+}
+
+/* The numbers: the minutes of the whole trip are big and green, the arrival is one line below. */
+.panel .wf-numbers,
+.wf-numbers {
+  display: block;
+  margin: 0;
+}
+.wf-numbers dd {
+  display: inline;
+  margin: 0;
+}
+.wf-numbers > .wf-number-arrival {
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-trip-arrival) var(--wf-font);
+}
+.wf-number-arrival dt {
+  display: inline;
+}
+.wf-number-arrival dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wf-numbers .wf-trip-time,
+.wf-route-time {
+  display: block;
+  color: var(--wf-accent);
+  font: var(--wf-weight-medium) var(--wf-type-trip-time) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--wf-tracking-trip-time);
+  word-spacing: var(--wf-word-space-time);
+}
+.wf-totals,
+.wf-source,
+.wf-deadline {
+  margin: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.wf-totals {
+  margin-top: var(--wf-space-1);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+}
+.wf-source {
+  font: var(--wf-weight-regular) var(--wf-type-small) var(--wf-font);
+}
+.wf-deadline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wf-space-1) var(--wf-space-2);
+  margin-top: var(--wf-space-2);
+}
+.wf-deadline strong {
+  color: var(--wf-ink);
+  font-weight: var(--wf-weight-medium);
+}
+.wf-plan-summary > .wf-plan-notices,
+.wf-plan-summary > .wf-from-preferences {
+  margin-top: var(--wf-space-2);
+}
+
+/* The trip in a quiet box of its own, away from the plans: they are a choice, and this is a way. */
+.wf-your-trip {
+  padding: var(--wf-space-3);
+  border-radius: var(--wf-radius-card);
+  background: var(--wf-canvas);
+}
+.wf-plans > * + .wf-your-trip {
+  margin-top: var(--wf-space-6);
+}
+/* In a low window the first stop still has to be in view, below three ways and a deadline. */
+@media (min-width: 768px) and (max-height: 859px) {
+  .wf-plans {
+    --wf-leg-height: var(--wf-leg-height-low);
+  }
+  .wf-plans .wf-trip-time,
+  .wf-review .wf-trip-time {
+    line-height: var(--wf-leading-trip-time-low);
+  }
+  .wf-plans > .wf-optimize {
+    margin-top: var(--wf-space-2);
+  }
+  .wf-plans > * + .wf-your-trip {
+    margin-top: var(--wf-space-2);
+    padding-top: var(--wf-space-1);
+  }
+}
+/* A phone has no card: the page itself has the canvas colour, so the box is a little darker. */
+@media (max-width: 767px) {
+  .wf-your-trip {
+    background: var(--wf-soft-track);
+  }
+}
+
+/* Itinerary: a dotted line through the markers, as in "Pick stops yourself", then the cards. */
+.wf-itinerary {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-it-row {
+  position: relative;
+}
+.wf-it-place {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--wf-space-2);
+  align-items: start;
+}
+/* The rail: one dotted line through the markers and the drives, from the origin dot to the flag. */
+.wf-it-place {
+  position: relative;
+}
+.wf-it-place::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  border-left: 2px dotted var(--wf-scroll-thumb);
+}
+.wf-it-row--start .wf-it-place::before {
+  top: 16px;
+}
+.wf-it-row--destination .wf-it-place::before {
+  bottom: auto;
+  height: 12px;
+}
+.wf-it-marker {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: var(--wf-space-3);
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-accent);
+  color: var(--wf-surface);
+  font: var(--wf-weight-medium) var(--wf-type-small) var(--wf-font);
+}
+.wf-it-marker--origin {
+  width: 12px;
+  height: 12px;
+  margin: 3px 6px 0;
+  border: 2px solid var(--wf-surface);
+  background: var(--wf-origin);
+  box-shadow: 0 0 0 1.5px var(--wf-origin);
+}
+.wf-it-row--destination .wf-it-marker {
+  border-radius: var(--wf-space-1);
+  background: var(--wf-ink);
+}
+.wf-it-start > p {
+  margin: 0;
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+/* A drive: a quiet line with a car on the dots, and a few dots above and below the car. */
+.wf-leg {
+  display: grid;
+  position: relative;
+  grid-template-columns: var(--wf-leg-mark, 24px) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--wf-leg-gap, var(--wf-space-2));
+  min-height: var(--wf-leg-height);
+  margin: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+.wf-leg > .wf-icon {
+  justify-self: center;
+}
+.wf-leg::before,
+.wf-leg::after {
+  position: absolute;
+  left: calc(var(--wf-leg-mark, 24px) / 2 - 1px);
+  height: calc(50% - 8px);
+  border-left: 2px dotted var(--wf-scroll-thumb);
+  content: '';
+}
+.wf-leg::before {
+  top: 0;
+}
+.wf-leg::after {
+  bottom: 0;
+}
+
+/* The card of the stop chosen on the map. */
+.wf-it-card--focused .wf-stop-card {
+  border-color: var(--wf-accent);
+  box-shadow: 0 0 0 2px var(--wf-accent);
+}
+
+/* Stop card: a plain card, not a button. */
+.wf-card.wf-stop-card {
+  display: grid;
+  gap: var(--wf-space-2);
+  position: relative;
+  padding: var(--wf-space-2) 10px;
+}
+/* The photo of the destination: on top, to the edges, with the corners of the card. */
+.wf-card.wf-stop-card--wide {
+  padding-top: 0;
+  overflow: hidden;
+}
+.wf-stop-card--wide > .wf-frame {
+  width: auto;
+  margin: 0 -10px;
+  border-radius: 0;
+}
+/* The visit comes first, in ink at the meta size: "3:34 to 3:41". */
+.wf-stop-times {
+  margin: 0;
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+/* The expand button is beside the two lines at the top, which leave it their room. */
+.wf-stop-head {
+  display: grid;
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--wf-space-3);
+  align-items: start;
+}
+.wf-stop-head:not(:has(> .wf-stop-media:not([hidden]))) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wf-stop-media {
+  line-height: 0;
+}
+.wf-stop-text {
+  display: grid;
+  min-width: 0;
+}
+.wf-stop-text > .wf-stop-times {
+  margin-right: var(--wf-target);
+}
+/* "Open when you are there" is one line in the narrowest card too. */
+.wf-stop-text > .wf-hours {
+  margin-right: -6px;
+}
+.panel .wf-stop-head .wf-expand,
+.wf-stop-head .wf-expand {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  border-color: transparent;
+  background: none;
+}
+.panel .wf-stop-name,
+.wf-stop-name {
+  display: -webkit-box;
+  /* Clear of the arrow of the expand button. */
+  margin: 0 28px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+  overflow-wrap: anywhere;
+}
+.wf-stop-meta {
+  margin: 0;
+  color: var(--wf-ink-2);
+}
+.wf-stop-meta,
+.wf-stop-card .wf-status-line,
+.wf-review-status .wf-status-line {
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+/* A status is a line of text with its icon: no pill, no background. */
+.wf-status-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wf-space-1);
+  margin: 0;
+  color: var(--wf-ink);
+  font-size: var(--wf-type-meta);
+  line-height: 18px;
+}
+.wf-status-line .wf-icon {
+  flex: none;
+  margin-top: 1px;
+}
+.wf-status-line--ok .wf-icon {
+  color: var(--wf-accent);
+}
+.wf-status-line--problem .wf-icon {
+  color: var(--wf-warning);
+}
+.wf-status-line--notVerified .wf-icon,
+.wf-status-line--unknown .wf-icon {
+  color: var(--wf-ink-2);
+}
+/* The hours of a place: a label in its colour, and what the times add to it, on one line or below. */
+.wf-hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--wf-space-2);
+  margin: var(--wf-space-1) 0 0;
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+.wf-hours-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wf-space-1);
+  padding: 2px var(--wf-space-2) 2px 5px;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-unknown-bg);
+  color: var(--wf-ink-2);
+  font-weight: var(--wf-weight-medium);
+}
+.wf-hours-tag--open {
+  background: var(--wf-open-bg);
+  color: var(--wf-open);
+}
+.wf-hours-tag--soon {
+  background: var(--wf-soon-bg);
+  color: var(--wf-soon);
+}
+.wf-hours-tag--closed {
+  background: var(--wf-closed-bg);
+  color: var(--wf-closed);
+}
+/* In a low window it is a little closer, or the last line of Review would not be in view. */
+@media (min-width: 768px) and (max-height: 859px) {
+  .wf-plans .wf-hours,
+  .wf-review .wf-hours {
+    margin-top: 2px;
+  }
+  .wf-plans .wf-hours-tag,
+  .wf-review .wf-hours-tag {
+    padding-block: 1px;
+  }
+}
+.wf-stop-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2);
+  margin: 0;
+}
+.wf-stop-card .wf-credit--line {
+  margin: 0;
+}
+.wf-expand .wf-icon {
+  transform: rotate(90deg);
+  transition: transform var(--wf-duration) ease;
+}
+.wf-expand--open .wf-icon {
+  transform: rotate(-90deg);
+}
+.wf-stop-details:not([hidden]) {
+  display: grid;
+  gap: var(--wf-space-2);
+}
+.wf-stop-opening {
+  margin: 0;
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  text-wrap: pretty;
+}
+.wf-stop-opening > small {
+  display: block;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-small) var(--wf-font);
+}
+.wf-photo-figure {
+  margin: 0;
+}
+.wf-status-list {
+  display: grid;
+  gap: var(--wf-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * A panel that grows when it opens and closes at once. The wrapper is always in the page and the
+ * panel in it stays hidden while closed. These are transitions, so nothing plays when the whole
+ * screen is hidden and shown again. The clipping ends with the growing.
+ * Closed, the wrapper is out of the flow: it takes no height and no gap of the card's grid.
+ */
+.wf-grow {
+  position: absolute;
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+}
+.wf-grow > * {
+  min-height: 0;
+}
+.wf-grow--open {
+  position: static;
+  grid-template-rows: 1fr;
+  overflow: visible;
+  transition:
+    grid-template-rows var(--wf-duration-grow) ease,
+    overflow 0s var(--wf-duration-grow) allow-discrete;
+}
+
+/* How we chose */
+/* Grows as .wf-grow does, where the browser can animate to an automatic height. */
+.wf-how::details-content {
+  /* The margins at its ends count from the start, so the last frame does not jump. */
+  display: flow-root;
+  height: 0;
+  overflow: clip;
+  interpolate-size: allow-keywords;
+}
+.wf-how[open]::details-content {
+  height: auto;
+  overflow: visible;
+  transition:
+    height var(--wf-duration-grow) ease,
+    overflow 0s var(--wf-duration-grow) allow-discrete;
+}
+.wf-how[open] > summary .wf-icon {
+  transform: rotate(-90deg);
+}
+.wf-how[open] > summary > .wf-icon {
+  transform: none;
+}
+.wf-how-body {
+  padding: 0 0 var(--wf-space-3) var(--wf-space-5);
+}
+.wf-how-facts,
+.wf-how-why {
+  margin: var(--wf-space-2) 0;
+}
+
+/* What it says at a glance: why, the steps and the counts. */
+.wf-how-short {
+  display: grid;
+  gap: var(--wf-space-2);
+}
+.wf-how-short p {
+  margin: 0;
+}
+.wf-how-first {
+  font-weight: var(--wf-weight-medium);
+}
+.wf-how-short .wf-counts {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.wf-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Positioned, so that its hidden "ok" scrolls with the panel and does not make the page longer. */
+.wf-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--wf-space-2);
+  margin: 0 calc(-1 * var(--wf-space-2));
+  padding: var(--wf-space-1) var(--wf-space-2);
+  border-radius: var(--wf-space-2);
+}
+.wf-step > .wf-icon {
+  color: var(--wf-accent);
+}
+.wf-step-word {
+  margin-left: var(--wf-space-1);
+  font-weight: var(--wf-weight-medium);
+}
+.wf-step-time {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.wf-step--failed {
+  background: var(--wf-warning-bg);
+}
+.wf-step--failed > .wf-icon,
+.wf-step--failed .wf-step-word {
+  color: var(--wf-warning);
+}
+.wf-technical {
+  margin-top: var(--wf-space-2);
+}
+.wf-technical > summary {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+}
+/* ---- The action slot: the stage's primary action first, its companions after it. ---- */
+.wf-action-target {
+  display: contents;
+}
+.wf-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wf-space-2);
+  width: 100%;
+}
+/* On a phone the primary action spans the bar, or fills the space beside its companion. */
+@media (max-width: 767px) {
+  .wf-action-group > .wf-button--primary {
+    flex: 1 1 auto;
+  }
+}
+/* What went wrong, or what is true until then, above the buttons. */
+.wf-action-group > .wf-banner,
+.wf-action-group > .wf-held {
+  flex-basis: 100%;
+  margin: 0;
+}
+.wf-action-group > .wf-banner {
+  align-items: center;
+}
+/* A trip that is saved: to start it, and below that the two ways on. */
+.wf-action-group > .wf-button.wf-saved-start {
+  flex: 1 0 100%;
+}
+.wf-action-group > .wf-saved-start ~ .wf-button {
+  flex: 1 1 0;
+}
+.panel .wf-held,
+.wf-held {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+
+/* ---- Start ---- */
+.wf-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-soft-track);
+}
+.wf-mode {
+  position: relative;
+  /* A layer of its own, for the pill behind the words. */
+  z-index: 0;
+  min-height: var(--wf-target);
+  padding: 0 var(--wf-space-1);
+  white-space: nowrap;
+  border: 0;
+  border-radius: var(--wf-radius-pill);
+  background: transparent;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+.wf-mode--on {
+  color: var(--wf-surface);
+}
+/* The dark pill is lower than the button, which keeps its 44 px. */
+.wf-mode--on::before {
+  position: absolute;
+  z-index: -1;
+  inset: var(--wf-space-1);
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-ink);
+  content: '';
+}
+/* The answer when nothing was planned, with room for the request. */
+.wf-answer-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-3);
+  margin: var(--wf-space-2) 0 0;
+  padding: var(--wf-space-3);
+  border-radius: var(--wf-radius-input);
+  color: var(--wf-ink);
+}
+.wf-answer-message {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: flex-start;
+  gap: var(--wf-space-2);
+}
+.wf-answer-message p {
+  flex: 1;
+  margin: 0;
+}
+.wf-answer-panel > .wf-answer-quote {
+  flex: 1 0 100%;
+  padding: 0;
+  border: 0;
+  color: var(--wf-ink-2);
+}
+/* The request: white on white, its label, its words and the microphone beside them. */
+.wf-composer-field {
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-4);
+}
+.panel .wf-composer label,
+.wf-composer label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.wf-composer .wf-field-name {
+  display: block;
+  margin-bottom: var(--wf-space-1);
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-start-label) var(--wf-font);
+}
+/*
+ * The words are set twice in one cell, once unseen, and give the field its height: two lines, up to
+ * four. From there it scrolls. The 4 px keep a rounded height from showing a scrollbar before that.
+ */
+.wf-request-words {
+  display: grid;
+}
+.wf-request-words::after,
+.panel .wf-request-words > textarea,
+.wf-request-words > textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(2lh + 4px);
+  max-height: calc(4lh + 4px);
+  margin: 0;
+  padding: 0 0 4px;
+  border: 0;
+  font: var(--wf-weight-regular) var(--wf-type-request) var(--wf-font);
+  letter-spacing: var(--wf-tracking-request);
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+.wf-request-words::after {
+  overflow: hidden;
+  /* Unseen, and not a part of the name of the field. */
+  visibility: hidden;
+  content: attr(data-words);
+}
+.wf-request-words > textarea {
+  height: 100%;
+  resize: none;
+  overflow-y: auto;
+  border-radius: var(--wf-space-1);
+  background: none;
+}
+/* The ring goes around the label and the words, so that it cuts neither. */
+.wf-request-words > textarea:focus-visible {
+  outline: none;
+}
+:root:not([data-pointer]) .wf-composer label:has(> .wf-request-words > textarea:focus-visible) {
+  border-radius: var(--wf-space-1);
+  outline: var(--wf-focus-width) solid var(--wf-accent);
+  outline-offset: 4px;
+}
+/* What "Plan trip" still needs, in one line. The focus is on its field. */
+.panel .wf-missing,
+.wf-missing {
+  margin: 10px 0 0;
+  color: var(--wf-warning);
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+/* The microphone of "Add a stop", in the corner of its field. */
+.wf-voice {
+  position: absolute;
+  right: var(--wf-space-2);
+  bottom: var(--wf-space-5);
+  border-color: transparent;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-accent-soft);
+  color: var(--wf-accent);
+}
+.wf-voice[aria-pressed='true'],
+.wf-voice[aria-pressed='true']:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--wf-accent);
+  color: var(--wf-surface);
+}
+/* On Start it is beside the words, in the middle of them. */
+.wf-composer-field > .wf-voice {
+  position: static;
+  flex: none;
+  width: var(--wf-start-mic);
+  height: var(--wf-start-mic);
+  margin: 0;
+}
+.wf-composer-field > .wf-voice:not([aria-pressed='true']) {
+  border-color: var(--wf-line);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+}
+.wf-voice--listening {
+  animation: wf-voice calc(2 * var(--wf-duration)) ease-in-out infinite alternate;
+}
+@keyframes wf-voice {
+  from {
+    box-shadow: 0 0 0 0 var(--wf-accent-soft);
+  }
+  to {
+    box-shadow: 0 0 0 6px var(--wf-accent-soft);
+  }
+}
+.panel .wf-voice-line,
+.wf-voice-line {
+  margin: var(--wf-space-2) 0 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.panel .wf-voice-line--on,
+.wf-voice-line--on {
+  color: var(--wf-accent);
+  font-weight: var(--wf-weight-medium);
+}
+.wf-voice-notice {
+  margin-top: var(--wf-space-2);
+}
+.wf-voice-notice > p {
+  margin: 0;
+}
+.wf-voice-choice {
+  display: flex;
+  gap: var(--wf-space-2);
+  margin-top: var(--wf-space-2);
+}
+/* Short words. What they write in the field, and what a screen reader says, is the whole request. */
+.wf-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2);
+}
+.wf-example {
+  min-height: var(--wf-target);
+  padding: 0 var(--wf-space-4);
+  border-radius: var(--wf-radius-pill);
+  font-size: var(--wf-start-example);
+  white-space: nowrap;
+}
+.panel .wf-card-title,
+.wf-card-title {
+  margin: 0 0 var(--wf-space-2);
+  font-size: var(--wf-type-card-title);
+  font-weight: var(--wf-weight-medium);
+}
+/* "Pick stops yourself" while the map shows a plan: only the way back, in the same card. */
+.wf-manual > .wf-card {
+  padding: var(--wf-space-4) var(--wf-space-3);
+  border: 0;
+  border-top: var(--wf-border);
+  border-radius: 0;
+  background: none;
+}
+
+/* ---- Clarify ---- */
+.wf-candidates {
+  display: grid;
+  gap: var(--wf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-card.wf-candidate {
+  padding: 0;
+  overflow: clip;
+}
+button.wf-candidate-select {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--wf-space-3);
+  width: 100%;
+  padding: var(--wf-space-3);
+  border: 0;
+  border-radius: var(--wf-radius-card);
+  background: none;
+  text-align: left;
+}
+:root:not([data-pointer]) .wf-candidate-select:focus-visible {
+  outline-offset: calc(-1 * var(--wf-focus-width) - 2px);
+}
+.wf-card.wf-candidate--active {
+  border-color: var(--wf-ink);
+  box-shadow: 0 0 0 1px var(--wf-ink);
+}
+/* Under the name and the address, inside the card. */
+.wf-candidate > .wf-credit--line {
+  margin: -6px var(--wf-space-3) 10px calc(24px + 56px + 3 * var(--wf-space-3));
+}
+/* The number of the row's pin on the map. */
+.wf-result-number {
+  flex: none;
+  min-width: 24px;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-ink);
+  color: var(--wf-surface);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  line-height: 24px;
+  text-align: center;
+}
+.wf-candidate-text {
+  display: grid;
+  gap: var(--wf-space-1);
+  min-width: 0;
+}
+.wf-candidate-name {
+  font-weight: var(--wf-weight-medium);
+}
+.wf-candidate-meta {
+  color: var(--wf-ink-2);
+  font-size: var(--wf-type-meta);
+}
+/* A quiet text-style control: meta size, ink-2, a full 44 px hit area. */
+.wf-text-button {
+  min-height: var(--wf-target);
+  padding: 0 var(--wf-space-1);
+  border: 0;
+  background: none;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  cursor: pointer;
+}
+.wf-text-button:hover {
+  text-decoration: underline;
+}
+/* ---- Plans: what there is to choose, the order at its right, and a box for each plan ---- */
+.wf-optimize-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-3);
+}
+.panel .wf-optimize-line > .wf-section-title,
+.wf-optimize-line > .wf-section-title {
+  flex: none;
+  margin: 0;
+}
+.panel .wf-optimize-choice,
+.wf-optimize-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  white-space: nowrap;
+}
+.panel .wf-optimize select,
+.wf-optimize select {
+  width: auto;
+  min-width: 0;
+  min-height: var(--wf-target);
+  margin: 0;
+  padding: 0 var(--wf-space-6) 0 var(--wf-space-2);
+  border: 0;
+  border-radius: var(--wf-space-2);
+  background: none;
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+  text-align: right;
+  text-align-last: right;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+.wf-optimize select[aria-busy='true'] {
+  color: var(--wf-ink-2);
+  cursor: progress;
+}
+.wf-optimize-choice > .wf-icon {
+  position: absolute;
+  right: 2px;
+  transform: rotate(90deg);
+  pointer-events: none;
+}
+.panel .wf-optimize > p,
+.wf-optimize > p {
+  margin: 0 0 var(--wf-space-2);
+  color: var(--wf-accent);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+}
+/* The menu is 44 px high, so the boxes come right after it. */
+.wf-plans > .wf-optimize + :not(.wf-your-trip) {
+  margin-top: 0;
+}
+/* The circles and the minutes are each as wide in every box. */
+.wf-plan-list {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--wf-space-2) 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-plan-row {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  height: auto;
+  padding: 5px var(--wf-space-3);
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius-media);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+  text-align: left;
+}
+button.wf-plan-row:hover:not(.wf-plan-row--selected) {
+  border-color: var(--wf-placeholder);
+  background: var(--wf-surface);
+}
+button.wf-plan-row--selected,
+button.wf-plan-row--selected:hover {
+  border-color: var(--wf-accent);
+  background: var(--wf-accent-faint);
+}
+.wf-plan-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--wf-placeholder);
+  border-radius: 50%;
+  background: var(--wf-surface);
+}
+.wf-plan-row--selected > .wf-plan-circle {
+  border-color: var(--wf-accent);
+}
+/* A border, so that it is also there where the browser takes the colours away. */
+.wf-plan-row--selected > .wf-plan-circle::after {
+  border: 5px solid var(--wf-accent);
+  border-radius: 50%;
+  content: '';
+}
+.wf-plan-row-time {
+  font: var(--wf-weight-medium) var(--wf-type-plan-time) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The way and the tag share what is left. */
+.wf-plan-row-rest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-2);
+  min-width: 0;
+}
+.wf-plan-row-way {
+  min-width: 0;
+}
+/* Two lines before anything is cut. */
+.wf-plan-row-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+/* What tells two plans with the same names apart is never cut. */
+.wf-plan-row-apart {
+  display: block;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.wf-plan-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--wf-space-1);
+  padding: 2px var(--wf-space-2);
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-soft-track);
+  color: var(--wf-segment-ink);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wf-plan-tag--best {
+  background: var(--wf-accent-soft);
+  color: var(--wf-accent-strong);
+  font-weight: var(--wf-weight-medium);
+}
+.wf-plan-tag--risk {
+  background: var(--wf-warning-bg);
+  color: var(--wf-warning);
+  font-weight: var(--wf-weight-medium);
+}
+
+/* ---- No plan fits: what is wrong, the fact that matters, then the ways out ---- */
+.wf-plans--none > * + * {
+  margin-top: var(--wf-space-5);
+}
+.panel .wf-no-plan-title,
+.wf-no-plan-title {
+  margin: 0;
+  font: var(--wf-weight-medium) var(--wf-type-title) var(--wf-font);
+  letter-spacing: var(--wf-tracking-big-title-longest);
+  word-spacing: var(--wf-word-space-big);
+  overflow-wrap: anywhere;
+}
+.wf-no-plan > p,
+.wf-no-plan > ul {
+  margin: var(--wf-space-2) 0 0;
+  font: var(--wf-weight-regular) var(--wf-type-request-line) var(--wf-font);
+}
+.wf-no-plan > ul {
+  padding-left: var(--wf-space-5);
+}
+.wf-no-plan > ul > li + li {
+  margin-top: var(--wf-space-1);
+}
+.wf-plans--none > .wf-from-preferences {
+  margin-top: var(--wf-space-5);
+  padding-top: var(--wf-space-4);
+}
+.wf-saved-one {
+  margin: 0;
+}
+/* The server's own words on it, in "How we chose". */
+.wf-in-full {
+  display: grid;
+  gap: var(--wf-space-2);
+}
+.wf-in-full > ul:not(.wf-status-list) {
+  margin: 0;
+  padding-left: var(--wf-space-5);
+}
+.panel .wf-section-title,
+.wf-section-title {
+  margin: 0 0 var(--wf-space-2);
+  font-size: var(--wf-type-card-title);
+  font-weight: var(--wf-weight-medium);
+}
+/* As on the plans page: the order is at the right end of its line. */
+.wf-plans--none .wf-optimize-choice {
+  flex: 1;
+  justify-content: space-between;
+}
+/* A way out, in a box as a plan has. Its button reaches over the whole box. */
+.wf-option-list {
+  display: grid;
+  gap: var(--wf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-option {
+  position: relative;
+  padding: var(--wf-space-3) var(--wf-space-3) 0;
+  border: 1px solid var(--wf-line);
+  border-radius: var(--wf-radius-media);
+  background: var(--wf-surface);
+}
+.panel .wf-option-title,
+.wf-option-title {
+  margin: 0;
+  font: var(--wf-weight-medium) var(--wf-type-plan-time) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+.wf-option-line {
+  margin: var(--wf-space-1) 0 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+.wf-option > .wf-plan-tag,
+.wf-option > .wf-status-line {
+  margin-top: var(--wf-space-2);
+}
+.wf-option-open {
+  gap: var(--wf-space-1);
+  margin-left: calc(-1 * var(--wf-space-1));
+  color: var(--wf-accent-strong);
+}
+.wf-option-open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--wf-radius-media);
+  content: '';
+}
+.wf-option:hover {
+  border-color: var(--wf-placeholder);
+}
+
+/* ---- Review: every block belongs to one last look, so they stand close together ---- */
+.wf-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wf-space-3);
+}
+.wf-review-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--wf-space-3);
+}
+.wf-review-photo {
+  width: var(--wf-review-photo);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--wf-radius-media);
+}
+/* Everything to know: the warnings in amber, the notes quiet. Nothing of it is ever cut or folded. */
+.wf-know {
+  display: grid;
+  gap: var(--wf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-know-warning {
+  display: flex;
+  gap: var(--wf-space-2);
+  padding: 10px var(--wf-space-3);
+  border-radius: var(--wf-radius-media);
+  background: var(--wf-warning-bg);
+  color: var(--wf-warning);
+  font: var(--wf-weight-medium) var(--wf-type-body) var(--wf-font);
+  overflow-wrap: anywhere;
+}
+/* The trip: a mark, the name and the times at the right. The drives stand under the names. */
+.wf-review-trip {
+  padding-top: var(--wf-space-3);
+  border-top: 1px solid var(--wf-hairline);
+}
+.wf-review-stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-review-row {
+  display: grid;
+  position: relative;
+  grid-template-columns: var(--wf-review-mark) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--wf-space-3);
+  margin: 0;
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+/* The dots go on beside what is said of a place, down to the next drive. */
+.wf-review-trip > .wf-review-row::before,
+.wf-review-stops > li:not(:last-child) > .wf-review-row::before {
+  position: absolute;
+  top: calc(var(--wf-review-mark) + 1px);
+  bottom: 0;
+  left: calc(var(--wf-review-mark) / 2 - 1px);
+  border-left: 2px dotted var(--wf-scroll-thumb);
+  content: '';
+}
+.wf-review-trip > .wf-review-row::before {
+  top: calc(50% + 10px);
+}
+.wf-review-row > p {
+  margin: 0;
+}
+.wf-review-mark {
+  display: grid;
+  place-items: center;
+  width: var(--wf-review-mark);
+  height: var(--wf-review-mark);
+  border-radius: 50%;
+}
+.wf-review-mark:has(> .wf-icon) {
+  background: var(--wf-accent-soft);
+  color: var(--wf-accent);
+}
+.wf-review-stops > li:last-child .wf-review-mark {
+  background: var(--wf-ink);
+  color: var(--wf-surface);
+}
+.wf-review-name {
+  overflow-wrap: anywhere;
+}
+.wf-review-time {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wf-review-meta {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.wf-review-stops {
+  --wf-leg-mark: var(--wf-review-mark);
+  --wf-leg-gap: var(--wf-space-3);
+}
+.wf-review-meta,
+.wf-review-status {
+  grid-column: 2 / -1;
+}
+.wf-review-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--wf-space-3);
+}
+.wf-review-end {
+  display: grid;
+  gap: var(--wf-space-2);
+  padding-top: var(--wf-space-3);
+  border-top: 1px solid var(--wf-hairline);
+}
+.wf-review-end > * {
+  margin: 0;
+}
+/* In a low window a trip with a stop, a deadline and a warning still has to be in view as a whole. */
+@media (min-width: 768px) and (max-height: 859px) {
+  .wf-review {
+    gap: var(--wf-space-2);
+  }
+  .wf-review-trip,
+  .wf-review-end {
+    padding-top: var(--wf-space-2);
+  }
+  .wf-know-warning {
+    padding-block: 6px;
+  }
+  .wf-review-end {
+    gap: var(--wf-space-1);
+  }
+  .wf-review-trip {
+    --wf-review-mark: 24px;
+    --wf-leg-height: var(--wf-leg-height-low);
+  }
+}
+.wf-checked-by {
+  color: var(--wf-ink-2);
+}
+
+/* ---- The planning map: pins of the selected plan and the bubble of each plan ---- */
+.wf-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wf-space-1);
+  box-shadow: var(--wf-shadow-float);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+}
+.wf-pin--stop {
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--wf-surface);
+  border-radius: 50%;
+  background: var(--wf-accent);
+  color: var(--wf-surface);
+}
+.wf-pin--destination {
+  max-width: 180px;
+  padding: var(--wf-space-1) var(--wf-space-3) var(--wf-space-1) var(--wf-space-2);
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-ink);
+  color: var(--wf-surface);
+}
+.wf-pin-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The start of a plan: the origin's dot and its word on a white pill. */
+.wf-start-pill {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  gap: var(--wf-space-1);
+  padding: var(--wf-space-1) var(--wf-space-3) var(--wf-space-1) 6px;
+  border: 1px solid var(--wf-origin);
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+  /* The second pixel of the border is inside: the pill keeps its size, as the bubbles expect. */
+  box-shadow:
+    inset 0 0 0 1px var(--wf-origin),
+    var(--wf-shadow-float);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+}
+.wf-start-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--wf-origin);
+}
+/* A new start: three rings spread from its pill and fade (ui/pulse.ts). An outline takes no room. */
+.wf-start-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: 3px solid var(--wf-origin);
+  opacity: 0;
+  pointer-events: none;
+  animation: wf-start-ring var(--wf-duration-ring) ease-out 3;
+}
+@keyframes wf-start-ring {
+  from {
+    outline-offset: 0;
+    opacity: 0.9;
+  }
+  to {
+    outline-offset: 16px;
+    opacity: 0;
+  }
+}
+/* A planned stop: its category's icon on the accent, its order in an ink badge. */
+.wf-stop-hit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* No larger hit area: it would cover the visible sides of a bubble below. */
+  width: 32px;
+  height: 32px;
+}
+.wf-stop-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--wf-surface);
+  border-radius: 50%;
+  background: var(--wf-accent);
+  color: var(--wf-surface);
+  box-shadow: var(--wf-shadow-float);
+}
+.wf-stop-pin--focused {
+  outline: 4px solid var(--wf-accent);
+}
+.wf-stop-order {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 16px;
+  border: 1px solid var(--wf-surface);
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-ink);
+  color: var(--wf-surface);
+  font: var(--wf-weight-medium) var(--wf-type-small) var(--wf-font);
+  text-align: center;
+}
+/* Another stop or result has the attention. Full strength again under the pointer or the focus. */
+.wf-stop-pin,
+.wf-result-pin {
+  transition: opacity var(--wf-duration) ease;
+}
+.wf-pin--dimmed {
+  opacity: 0.5;
+}
+.wf-pin--dimmed:hover,
+gmp-advanced-marker:focus-visible .wf-pin--dimmed {
+  opacity: 1;
+}
+/* Above the marker, and out of its box, so that the marker stays centred on its place. */
+.wf-callout {
+  position: absolute;
+  bottom: calc(100% + var(--wf-space-1));
+  left: 50%;
+  display: grid;
+  width: max-content;
+  max-width: 220px;
+  padding: var(--wf-space-2) var(--wf-space-3);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-input);
+  background: var(--wf-surface);
+  color: var(--wf-ink-2);
+  box-shadow: var(--wf-shadow-float);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+/* Where the panel or the edge of the map is in the way. The gap is also in PlanningOverlay.tsx. */
+.wf-callout--right {
+  left: 0;
+  transform: none;
+}
+.wf-callout--left {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.wf-callout--below {
+  top: calc(100% + var(--wf-space-1));
+  bottom: auto;
+}
+.wf-callout-name {
+  color: var(--wf-ink);
+  font-weight: var(--wf-weight-medium);
+  overflow-wrap: anywhere;
+}
+/* A place to choose from: an ink pin whose tip is on the place. */
+.wf-result-pin {
+  display: grid;
+  /* The turned corner reaches 6.6 px below the drop's own box. */
+  padding-bottom: 7px;
+}
+.wf-result-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--wf-surface);
+  border-radius: 50% 50% 0 50%;
+  background: var(--wf-ink);
+  color: var(--wf-surface);
+  box-shadow: var(--wf-shadow-float);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  transform: rotate(45deg);
+}
+.wf-result-pin-number {
+  transform: rotate(-45deg);
+}
+.wf-result-pin--active .wf-result-drop {
+  outline: 4px solid var(--wf-ink);
+}
+.wf-bubble-hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--wf-target);
+  min-height: var(--wf-target);
+}
+/* Google focuses the marker element itself. */
+gmp-advanced-marker:focus-visible {
+  border-radius: var(--wf-radius-pill);
+  outline: var(--wf-focus-width) solid var(--wf-accent);
+  outline-offset: var(--wf-focus-offset);
+}
+.wf-bubble {
+  display: inline-block;
+  padding: 2px var(--wf-space-2);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+  box-shadow: var(--wf-shadow-float);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.wf-bubble--selected {
+  border-color: var(--wf-ink);
+  background: var(--wf-ink);
+  color: var(--wf-surface);
+}
+
+/* ---- Panel header: the wordmark and the quiet link, on every stage ---- */
+.wf-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-2);
+  margin: calc(-1 * var(--wf-space-2)) 0 var(--wf-space-4);
+}
+.panel .wf-wordmark,
+.wf-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wf-space-2);
+  margin: 0;
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+.wf-wordmark--home {
+  min-height: var(--wf-target);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.wf-wordmark .wf-icon {
+  color: var(--wf-accent);
+}
+/* The way back of a stage takes the place of the wordmark. */
+.wf-back-slot:empty,
+.wf-back-slot:not(:empty) + .wf-wordmark {
+  display: none;
+}
+.wf-back {
+  min-height: var(--wf-target);
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: var(--wf-radius-pill);
+  background: none;
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+.wf-back > .wf-icon {
+  transform: rotate(180deg);
+}
+/* On a phone it has no pill around it: the arrow stands in the line of the page. */
+@media (max-width: 767px) {
+  .wf-back {
+    padding: 0 var(--wf-space-2) 0 0;
+  }
+}
+
+/* ---- Shared by trips, History, Preferences and the saved trip. The trip itself is in trip.css ---- */
+/* A row of buttons that wraps. */
+.wf-trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wf-space-2);
+}
+.wf-trip-actions > .wf-button:not(.wf-icon-button) {
+  flex: 1 1 auto;
+}
+.wf-done-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--wf-canvas);
+  color: var(--wf-ink-2);
+}
+.wf-done-icon--ok {
+  background: var(--wf-accent-soft);
+  color: var(--wf-accent);
+}
+.wf-saved-icon {
+  margin-bottom: var(--wf-space-3);
+}
+/* Saved, or done: one pulse with an accent ring that fades (ui/pulse.ts). */
+.wf-pulse {
+  animation: wf-pulse var(--wf-duration-pulse) ease-out;
+}
+@keyframes wf-pulse {
+  from {
+    transform: scale(0.92);
+    box-shadow: 0 0 0 0 var(--wf-accent);
+  }
+  to {
+    transform: scale(1);
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+/* On the map. On a phone at the top, because Google has its controls and its terms at the bottom. */
+.wf-map-button {
+  position: absolute;
+  top: var(--wf-space-3);
+  right: var(--wf-space-3);
+  z-index: 1;
+  min-height: var(--wf-target);
+  box-shadow: var(--wf-shadow-float);
+}
+
+/* "Preview route": the button above, with a mark only from 768 px. */
+.wf-preview-mark {
+  display: none;
+}
+
+/* ---- From 768 px: the large titles of the panel and of the card, and what is over the map ---- */
+@media (min-width: 768px) {
+  .wf-shell--floating .wf-screen-title,
+  .wf-planning-body .wf-screen-title {
+    font: var(--wf-weight-medium) var(--wf-type-big-title) var(--wf-font);
+    letter-spacing: var(--wf-tracking-big-title);
+    word-spacing: var(--wf-word-space-big);
+    overflow-wrap: anywhere;
+  }
+  .wf-shell--floating .wf-screen-title--long,
+  .wf-planning-body .wf-screen-title--long {
+    font: var(--wf-weight-medium) var(--wf-type-big-title-long) var(--wf-font);
+    letter-spacing: var(--wf-tracking-big-title-long);
+    word-spacing: var(--wf-word-space-big);
+  }
+  .wf-shell--floating .wf-screen-title--longest,
+  .wf-planning-body .wf-screen-title--longest {
+    font: var(--wf-weight-medium) var(--wf-type-big-title-longest) var(--wf-font);
+    letter-spacing: var(--wf-tracking-big-title-longest);
+    word-spacing: var(--wf-word-space-big);
+  }
+  .wf-shell--floating .wf-panel-header {
+    margin-bottom: var(--wf-space-2);
+  }
+  /* At the bottom: above the terms of Google, and beside its buttons at the right. */
+  .wf-shell--planning .wf-preview {
+    top: auto;
+    right: var(--wf-map-buttons);
+    bottom: var(--wf-map-terms);
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 var(--wf-space-5) 0 10px;
+    border-color: transparent;
+    border-radius: var(--wf-radius-pill);
+    background: var(--wf-surface);
+    box-shadow: var(--wf-shadow-pill);
+    font-size: 15px;
+  }
+  .wf-shell--planning .wf-preview-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--wf-accent);
+    color: var(--wf-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-start-ring::after {
+    animation: none;
+  }
+  .wf-pulse {
+    animation: none;
+  }
+  .wf-voice--listening {
+    animation: none;
+  }
+  .wf-grow--open,
+  .wf-stop-pin,
+  .wf-result-pin {
+    transition: none;
+  }
+  /* The rule for everything in base.css does not reach this part of a details element. */
+  .wf-how[open]::details-content {
+    transition: none;
+  }
+}
+
+/* ---- History ---- */
+.wf-trip-rows {
+  display: grid;
+  gap: var(--wf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-trip-row-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wf-space-3);
+  text-align: left;
+}
+.wf-trip-row-text {
+  display: grid;
+  justify-items: start;
+  gap: var(--wf-space-1);
+  min-width: 0;
+}
+.wf-trip-row-name {
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+  overflow-wrap: anywhere;
+}
+.wf-trip-row-meta {
+  /* One fact a line: the date is long, and a wrapped separator reads badly. */
+  display: grid;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.wf-history-list,
+.wf-history-detail {
+  display: grid;
+  gap: var(--wf-space-3);
+}
+.wf-history .wf-maps-logo {
+  /* Clear space around Google's logo, as its guidelines ask. */
+  padding: var(--wf-space-2) 0;
+}
+.wf-your-data {
+  display: grid;
+  gap: var(--wf-space-2);
+}
+.panel .wf-your-data .wf-card-title {
+  margin: 0;
+}
+.wf-trip-detail {
+  display: grid;
+  gap: var(--wf-space-2);
+}
+.wf-trip-detail > p {
+  margin: 0;
+}
+.wf-trip-detail-stops {
+  display: grid;
+  gap: var(--wf-space-2);
+  margin: 0;
+  padding-left: var(--wf-space-5);
+}
+.wf-trip-row q.place-name,
+.wf-trip-detail q.place-name {
+  quotes: none;
+}
+
+/* The start: a dot, "From", then the name with "Change", or the search and "Use my location". */
+.wf-origin-from {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-width: var(--wf-start-lead);
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-start-row) var(--wf-font);
+}
+.wf-origin-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: var(--wf-radius-pill);
+  outline: 3px solid color-mix(in srgb, var(--wf-origin) 22%, transparent);
+  background: var(--wf-origin);
+}
+.wf-origin-dot--hollow {
+  border: 2px solid var(--wf-origin);
+  outline-color: transparent;
+  background: none;
+}
+/* The icon of a row below the start. In the middle of it is the middle of the dot above. */
+.wf-trip-row .wf-origin-from > .wf-icon,
+.wf-stop-add > .wf-icon {
+  margin: 0 -2.5px;
+  color: var(--wf-accent);
+}
+/* For screen readers, which have the names of the fields. On screen the dot and "From" say it. */
+.wf-origin > .wf-card-title,
+.wf-destination > .wf-card-title,
+.wf-route-summary > .wf-card-title,
+.wf-origin .wf-field-name,
+.wf-origin-verb,
+.wf-manual .wf-place-search .wf-field-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wf-origin--collapsed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+/* One line, level with the dot and the buttons. Until there is a start it is empty. */
+.wf-origin-chosen {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.wf-origin-summary,
+.wf-row-summary {
+  margin: 0;
+  font: var(--wf-weight-medium) var(--wf-type-start-row) var(--wf-font);
+}
+/* A long name ends in an ellipsis. All of it is in the title. */
+.wf-origin-chosen:not(.wf-origin-gps) > p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* No name, but a sentence: on a phone it needs a second line. */
+.wf-origin-chosen.wf-origin-later:not(.wf-origin-gps) > p {
+  white-space: normal;
+}
+.wf-origin-chosen q.place-name {
+  quotes: none;
+}
+.panel .wf-origin-change,
+.wf-origin-change {
+  flex: none;
+  margin: 0;
+  color: var(--wf-accent);
+  font: var(--wf-weight-medium) var(--wf-type-start-row) var(--wf-font);
+}
+/* A start that came from the words of the request: a soft light, once, where the eye is not yet. */
+.wf-origin-new {
+  border-radius: var(--wf-space-1);
+  animation: wf-origin-new var(--wf-duration-quiet) ease-out;
+}
+@keyframes wf-origin-new {
+  from,
+  40% {
+    background: var(--wf-accent-soft);
+    box-shadow: 0 0 0 var(--wf-space-2) var(--wf-accent-soft);
+  }
+}
+/* A GPS start: its line, and under it, in the free part of the row, what the street name is of. */
+.wf-origin-near {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wf-origin-accuracy {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: -2px;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-small) var(--wf-font);
+  white-space: nowrap;
+}
+.wf-origin-finding {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-start-row) var(--wf-font);
+  white-space: nowrap;
+}
+/* Without a map, Google's logo stands at the end of the line. */
+.wf-origin-gps--no-map .wf-origin-near {
+  padding-right: 104px;
+}
+.wf-origin-gps .wf-maps-logo {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+/* What the words of the request say about the start, in one quiet line under it. */
+.wf-start-line {
+  display: flex;
+  flex: 1 0 100%;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--wf-space-2);
+}
+.wf-start-line:not(:has(> button, > p:not(:empty))),
+.wf-start-line:has(> p > .wf-sr-only:only-child):not(:has(> button)) {
+  position: absolute;
+}
+.wf-start-line > p {
+  margin: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+/* Under the request it stays clear of the focus frame of the field. */
+.wf-composer > .wf-start-line {
+  margin-top: 10px;
+}
+.wf-start-line--asks > p {
+  color: var(--wf-warning);
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+/* The line has a row of its own, and a long name still gets shorter before "Change" moves. */
+.wf-origin--collapsed:has(> .wf-start-line > p:not(:empty)) {
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content) minmax(min-content, 1fr);
+  row-gap: 0;
+}
+.wf-origin--collapsed:has(> .wf-start-line > p:not(:empty)) > .wf-origin-change {
+  justify-self: start;
+}
+
+/* ---- Suggestions while typing (UX-03) ---- */
+.wf-place-search {
+  /* Holds the hidden live region, which would make the page taller than the panel. */
+  position: relative;
+}
+.wf-place-search form,
+.wf-suggestion {
+  /* Clear of the sticky action bar. On a phone the page's scroll padding does that. */
+  scroll-margin-bottom: calc(var(--wf-button-height) + 2 * var(--wf-space-3) + var(--wf-space-2));
+}
+.wf-suggestions {
+  margin: var(--wf-space-2) 0;
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-input);
+  background: var(--wf-surface);
+}
+/* Over the page. Its place and its size come from SuggestionList.tsx. The logo is always seen. */
+.wf-suggestions[data-floats] {
+  position: fixed;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  border-radius: var(--wf-radius-card);
+  box-shadow: var(--wf-shadow-bar);
+}
+.wf-suggestions[data-floats] ul {
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  --wf-scroll-end: var(--wf-space-3);
+}
+.wf-suggestions[data-floats] .wf-maps-logo {
+  flex: none;
+}
+.wf-suggestions ul {
+  margin: 0;
+  padding: var(--wf-space-1);
+  list-style: none;
+}
+.wf-suggestion {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--wf-target);
+  padding: var(--wf-space-1) var(--wf-space-2);
+  border-radius: var(--wf-radius-media);
+  color: var(--wf-ink);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.wf-suggestion:hover {
+  background: var(--wf-canvas);
+}
+.wf-suggestion[aria-selected='true'] {
+  background: var(--wf-accent-soft);
+  outline: var(--wf-focus-width) solid var(--wf-accent);
+  outline-offset: calc(-1 * var(--wf-focus-width));
+}
+.wf-suggestion-detail {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+@media (max-width: 767px) {
+  .wf-place-search form,
+  .wf-suggestion {
+    /* The part of a keyboard that is taller than the action bar (revealAll). */
+    scroll-margin-bottom: max(
+      var(--wf-space-2),
+      var(--wf-keyboard, 0px) - var(--wf-button-height) - 2 * var(--wf-space-3)
+    );
+  }
+}
+
+/* ---- The first screen (UX-01): the title, one card, and quiet extras outside of it ---- */
+.wf-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wf-space-4);
+}
+.wf-hero > .wf-screen-head {
+  margin: 0;
+}
+/* Nothing is running: no gap either. */
+.wf-start-trip:empty {
+  display: none;
+}
+.wf-start-trip .wf-banner {
+  align-items: center;
+  margin: 0;
+  background: var(--wf-surface);
+}
+.wf-start-column {
+  padding: var(--wf-space-2);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-panel);
+  background: var(--wf-surface);
+}
+/* The request, then where it starts from. */
+.wf-start-request {
+  padding: var(--wf-space-3);
+  border-bottom: var(--wf-border);
+}
+.wf-start-request > .hint {
+  margin: 10px 0 0;
+}
+/* Messages in the card are lines of text, not boxes in a box. */
+.wf-start-column .notice {
+  margin: var(--wf-space-2) 0 0;
+  padding: 0;
+  border: 0;
+}
+/* The words of an error, and beside them the way to try again. */
+.wf-manual .notice:has(> button) {
+  display: flex;
+  align-items: center;
+  gap: 0 var(--wf-space-2);
+  margin: 0;
+}
+.wf-start-column .notice button {
+  min-height: var(--wf-target);
+  margin: 0;
+  padding: 0 var(--wf-space-1);
+  border: 0;
+  background: none;
+  color: var(--wf-accent);
+}
+.wf-start-facts {
+  display: grid;
+  gap: var(--wf-space-2);
+  margin: 0;
+  padding: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-start-facts) var(--wf-font);
+  list-style: none;
+}
+.wf-start-facts li {
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-2);
+}
+.wf-start-facts .wf-icon {
+  color: var(--wf-accent);
+}
+
+/*
+ * The start that is being chosen. Three columns: "From", the search, and "Use my location". What the
+ * search finds stands below them.
+ */
+.wf-origin {
+  min-width: 0;
+  /* More below: what stands under a GPS start reaches into it. */
+  padding: var(--wf-space-1) 0 10px var(--wf-space-3);
+}
+.wf-origin:not(.wf-origin--collapsed) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--wf-space-4);
+}
+.wf-origin:not(.wf-origin--collapsed) > .wf-origin-chosen {
+  position: absolute;
+}
+.wf-origin:not(.wf-origin--collapsed) > p,
+.wf-origin > .notice {
+  grid-column: 1 / -1;
+  margin: var(--wf-space-2) var(--wf-space-3) 0 0;
+}
+.wf-origin > .wf-origin-from,
+.wf-origin:not(.wf-origin--collapsed) > .wf-place-search {
+  grid-row: 1;
+}
+.wf-origin > .wf-origin-from {
+  grid-column: 1;
+  height: var(--wf-target);
+}
+.wf-origin > .wf-place-search,
+.wf-origin .wf-place-search form {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.wf-origin .wf-place-search > *,
+.wf-origin .wf-suggestions {
+  grid-column: 1 / -1;
+}
+.wf-origin .wf-place-search label {
+  grid-row: 1;
+  grid-column: 2 / -1;
+}
+/* A search on Start has no border of its own. The card is around it. */
+.wf-origin .wf-place-search label,
+.wf-manual .wf-place-search label {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+.wf-origin .wf-place-search input,
+.wf-manual .wf-place-search input {
+  /* More on both sides, so that the ring of the focus is clear of the words, and of its neighbours. */
+  width: calc(100% + 2 * var(--wf-space-1));
+  height: var(--wf-target);
+  margin: 0 calc(-1 * var(--wf-space-1));
+  padding: 0 var(--wf-space-1);
+  outline-offset: 0;
+  border: 0;
+  border-radius: var(--wf-space-2);
+  background: none;
+  font: var(--wf-weight-regular) var(--wf-type-start-field) var(--wf-font);
+  text-overflow: ellipsis;
+}
+/*
+ * Enter searches, and so does the button at the end of the field. It is seen once there are words to
+ * search for. Before that it is there for Tab and for screen readers.
+ */
+.wf-origin .wf-place-search form > button,
+.wf-manual .wf-place-search form > button {
+  z-index: 1;
+  grid-row: 1;
+  grid-column: 2 / -1;
+  align-self: center;
+  justify-self: end;
+  min-height: var(--wf-target);
+  margin: 0;
+  padding: 0 var(--wf-space-2);
+  border: 0;
+  background: var(--wf-surface);
+  color: var(--wf-accent);
+}
+.wf-start-card
+  .wf-place-search
+  form:has(input:placeholder-shown)
+  > button:not(:focus-visible, [aria-busy='true']),
+.wf-manual
+  .wf-place-search
+  form:has(input:placeholder-shown)
+  > button:not(:focus-visible, [aria-busy='true']) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+}
+/* "Use my location", a link with its icon. */
+.panel .wf-origin > .wf-button,
+.wf-origin > .wf-button {
+  grid-row: 2;
+  grid-column: 2 / -1;
+  justify-self: start;
+  gap: var(--wf-space-1);
+  min-height: var(--wf-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wf-accent);
+  font: var(--wf-weight-medium) var(--wf-type-start-field) var(--wf-font);
+  white-space: nowrap;
+}
+/* A little tighter, so that the whole of both fits in the narrowest card. */
+.wf-origin input::placeholder,
+.wf-origin > .wf-button {
+  letter-spacing: var(--wf-tracking-request);
+}
+.wf-origin > .wf-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.wf-origin > .wf-button:disabled {
+  color: var(--wf-ink-2);
+}
+/*
+ * The rows below the start: the stop on the way, and the destination. Each has the lead and the name of
+ * the start. A dotted line joins the icons, from the start to the last of them. It ends above and
+ * below each icon.
+ */
+.wf-start-card,
+.wf-manual > .wf-leg,
+.wf-trip-row {
+  --wf-row-top: var(--wf-space-1);
+  --wf-row-left: var(--wf-space-3);
+  --wf-row-icon: calc(var(--wf-row-top) + var(--wf-target) / 2);
+}
+.wf-trip-row {
+  position: relative;
+  min-width: 0;
+  padding: var(--wf-row-top) var(--wf-space-3) var(--wf-row-top) var(--wf-row-left);
+}
+.wf-destination--chosen,
+.wf-stop-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wf-trip-row .wf-origin-from {
+  height: var(--wf-target);
+}
+/* The car is below the other icons, and its words below theirs. The rows have dots of their own. */
+.wf-manual > .wf-leg {
+  --wf-leg-mark: 11px;
+  --wf-leg-gap: 10px;
+
+  min-height: var(--wf-leg-height-low);
+  margin-left: var(--wf-row-left);
+}
+/* The dotted line between the places. A row of History has the same class, and it is a card. */
+.wf-start-card--trip > .wf-origin {
+  position: relative;
+}
+.wf-start-card--trip > .wf-origin::after,
+.wf-trip-row:where(:not(.wf-card))::before,
+.wf-stop::after {
+  position: absolute;
+  top: 0;
+  left: calc(var(--wf-row-left) + 4.5px);
+  border-left: 2px dotted var(--wf-scroll-thumb);
+  content: '';
+}
+/*
+ * What stands below the field of the start is beside the dotted line, and not on it: where the
+ * names begin that are to the right of the icons.
+ */
+.wf-start-card--trip > .wf-origin > .notice,
+.wf-start-card--trip > .wf-origin > .wf-start-line,
+.wf-start-card--trip > .wf-origin .candidates,
+.wf-start-card--trip > .wf-origin .wf-no-places,
+.wf-start-card--trip > .wf-origin .wf-place-search > .notice,
+.wf-start-card--trip > .wf-origin .wf-suggestions:not([data-floats]) {
+  margin-left: var(--wf-space-6);
+}
+.wf-trip-row:where(:not(.wf-card))::before {
+  height: calc(var(--wf-row-icon) - 13px);
+}
+.wf-start-card--trip > .wf-origin::after,
+.wf-stop::after {
+  top: calc(var(--wf-row-icon) + 13px);
+  bottom: 0;
+}
+/* Nothing is chosen in it yet. */
+.wf-trip-row .wf-origin-chosen:has(> :empty) {
+  position: absolute;
+}
+.wf-destination:not(.wf-destination--chosen) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--wf-space-4);
+}
+.wf-destination:not(.wf-destination--chosen) > .wf-origin-from {
+  grid-row: 1;
+  grid-column: 1;
+}
+.wf-destination > .wf-place-search,
+.wf-destination .wf-place-search form {
+  display: grid;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+/* What a search finds stands beside the dotted line, and not on it. */
+.wf-destination .wf-place-search > *,
+.wf-destination .wf-suggestions {
+  grid-column: 1 / -1;
+}
+.wf-destination .wf-place-search label {
+  grid-row: 1;
+  grid-column: 2;
+}
+/* The link is on the line of the icons, and its words are where the names are. */
+.panel .wf-stop-add,
+.wf-stop-add {
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  color: var(--wf-accent);
+  font: var(--wf-weight-medium) var(--wf-type-start-field) var(--wf-font);
+}
+/* Two buttons after the name: they stand closer together. */
+.wf-stop-line > .wf-origin-change + .wf-origin-change {
+  margin-left: -6px;
+}
+.wf-stop-picker {
+  padding: 0 0 var(--wf-space-2) var(--wf-space-6);
+}
+.wf-stop-picker > .wf-place-search form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--wf-space-2);
+}
+.wf-stop-picker > .wf-place-search label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Where the suggestions do not lie over the page, they stand below the field and its button. */
+.wf-stop-picker > .wf-place-search .wf-suggestions {
+  flex: 1 0 100%;
+  order: 1;
+}
+.wf-stop-or {
+  margin: var(--wf-space-1) 0 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.wf-stop-picker > .hint {
+  margin: var(--wf-space-1) 0;
+}
+.wf-stop-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--wf-space-2);
+}
+/* Small to see and 44 px high to press: the pill is drawn inside the button. */
+.panel .wf-stop-kind,
+.wf-stop-kind {
+  position: relative;
+  z-index: 0;
+  min-height: var(--wf-target);
+  margin: 0;
+  padding: 0 var(--wf-space-3);
+  border: 0;
+  background: none;
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-body) var(--wf-font);
+  white-space: nowrap;
+}
+.wf-stop-kind::before {
+  position: absolute;
+  z-index: -1;
+  inset: 5px 0;
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-surface);
+  content: '';
+}
+.wf-stop-kind:hover::before {
+  border-color: var(--wf-ink-2);
+}
+.wf-stop-kind[aria-pressed='true'] {
+  color: var(--wf-accent);
+}
+.wf-stop-kind[aria-pressed='true']::before {
+  border-color: var(--wf-accent);
+  background: var(--wf-accent-soft);
+}
+.wf-stop-kind[aria-disabled='true'] {
+  color: var(--wf-placeholder);
+  cursor: not-allowed;
+}
+.wf-stop-kind[aria-disabled='true']::before {
+  border-color: var(--wf-line);
+}
+.wf-stop-kind:focus-visible {
+  outline: none;
+}
+:root:not([data-pointer]) .wf-stop-kind:focus-visible::before {
+  outline: var(--wf-focus-width) solid var(--wf-accent);
+}
+.wf-no-places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--wf-space-2);
+}
+.wf-no-places > p {
+  margin: 0;
+}
+
+/* The route made by hand, below its rows, in the language of Plans. */
+.wf-route-summary {
+  display: grid;
+  gap: var(--wf-space-2);
+  margin-top: var(--wf-space-2);
+  padding: var(--wf-space-3) var(--wf-space-3) var(--wf-space-1);
+  border-top: var(--wf-border);
+}
+.wf-route-summary p {
+  margin: 0;
+}
+.wf-route-figures {
+  display: grid;
+  gap: var(--wf-space-1);
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+}
+.wf-route-arrival > p {
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-trip-arrival) var(--wf-font);
+}
+/* Another route is on its way, or this one does not fit the choices any more. */
+.wf-route-figures--old .wf-route-time {
+  color: var(--wf-placeholder);
+}
+.wf-route-unmet {
+  display: grid;
+  gap: var(--wf-space-2);
+}
+.wf-route-source {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+/* In the line of the words, with 44 px to press. */
+.wf-route-source > .wf-text-button {
+  margin: -13px 0;
+  color: var(--wf-accent);
+}
+.wf-route-source > .wf-text-button:disabled {
+  background: none;
+  color: var(--wf-placeholder);
+}
+/*
+ * "Confirm trip" stays in view at the bottom of the card, over what scrolls. It is a part of the card
+ * and not of the summary, or it would end where the summary begins.
+ */
+.wf-start-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--wf-surface);
+}
+.wf-start-foot:empty {
+  display: none;
+}
+.wf-action-group > .hint,
+.wf-action-group > .notice,
+.wf-saved-line {
+  flex-basis: 100%;
+  margin: 0;
+}
+/* The words of an error, and beside them the way to try again. */
+.wf-action-group > .notice:has(> button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wf-space-3);
+  padding: var(--wf-space-2) var(--wf-space-2) var(--wf-space-2) var(--wf-space-3);
+}
+.wf-action-group > .notice > button {
+  flex: none;
+  min-height: var(--wf-target);
+  margin: 0;
+}
+.wf-action-group > .hint {
+  text-align: center;
+  text-wrap: balance;
+}
+.wf-saved-line {
+  font: var(--wf-weight-medium) var(--wf-type-start-row) var(--wf-font);
+}
+
+@media (max-width: 380px) {
+  .wf-shell:has(.wf-start-stage) .wf-panel-header {
+    margin-bottom: var(--wf-space-2);
+  }
+  .wf-hero {
+    gap: var(--wf-space-3);
+  }
+  .wf-start-request {
+    padding: var(--wf-space-2) var(--wf-space-3);
+  }
+}
+
+/*
+ * ---- Start over the map, from 768 px. Its place on the map is in base.css. ----
+ * The title stands on the map, then the card and the examples. The facts are
+ * near the bottom. A low window leaves some of it out (useStartRoom.ts).
+ */
+@media (min-width: 768px) {
+  .wf-shell--start .wf-panel-header {
+    flex: none;
+    align-self: stretch;
+    margin: var(--wf-space-5) var(--wf-space-5) var(--wf-space-2);
+  }
+  .wf-shell--start .wf-panel-header > * {
+    min-height: var(--wf-target);
+    border-radius: var(--wf-radius-pill);
+    background: var(--wf-float-surface);
+    box-shadow: var(--wf-shadow-link);
+    pointer-events: auto;
+  }
+  .wf-shell--start .wf-panel-header > .wf-wordmark {
+    padding: 0 18px 0 14px;
+    font-size: 17px;
+  }
+  .wf-shell--start .wf-panel-links {
+    padding: 0 var(--wf-space-2);
+  }
+  .wf-shell--start .wf-panel-links > .wf-text-button {
+    padding: 0 var(--wf-space-3);
+  }
+
+  /*
+   * What is free goes above and below the group, more of it below. The space above does not depend on
+   * what is in the card: the title and the top of the card stay where they are, in both ways to plan.
+   */
+  .wf-shell--start .wf-start-stage {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows:
+      max(0px, (100% - var(--wf-start-group)) * 0.4) minmax(0, auto) minmax(0, 1fr)
+      auto;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    width: 100%;
+    min-height: 0;
+    padding: 0 var(--wf-space-4);
+  }
+  .wf-shell--start .wf-hero {
+    display: flex;
+    grid-row: 2;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+    max-width: var(--wf-composer-width);
+    min-height: 0;
+  }
+  .wf-shell--start .wf-hero > * {
+    flex: none;
+    max-width: 100%;
+  }
+  .wf-shell--start .wf-start-trip {
+    width: 100%;
+    margin-bottom: var(--wf-space-3);
+    pointer-events: auto;
+  }
+  .wf-shell--start .wf-start-trip .wf-banner {
+    border: 0;
+    border-radius: var(--wf-radius-card);
+    box-shadow: var(--wf-shadow-link);
+  }
+
+  .wf-shell--start .wf-hero .wf-screen-head {
+    text-align: center;
+    text-shadow: var(--wf-halo);
+  }
+  .wf-shell--start .wf-hero .wf-screen-title {
+    font: var(--wf-weight-medium) var(--wf-type-start-title) var(--wf-font);
+    letter-spacing: var(--wf-tracking-start-title);
+  }
+  .wf-shell--start .wf-hero .wf-screen-sub {
+    max-width: 560px;
+    margin: var(--wf-space-3) auto var(--wf-space-6);
+    color: var(--wf-segment-ink);
+    font: var(--wf-weight-regular) var(--wf-type-start-sub) var(--wf-font);
+    text-wrap: balance;
+  }
+
+  /* The card scrolls inside when everything else has made room and it is still too tall. */
+  .wf-shell--start .wf-start-column {
+    position: relative;
+    flex: 0 1 auto;
+    width: 100%;
+    min-height: 0;
+    padding: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    --wf-scroll-end: var(--wf-radius-composer);
+    border: 0;
+    border-radius: var(--wf-radius-composer);
+    box-shadow: var(--wf-shadow-composer);
+    pointer-events: auto;
+  }
+  .wf-shell--start .wf-mode-switch {
+    grid-template-columns: auto auto;
+    width: max-content;
+  }
+  .wf-shell--start .wf-mode {
+    padding: 0 var(--wf-space-5);
+  }
+  .wf-shell--start .wf-start-request {
+    grid-column: 1 / -1;
+    padding: var(--wf-space-3) var(--wf-space-3) var(--wf-space-4);
+  }
+  /* The start, with "Plan trip" beside it. */
+  .wf-shell--start .wf-start-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--wf-space-3);
+  }
+  .wf-shell--start .wf-origin {
+    margin-top: 14px;
+    padding: calc((var(--wf-start-button) - var(--wf-target)) / 2) 0;
+    padding-left: 6px;
+  }
+  .wf-shell--start .wf-manual > .wf-card,
+  .wf-shell--start .wf-route-summary {
+    padding-left: 6px;
+  }
+  .wf-shell--start .wf-start-card,
+  .wf-shell--start .wf-manual > .wf-leg,
+  .wf-shell--start .wf-trip-row {
+    --wf-row-top: calc((var(--wf-start-button) - var(--wf-target)) / 2);
+    --wf-row-left: 6px;
+  }
+  /* Its own room at the bottom, so that nothing is seen below it when the card scrolls. */
+  .wf-shell--start .wf-start-column:has(> .wf-start-foot:not([hidden], :empty)) {
+    padding-bottom: 0;
+    /* What takes the focus is not behind it. */
+    scroll-padding-bottom: 120px;
+  }
+  .wf-shell--start .wf-start-foot {
+    margin: var(--wf-space-2) -14px 0;
+    padding: var(--wf-space-3) 14px 14px;
+    border-top: 1px solid var(--wf-hairline);
+  }
+  .wf-shell--start .wf-start-foot .wf-button {
+    flex: 1 1 auto;
+    min-height: var(--wf-start-button);
+    border-radius: var(--wf-radius-action);
+    font: var(--wf-weight-medium) var(--wf-type-start-action) var(--wf-font);
+  }
+  .wf-shell--start .wf-start-foot .wf-button--primary:first-child {
+    flex-basis: 100%;
+  }
+  .wf-shell--start .wf-start-card > .wf-action-group {
+    margin-top: 14px;
+  }
+  .wf-shell--start .wf-start-card > .wf-action-group > .wf-button {
+    gap: 10px;
+    min-height: var(--wf-start-button);
+    padding: 0 var(--wf-space-4);
+    border-radius: var(--wf-radius-action);
+    font: var(--wf-weight-medium) var(--wf-type-start-action) var(--wf-font);
+  }
+  /* A trip picked by hand has no "Plan trip" beside its start. */
+  .wf-shell--start .wf-start-card:not(:has(.wf-action-group)) > .wf-origin {
+    grid-column: 1 / -1;
+    padding-right: var(--wf-space-3);
+  }
+  /* In one row with the search. */
+  .wf-shell--start .wf-origin .wf-place-search label,
+  .wf-shell--start .wf-origin .wf-place-search form > button {
+    grid-column: 2;
+  }
+  /* The row has no room for it. The suggestions and Enter do the same. */
+  .wf-shell--start
+    .wf-start-card
+    .wf-place-search
+    form
+    > button:not(:focus-visible, [aria-busy='true']) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .wf-shell--start .wf-origin > .wf-button {
+    /* Over the search, whose results need the whole width. */
+    position: relative;
+    z-index: 1;
+    grid-row: 1;
+    grid-column: 3;
+    align-self: start;
+  }
+
+  .wf-shell--start .wf-hero > .wf-examples {
+    /* Above the shadow of the card. */
+    position: relative;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .wf-shell--start .wf-example {
+    border: 0;
+    box-shadow: var(--wf-shadow-link);
+    pointer-events: auto;
+  }
+  .wf-shell--start .wf-start-facts {
+    display: flex;
+    grid-row: 4;
+    align-items: center;
+    gap: var(--wf-space-6);
+    margin: var(--wf-space-4) 0 var(--wf-space-2);
+    padding: 9px var(--wf-space-5);
+    border-radius: var(--wf-radius-pill);
+    background: var(--wf-float-surface);
+    white-space: nowrap;
+  }
+
+  /* A low window. The steps are in useStartRoom.ts. */
+  .wf-shell--start [data-room~='no-facts'] > .wf-start-facts,
+  .wf-shell--start [data-room~='two-examples'] .wf-example:nth-child(n + 3) {
+    display: none;
+  }
+  .wf-shell--start [data-room~='small-title'] .wf-screen-title,
+  .wf-shell--start .wf-start-stage--route .wf-screen-title {
+    font: var(--wf-weight-medium) var(--wf-type-start-title-small) var(--wf-font);
+    letter-spacing: var(--wf-tracking-start-title-small);
+  }
+  .wf-shell--start [data-room~='small-title'] .wf-screen-sub {
+    margin: var(--wf-space-1) auto var(--wf-space-4);
+    font: var(--wf-weight-regular) var(--wf-type-start-sub-small) var(--wf-font);
+  }
+  .wf-shell--start [data-room~='small-title'] .wf-examples {
+    margin-top: var(--wf-space-3);
+  }
+
+  /* A route made by hand: the map is what counts. */
+  .wf-shell--start .wf-start-stage--route .wf-screen-sub {
+    display: none;
+  }
+  .wf-shell--start .wf-start-stage--route .wf-screen-title {
+    margin-bottom: var(--wf-space-3);
+  }
+  .wf-shell--start .wf-place-search form,
+  .wf-shell--start .wf-suggestion {
+    scroll-margin-block: var(--wf-space-3);
+  }
+}
+/* A route made by hand needs its part of the map. So does the message in place of a map. */
+@media (min-width: 768px) and (max-width: 1191px) {
+  .wf-shell--start .wf-start-stage--route,
+  .wf-shell--start:has(.map-unavailable, .wf-shell-map > .error-banner) .wf-start-stage {
+    justify-items: start;
+    padding-left: var(--wf-space-5);
+  }
+}
+/* On a tablet nothing is free beside the card. It goes to the top, and what needs room is below it. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wf-shell--start:has(.map-unavailable, .wf-shell-map > .error-banner) .wf-start-stage {
+    grid-template-rows: 0 minmax(0, auto) minmax(0, 1fr);
+    justify-items: center;
+    /* At the bottom it is the line of the message. */
+    padding: 0 var(--wf-space-4) 44px;
+  }
+  .wf-shell--start:has(.map-unavailable, .wf-shell-map > .error-banner) .wf-start-facts {
+    display: none;
+  }
+  .wf-shell--start .wf-start-facts {
+    gap: var(--wf-space-4);
+    /* Above Google's buttons at the right, which it would touch in a window as narrow as this. */
+    margin-bottom: 36px;
+    padding: 9px var(--wf-space-4);
+  }
+}
+/* The row of the start has less room here. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wf-shell--start .wf-origin-from,
+  .wf-shell--start .wf-stop-add {
+    gap: 7px;
+  }
+  .wf-shell--start .wf-origin:not(.wf-origin--collapsed),
+  .wf-shell--start .wf-destination:not(.wf-destination--chosen) {
+    column-gap: 14px;
+  }
+  .wf-shell--start .wf-start-card {
+    column-gap: 10px;
+  }
+  /* Two examples beside each other, or the card would lose the height of a row. */
+  .wf-shell--start .wf-example {
+    padding: 0 14px;
+  }
+  .wf-shell--start .wf-start-card > .wf-action-group > .wf-button {
+    gap: var(--wf-space-2);
+    padding: 0 14px;
+  }
+}
+/* Narrower, so that a route still fits beside it in a window of 768 px. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wf-shell--start .wf-start-stage--route > .wf-hero {
+    max-width: 540px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 800px) {
+  .wf-shell--start .wf-start-stage--route {
+    grid-template-rows: 0 minmax(0, 50%) minmax(0, 1fr);
+    justify-items: center;
+    padding-left: var(--wf-space-4);
+  }
+}
+
+/*
+ * A route made by hand, from 1024 px: the card stands where the card of Plans does, with the same
+ * widths, and the map beside it is for the route (map/mapInsets.ts). The way there is in useSoftMove.ts.
+ */
+@media (min-width: 1024px) {
+  .wf-shell--start .wf-start-stage--route {
+    grid-template-rows: 0 minmax(0, auto) minmax(0, 1fr);
+    justify-items: start;
+    /* As the wordmark above it. */
+    padding: 0 var(--wf-space-5);
+  }
+  .wf-shell--start .wf-start-stage--route > .wf-hero {
+    align-items: stretch;
+    max-width: 400px;
+  }
+  .wf-shell--start .wf-start-stage--route .wf-screen-head {
+    padding-left: var(--wf-space-5);
+    text-align: left;
+  }
+  .wf-shell--start .wf-start-stage--route > .wf-start-facts,
+  .wf-shell--start .wf-start-stage--route .wf-examples {
+    display: none;
+  }
+  /* The start and "Plan trip" have no room beside each other. */
+  .wf-shell--start .wf-start-stage--route .wf-start-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wf-shell--start .wf-start-stage--route .wf-start-card > .wf-action-group > .wf-button {
+    flex: 1;
+  }
+  /* Nor have a start that is being chosen and "Use my location". */
+  .wf-shell--start .wf-start-stage--route .wf-origin > .wf-button {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+  .wf-shell--start .wf-start-stage--route .wf-origin .wf-place-search label,
+  .wf-shell--start .wf-start-stage--route .wf-origin .wf-place-search form > button {
+    grid-column: 2 / -1;
+  }
+}
+/*
+ * No room for the title: the kinds of stop and what they find need the height. It depends on the window
+ * alone. Measured, it would go in the middle of a search, and the card would jump under the pointer.
+ */
+@media (min-width: 1024px) and (max-height: 899px) {
+  .wf-shell--start .wf-start-stage--route .wf-screen-head {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+@media (min-width: 1280px) {
+  .wf-shell--start .wf-start-stage--route > .wf-hero {
+    max-width: 440px;
+  }
+}

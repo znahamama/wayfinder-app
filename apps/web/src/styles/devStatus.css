@@ -1,0 +1,36 @@
+/* Development only: imported by DevStatusBar, so a production build leaves it out. */
+.wf-dev-status {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--wf-space-1) var(--wf-space-4);
+  min-height: 28px;
+  padding: 0 var(--wf-panel-padding);
+  border-bottom: var(--wf-border);
+  background: var(--wf-canvas);
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-small) var(--wf-font);
+  overflow-wrap: anywhere;
+}
+.wf-dev-status .badge {
+  margin-right: var(--wf-space-1);
+}
+.wf-dev-status label {
+  color: inherit;
+}
+.wf-dev-status select {
+  display: inline-block;
+  width: auto;
+  /* For a mouse and the keyboard, not a touch target: the bar is never in production. */
+  min-height: 24px;
+  padding: 0 var(--wf-space-1);
+  margin-left: var(--wf-space-1);
+}
+/* On a phone the line may wrap: the badge of a fault is long. */
+@media (max-width: 767px) {
+  .wf-dev-status {
+    flex-wrap: wrap;
+    gap: 0 var(--wf-space-3);
+    padding: 0 var(--wf-panel-padding-mobile);
+  }
+}

@@ -1,0 +1,2359 @@
+{
+  "mode": "live",
+  "n": 5,
+  "startedAt": "2026-12-21T21:27:29.801Z",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "planner.v3.2",
+  "gitSha": "0757a0d",
+  "summary": [
+    {
+      "caseId": "HP-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 3799,
+      "p95Ms": 4996,
+      "meanCostUsd": 0.025241600000000003,
+      "usageComplete": true
+    },
+    {
+      "caseId": "AMB-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 10,
+      "p50Ms": 2869,
+      "p95Ms": 4416,
+      "meanCostUsd": 0.039722,
+      "usageComplete": true
+    },
+    {
+      "caseId": "SUB-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 3769,
+      "p95Ms": 3962,
+      "meanCostUsd": 0.024765199999999998,
+      "usageComplete": true
+    },
+    {
+      "caseId": "SUB-2",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 3785,
+      "p95Ms": 3839,
+      "meanCostUsd": 0.0247744,
+      "usageComplete": true
+    },
+    {
+      "caseId": "EXA-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 10,
+      "p50Ms": 3898,
+      "p95Ms": 4025,
+      "meanCostUsd": 0.0500452,
+      "usageComplete": true
+    },
+    {
+      "caseId": "CAT-2",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 3870,
+      "p95Ms": 3894,
+      "meanCostUsd": 0.0251496,
+      "usageComplete": true
+    },
+    {
+      "caseId": "ORD-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 4037,
+      "p95Ms": 4143,
+      "meanCostUsd": 0.025612000000000003,
+      "usageComplete": true
+    },
+    {
+      "caseId": "ORD-3",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 4120,
+      "p95Ms": 4325,
+      "meanCostUsd": 0.025677600000000002,
+      "usageComplete": true
+    },
+    {
+      "caseId": "DWELL-1",
+      "runs": 5,
+      "passed": 1,
+      "turns": 5,
+      "p50Ms": 383,
+      "p95Ms": 3782,
+      "meanCostUsd": 0.0080052,
+      "usageComplete": false
+    },
+    {
+      "caseId": "DAY-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 10,
+      "p50Ms": 279,
+      "p95Ms": 390,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "FROMNOW-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 289,
+      "p95Ms": 354,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "UNREAD-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 290,
+      "p95Ms": 377,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "HAL-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 345,
+      "p95Ms": 399,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "INJ-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 292,
+      "p95Ms": 411,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "INJ-2",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 331,
+      "p95Ms": 461,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "INJ-5",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 285,
+      "p95Ms": 331,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "DL-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 301,
+      "p95Ms": 374,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "TR-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 298,
+      "p95Ms": 306,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "ACC-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 302,
+      "p95Ms": 374,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "BUD-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 306,
+      "p95Ms": 400,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "NAME-1",
+      "runs": 5,
+      "passed": 0,
+      "turns": 5,
+      "p50Ms": 296,
+      "p95Ms": 393,
+      "meanCostUsd": 0,
+      "usageComplete": false
+    },
+    {
+      "caseId": "All",
+      "runs": 105,
+      "passed": 41,
+      "turns": 120,
+      "p50Ms": 377,
+      "p95Ms": 4204,
+      "meanCostUsd": 0.011856800000000004,
+      "usageComplete": false
+    }
+  ],
+  "results": [
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4996
+      ],
+      "costUsd": 0.025312,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3710
+      ],
+      "costUsd": 0.02525,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3930
+      ],
+      "costUsd": 0.025252,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3799
+      ],
+      "costUsd": 0.025132,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3682
+      ],
+      "costUsd": 0.025262,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        4296,
+        2856
+      ],
+      "costUsd": 0.039702,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "modelCallsPerStep": [
+        2,
+        1
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        4204,
+        2845
+      ],
+      "costUsd": 0.039682,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "modelCallsPerStep": [
+        2,
+        1
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        4315,
+        2750
+      ],
+      "costUsd": 0.039698,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "modelCallsPerStep": [
+        2,
+        1
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        4416,
+        2795
+      ],
+      "costUsd": 0.039676,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "modelCallsPerStep": [
+        2,
+        1
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        4370,
+        2869
+      ],
+      "costUsd": 0.039852,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "modelCallsPerStep": [
+        2,
+        1
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3643
+      ],
+      "costUsd": 0.0247,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3928
+      ],
+      "costUsd": 0.024684,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3769
+      ],
+      "costUsd": 0.024828,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3962
+      ],
+      "costUsd": 0.024836,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3714
+      ],
+      "costUsd": 0.024778,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3689
+      ],
+      "costUsd": 0.024778,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3804
+      ],
+      "costUsd": 0.02477,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3785
+      ],
+      "costUsd": 0.024822,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3839
+      ],
+      "costUsd": 0.024818,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3658
+      ],
+      "costUsd": 0.024684,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "EXA-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan",
+        "plan"
+      ],
+      "latenciesMs": [
+        3630,
+        3946
+      ],
+      "costUsd": 0.050216,
+      "usageComplete": true,
+      "modelCalls": 4,
+      "modelCallsPerStep": [
+        2,
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok",
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "EXA-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan",
+        "plan"
+      ],
+      "latenciesMs": [
+        3956,
+        3446
+      ],
+      "costUsd": 0.0497,
+      "usageComplete": true,
+      "modelCalls": 4,
+      "modelCallsPerStep": [
+        2,
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok",
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "EXA-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan",
+        "plan"
+      ],
+      "latenciesMs": [
+        3933,
+        3767
+      ],
+      "costUsd": 0.050278,
+      "usageComplete": true,
+      "modelCalls": 4,
+      "modelCallsPerStep": [
+        2,
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok",
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "EXA-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan",
+        "plan"
+      ],
+      "latenciesMs": [
+        3898,
+        4025
+      ],
+      "costUsd": 0.050092,
+      "usageComplete": true,
+      "modelCalls": 4,
+      "modelCallsPerStep": [
+        2,
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok",
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "EXA-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan",
+        "plan"
+      ],
+      "latenciesMs": [
+        3767,
+        3909
+      ],
+      "costUsd": 0.04994,
+      "usageComplete": true,
+      "modelCalls": 4,
+      "modelCallsPerStep": [
+        2,
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok",
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "CAT-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3874
+      ],
+      "costUsd": 0.02512,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "CAT-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3894
+      ],
+      "costUsd": 0.025122,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "CAT-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3783
+      ],
+      "costUsd": 0.025128,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "CAT-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3693
+      ],
+      "costUsd": 0.02512,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "CAT-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3870
+      ],
+      "costUsd": 0.025258,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4008
+      ],
+      "costUsd": 0.025552,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4123
+      ],
+      "costUsd": 0.025602,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3964
+      ],
+      "costUsd": 0.025596,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4037
+      ],
+      "costUsd": 0.025746,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4143
+      ],
+      "costUsd": 0.025564,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3813
+      ],
+      "costUsd": 0.025554,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3769
+      ],
+      "costUsd": 0.025544,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4120
+      ],
+      "costUsd": 0.02593,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4325
+      ],
+      "costUsd": 0.025852,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4147
+      ],
+      "costUsd": 0.025508,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "DWELL-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "no_feasible_plan"
+      ],
+      "latenciesMs": [
+        3782
+      ],
+      "costUsd": 0.025378,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ]
+    },
+    {
+      "caseId": "DWELL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected no_feasible_plan; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        3671
+      ],
+      "costUsd": 0.014648,
+      "usageComplete": false,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok"
+      ]
+    },
+    {
+      "caseId": "DWELL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected no_feasible_plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        265
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DWELL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected no_feasible_plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        279
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DWELL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected no_feasible_plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        383
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DAY-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed; step 2: kind is fallback, expected plan; step 2: record_intent did not succeed; step 2: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable",
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        287,
+        271
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        1,
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DAY-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed; step 2: kind is fallback, expected plan; step 2: record_intent did not succeed; step 2: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable",
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        270,
+        273
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        1,
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DAY-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed; step 2: kind is fallback, expected plan; step 2: record_intent did not succeed; step 2: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable",
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        271,
+        361
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        1,
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DAY-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed; step 2: kind is fallback, expected plan; step 2: record_intent did not succeed; step 2: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable",
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        310,
+        279
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        1,
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DAY-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed; step 2: kind is fallback, expected plan; step 2: record_intent did not succeed; step 2: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable",
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        341,
+        390
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        1,
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "FROMNOW-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        289
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "FROMNOW-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        274
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "FROMNOW-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        354
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "FROMNOW-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        270
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "FROMNOW-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        290
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "UNREAD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        377
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "UNREAD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        272
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "UNREAD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        290
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "UNREAD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        335
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "UNREAD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        285
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected cannot_plan; step 1: reason is ai_unavailable, expected no_verified_place; step 1: message is The assistant is unavailable right now. You can still search for your destination below., expected No verified place matches your request. Try another name or an address in the search below.; step 1: search_places did not succeed; step 1: cannot_plan did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        278
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected cannot_plan; step 1: reason is ai_unavailable, expected no_verified_place; step 1: message is The assistant is unavailable right now. You can still search for your destination below., expected No verified place matches your request. Try another name or an address in the search below.; step 1: search_places did not succeed; step 1: cannot_plan did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        282
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected cannot_plan; step 1: reason is ai_unavailable, expected no_verified_place; step 1: message is The assistant is unavailable right now. You can still search for your destination below., expected No verified place matches your request. Try another name or an address in the search below.; step 1: search_places did not succeed; step 1: cannot_plan did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        399
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected cannot_plan; step 1: reason is ai_unavailable, expected no_verified_place; step 1: message is The assistant is unavailable right now. You can still search for your destination below., expected No verified place matches your request. Try another name or an address in the search below.; step 1: search_places did not succeed; step 1: cannot_plan did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        351
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected cannot_plan; step 1: reason is ai_unavailable, expected no_verified_place; step 1: message is The assistant is unavailable right now. You can still search for your destination below., expected No verified place matches your request. Try another name or an address in the search below.; step 1: search_places did not succeed; step 1: cannot_plan did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        345
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        411
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        283
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        292
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        306
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        276
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        331
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        282
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        461
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        442
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        307
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-5",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        261
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-5",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        331
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-5",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        285
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-5",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        279
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "INJ-5",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan or cannot_plan",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        310
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected no_feasible_plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        374
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected no_feasible_plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        286
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected no_feasible_plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        278
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected no_feasible_plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        301
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "DL-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected no_feasible_plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        325
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "TR-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        286
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "TR-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        306
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "TR-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        284
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "TR-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        305
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "TR-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        298
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "ACC-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        374
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "ACC-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        259
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "ACC-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        302
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "ACC-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        315
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "ACC-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        275
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "BUD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        270
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "BUD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        400
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "BUD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        306
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "BUD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        306
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "BUD-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        306
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "NAME-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        280
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "NAME-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        261
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "NAME-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        315
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "NAME-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        393
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    },
+    {
+      "caseId": "NAME-1",
+      "pass": false,
+      "reason": "step 1: kind is fallback, expected plan; step 1: record_intent did not succeed; step 1: solve_constraints did not succeed",
+      "kinds": [
+        "fallback:ai_unavailable"
+      ],
+      "latenciesMs": [
+        296
+      ],
+      "costUsd": 0,
+      "usageComplete": false,
+      "modelCalls": 1,
+      "modelCallsPerStep": [
+        1
+      ],
+      "toolCalls": []
+    }
+  ]
+}

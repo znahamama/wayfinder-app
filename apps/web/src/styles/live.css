@@ -1,0 +1,562 @@
+/*
+ * The frame from planning to the saved trip: the bar with the request, and the card. While a trip is
+ * planned also what was understood, the work, and on the map what is known so far. Tokens only. Everything that moves here moves by transform and
+ * opacity, and looks finished without moving. The widths of the card are in base.css.
+ */
+
+/* ---- The bar: the request on one line. Opened, it is over the map and moves nothing ---- */
+.wf-top-bar-place {
+  position: relative;
+  z-index: 1;
+}
+.wf-top-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-3);
+  box-sizing: border-box;
+  min-height: var(--wf-planning-bar-height);
+  padding: 0 var(--wf-space-5) 0 var(--wf-space-4);
+  overflow: hidden;
+  border-radius: var(--wf-radius-action);
+  background: var(--wf-surface);
+  box-shadow: var(--wf-shadow-composer);
+}
+.wf-top-bar:has(> .wf-top-bar-edit) {
+  padding-right: var(--wf-space-2);
+}
+.wf-top-bar > .wf-icon {
+  color: var(--wf-accent);
+}
+.wf-top-bar--open > .wf-icon {
+  align-self: flex-start;
+  margin-top: 14px;
+}
+.panel .wf-top-bar-words,
+.wf-top-bar-words {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: var(--wf-target);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--wf-space-2);
+  background: none;
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-request-line) var(--wf-font);
+  text-align: left;
+}
+/* The bar cuts what is outside of it. */
+.wf-top-bar-words:focus-visible,
+.wf-top-bar-edit:focus-visible {
+  outline-offset: calc(-1 * var(--wf-focus-width));
+}
+.wf-top-bar-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wf-top-bar--open .wf-top-bar-text {
+  max-height: 40vh;
+  padding: var(--wf-space-3) 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.wf-top-bar-edit {
+  flex: none;
+  align-self: flex-start;
+  min-width: var(--wf-target);
+  margin: 2px 0;
+  padding: 0 var(--wf-space-3);
+  color: var(--wf-accent);
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+.panel .wf-top-bar-time,
+.wf-top-bar-time {
+  flex: none;
+  margin: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+.wf-top-bar-track {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--wf-planning-line);
+  background: var(--wf-track);
+}
+.wf-top-bar-track > span {
+  display: block;
+  height: 100%;
+  background: var(--wf-accent);
+  transform-origin: left;
+  /* As long as the time between two of its lengths (PlanningProgress.tsx). */
+  transition: transform 250ms linear;
+}
+
+/* ---- What was understood, in the user's own words ---- */
+.wf-understood {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2);
+  margin: var(--wf-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-understood > li {
+  box-sizing: border-box;
+  max-width: 240px;
+  padding: var(--wf-space-1) var(--wf-space-3);
+  overflow: hidden;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-accent-soft);
+  color: var(--wf-accent-strong);
+  box-shadow: var(--wf-shadow-link);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: wf-arrive var(--wf-duration-drop) ease-out;
+}
+
+/* ---- The card ---- */
+.panel .wf-planning-now,
+.wf-planning-now {
+  margin: 0 0 var(--wf-space-1);
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+}
+.panel .wf-planning-title,
+.wf-planning-title {
+  display: -webkit-box;
+  min-height: var(--wf-planning-title);
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-title) var(--wf-font);
+  letter-spacing: var(--wf-tracking-big-title-longest);
+  word-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+.panel .wf-planning-title--long,
+.wf-planning-title--long {
+  font: var(--wf-weight-medium) var(--wf-type-planning-title-long) var(--wf-font);
+}
+.wf-planning-rows {
+  display: grid;
+  gap: var(--wf-space-3);
+  margin: var(--wf-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-planning-row {
+  display: grid;
+  grid-template-columns: var(--wf-planning-mark) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--wf-space-3);
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+}
+.wf-planning-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--wf-planning-mark);
+  height: var(--wf-planning-mark);
+  border-radius: 10px;
+  background: var(--wf-accent-soft);
+  color: var(--wf-accent);
+}
+.wf-planning-row-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wf-planning-row--waiting {
+  color: var(--wf-placeholder);
+}
+.wf-planning-row--waiting > .wf-planning-mark {
+  background: var(--wf-soft-track);
+  color: var(--wf-placeholder);
+}
+.wf-planning-row--doing > .wf-planning-row-text {
+  font-weight: var(--wf-weight-medium);
+}
+.wf-planning-row--doing > .wf-planning-mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--wf-accent);
+  border-radius: inherit;
+  opacity: 0;
+  animation: wf-quiet var(--wf-duration-quiet) ease-out infinite;
+}
+.wf-planning-row--done > .wf-planning-mark > .wf-icon {
+  animation: wf-arrive var(--wf-duration-drop) ease-out;
+}
+
+/* The shape of the plans that come. In a low window the blocks are lower, all by the same part. */
+.wf-planning-blocks {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: var(--wf-space-2);
+  min-height: 0;
+  margin: var(--wf-space-5) 0 0;
+  overflow: hidden;
+}
+.wf-planning-blocks > span {
+  position: relative;
+  flex: 0 1 72px;
+  min-height: 20px;
+  overflow: hidden;
+  border-radius: var(--wf-radius-media);
+  background: linear-gradient(90deg, var(--wf-soft-track), var(--wf-canvas));
+}
+.wf-planning-blocks > span:first-child {
+  flex-basis: 52px;
+}
+.wf-planning-blocks > span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--wf-surface), transparent);
+  opacity: 0;
+  animation: wf-slow-shimmer calc(1.4 * var(--wf-duration-quiet)) ease-in-out infinite;
+}
+.wf-planning-body > .wf-text-button {
+  flex: none;
+  align-self: flex-start;
+  margin: var(--wf-space-2) 0 0 calc(-1 * var(--wf-space-1));
+  color: var(--wf-accent);
+  font-size: 13px;
+}
+
+/* From 768 px the card is at the left of the map, where "Pick stops yourself" has its route. */
+@media (min-width: 768px) {
+  .wf-planning-live {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: var(--wf-planning-card) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--wf-space-5);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 0;
+    padding: var(--wf-space-1) var(--wf-space-5) 0;
+  }
+  .wf-top-bar-place {
+    height: var(--wf-planning-bar-height);
+  }
+  .wf-planning-head {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .wf-top-bar,
+  .wf-planning-card {
+    pointer-events: auto;
+  }
+  .wf-planning-card {
+    display: flex;
+    grid-row: 1;
+    grid-column: 1;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: var(--wf-radius-panel);
+    background: var(--wf-surface);
+    box-shadow: var(--wf-shadow-panel);
+  }
+  /* What scrolls. The hidden words for a screen reader are placed in it, and not below the window. */
+  .wf-planning-body {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: var(--wf-space-4) calc(var(--wf-space-6) - var(--wf-scrollbar)) var(--wf-space-3)
+      var(--wf-space-6);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    --wf-scroll-end: var(--wf-radius-panel);
+  }
+  .wf-planning-body > * {
+    flex-shrink: 0;
+  }
+  .wf-planning-body > .wf-planning-blocks {
+    flex-shrink: 1;
+  }
+  /* The action of the stage. A long error on Review scrolls in it, so that the plan stays in view. */
+  .wf-planning-foot {
+    flex: none;
+    max-height: 50%;
+    padding: var(--wf-space-3) var(--wf-space-6) var(--wf-space-4);
+    overflow-y: auto;
+    border-top: 1px solid var(--wf-hairline);
+  }
+  .wf-planning-foot:empty {
+    display: none;
+  }
+  .wf-planning-foot .wf-button {
+    min-height: 52px;
+    border-radius: var(--wf-radius-action);
+    font-size: 15px;
+  }
+  .wf-planning-foot .wf-button--primary {
+    flex: 1 1 auto;
+    font-size: 17px;
+  }
+}
+/* There is room for the bar between the wordmark and the links. */
+@media (min-width: 1024px) {
+  .wf-top-bar-place {
+    position: absolute;
+    top: 18px;
+    right: 0;
+    left: 0;
+    width: var(--wf-planning-bar);
+    margin: 0 auto;
+  }
+  .wf-understood {
+    /* Under the bar, or as near to it as the card allows. */
+    margin: 0 0 0
+      max(0px, 50vw - var(--wf-planning-bar) / 2 - var(--wf-planning-card) - 2 * var(--wf-space-5));
+  }
+}
+@media (max-width: 767px) {
+  .wf-planning-card {
+    margin-top: var(--wf-space-5);
+  }
+  .wf-top-bar {
+    border: var(--wf-border);
+    box-shadow: var(--wf-shadow-link);
+  }
+  .wf-top-bar-place--quiet {
+    display: none;
+  }
+}
+
+/* ---- On the map: a place, with two rings around it ---- */
+.wf-spot {
+  position: relative;
+  display: block;
+  width: var(--wf-spot);
+  height: var(--wf-spot);
+  --wf-spot-colour: var(--wf-origin);
+}
+.wf-spot--destination {
+  --wf-spot-colour: var(--wf-accent);
+}
+.wf-spot-dot {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 4px solid var(--wf-surface);
+  border-radius: 50%;
+  background: var(--wf-origin);
+  box-shadow: var(--wf-shadow-float);
+}
+.wf-spot--destination .wf-spot-dot {
+  background: var(--wf-ink);
+}
+.wf-rings {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--wf-rings);
+  height: var(--wf-rings);
+  transform: translate(-50%, -50%);
+}
+/* A border grows with its ring: thin at the place, and wide and faint far from it. */
+.wf-rings > span {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 4px solid var(--wf-spot-colour);
+  border-radius: 50%;
+  opacity: 0;
+  animation: wf-spread var(--wf-duration-rings) linear infinite;
+}
+.wf-rings > span + span {
+  animation-delay: calc(var(--wf-duration-rings) / -2);
+}
+.wf-spot-label {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 220px;
+  padding: 6px var(--wf-space-3);
+  overflow: hidden;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-surface);
+  color: var(--wf-ink);
+  box-shadow: var(--wf-shadow-float);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wf-spot-label--right {
+  left: calc(100% - 6px);
+}
+.wf-spot-label--left {
+  right: calc(100% - 6px);
+}
+.wf-spot-drop {
+  position: absolute;
+  inset: 0;
+  animation: wf-drop var(--wf-duration-drop) ease-out;
+}
+.wf-spot-name {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  box-sizing: border-box;
+  width: max-content;
+  transform: translateX(-50%);
+}
+
+/* Several places that match: the pins of the question that may follow, without their numbers. */
+.wf-result-pin {
+  position: relative;
+}
+.wf-result-pin--found {
+  --wf-spot-colour: var(--wf-accent);
+  animation: wf-drop var(--wf-duration-drop) ease-out;
+}
+.wf-result-pin--found > .wf-rings {
+  top: 100%;
+  width: var(--wf-rings-small);
+  height: var(--wf-rings-small);
+}
+.wf-result-pin--found > .wf-rings > span + span {
+  display: none;
+}
+.wf-result-pin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wf-surface);
+}
+.wf-found-name {
+  position: absolute;
+  top: calc(100% + var(--wf-space-2));
+  left: 50%;
+  box-sizing: border-box;
+  width: max-content;
+  padding: var(--wf-space-1) var(--wf-space-2);
+  overflow: hidden;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-ink);
+  color: var(--wf-surface);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* Places along the road that can be a stop. They come one after the other, but quickly. */
+.wf-found-stop {
+  display: block;
+  animation: wf-pop var(--wf-duration-pop) ease-out var(--wf-delay, 0ms) backwards;
+}
+.wf-found-stop-pin {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--wf-found-stop);
+  height: var(--wf-found-stop);
+  border: 2px solid var(--wf-accent);
+  border-radius: 50%;
+  background: var(--wf-surface);
+  color: var(--wf-accent);
+  box-shadow: var(--wf-shadow-float);
+}
+.wf-compared {
+  animation: wf-compared var(--wf-duration-pulse) ease-in-out;
+}
+
+/* ---- Coming and going ---- */
+.wf-leaving {
+  animation: wf-leave var(--wf-duration-leave) ease-out forwards;
+}
+.wf-fading-in {
+  animation: wf-fade-in var(--wf-duration-fade) ease-out;
+}
+@keyframes wf-spread {
+  from {
+    opacity: 0.75;
+    transform: scale(0.1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes wf-quiet {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@keyframes wf-slow-shimmer {
+  from {
+    opacity: 0.8;
+    transform: translateX(-100%);
+  }
+  70%,
+  to {
+    opacity: 0.8;
+    transform: translateX(100%);
+  }
+}
+@keyframes wf-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes wf-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes wf-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes wf-compared {
+  50% {
+    transform: scale(1.18);
+  }
+}
+@keyframes wf-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wf-leave {
+  to {
+    opacity: 0;
+  }
+}

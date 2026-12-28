@@ -1,0 +1,253 @@
+/*
+ * Design tokens: the single source of every colour, size and shadow the app uses.
+ * Components use these custom properties and never a raw colour value.
+ * Light theme only.
+ */
+:root {
+  /* Colour */
+  --wf-canvas: #faf8f5;
+  --wf-surface: #ffffff;
+  --wf-track: #ece6dd;
+  --wf-line: #e7e1d8;
+  /* Above the action bar of the floating panel. */
+  --wf-hairline: #f0ebe3;
+  --wf-ink: #1d2125;
+  --wf-ink-2: #5b626b;
+  --wf-placeholder: #6b727a;
+  --wf-accent: #0f766e;
+  --wf-accent-soft: #e3f0ee;
+  /* On the map only: one drive, on top of its route in the accent. */
+  --wf-accent-strong: #0b544e;
+  /* On the map only: the soft edge of the chosen route. */
+  --wf-route-edge: #b9d8d3;
+  --wf-warning: #9a5b07;
+  --wf-warning-bg: #fbefdb;
+  --wf-danger: #a32d2d;
+  /* The label of the hours: open, closes soon, closed and not known. The words and the icon are on the ground. */
+  --wf-open: #17613c;
+  --wf-open-bg: #dcefe2;
+  --wf-soon: #8a4f05;
+  --wf-soon-bg: #fbe9cf;
+  --wf-closed: #9b2424;
+  --wf-closed-bg: #fbe3e1;
+  --wf-unknown-bg: #e9e9e7;
+  --wf-origin: #378add;
+  /* The ground of the chosen plan. */
+  --wf-accent-faint: #f1f8f6;
+  /* The small words of a tag. */
+  --wf-segment-ink: #3f464e;
+  /* On Start: the track of the two modes. */
+  --wf-soft-track: #f4f0ea;
+  /* On Start: the wordmark, the links and the facts over the map. */
+  --wf-float-surface: rgba(255, 255, 255, 0.9);
+  /* The thumb of a scrollbar. It has no track. */
+  --wf-scroll-thumb: #cfc9bf;
+
+  /* Space: 4 px base, 8 px grid */
+  --wf-space-1: 4px;
+  --wf-space-2: 8px;
+  --wf-space-3: 12px;
+  --wf-space-4: 16px;
+  --wf-space-5: 20px;
+  --wf-space-6: 24px;
+  --wf-space-8: 32px;
+  --wf-panel-padding: 20px;
+  --wf-panel-padding-mobile: 16px;
+
+  /* Radius */
+  --wf-radius-media: 12px;
+  --wf-radius-input: 12px;
+  --wf-radius-card: 16px;
+  --wf-radius-panel: 20px;
+  --wf-radius-pill: 999px;
+  --wf-radius-floating: 26px;
+  --wf-radius-action: 18px;
+  --wf-radius-composer: 28px;
+
+  /* Elevation: only for elements floating over the map */
+  --wf-shadow-float: 0 4px 16px rgba(29, 33, 37, 0.1);
+  --wf-shadow-panel: 0 28px 70px rgba(29, 33, 37, 0.18);
+  --wf-shadow-bar: 0 20px 50px rgba(29, 33, 37, 0.16);
+  --wf-shadow-pill: 0 10px 28px rgba(29, 33, 37, 0.16);
+  --wf-shadow-composer: 0 12px 40px rgba(29, 33, 37, 0.09), 0 1px 4px rgba(29, 33, 37, 0.05);
+  --wf-shadow-link: 0 2px 10px rgba(29, 33, 37, 0.07);
+  /* Tight around letters on the map, so that a road or a label behind them does not disturb. */
+  --wf-halo:
+    0 0 2px var(--wf-canvas), 0 0 2px var(--wf-canvas), 0 0 4px var(--wf-canvas),
+    0 0 4px var(--wf-canvas), 0 0 6px var(--wf-canvas), 0 0 6px var(--wf-canvas),
+    0 0 6px var(--wf-canvas);
+
+  /* Sizes */
+  --wf-button-height: 48px;
+  --wf-target: 44px;
+  --wf-border: 1px solid var(--wf-line);
+  /* Around a text input: at least 3:1 on the surface, the canvas and the soft accent. */
+  --wf-field-border: 1px solid var(--wf-placeholder);
+  --wf-focus-width: 2px;
+  --wf-focus-offset: 2px;
+  /*
+   * On Start over the map. The first size is for a window of 1440 px and less, the last one for
+   * 1920 px and more. In between it grows with the window.
+   */
+  --wf-composer-width: clamp(600px, 25vw + 200px, 680px);
+  --wf-start-button: clamp(46px, 0.8333vw + 34px, 50px);
+  --wf-start-mic: clamp(44px, 0.8333vw + 32px, 48px);
+  /* The title, the card before anything is typed, and what is below it. It places the title. */
+  --wf-start-group: 596px;
+  /* In front of both fields: "From" and "To", which is shorter. */
+  --wf-start-lead: 58px;
+  /* The bar with the request over the map, and what fills it from the left while planning. */
+  --wf-planning-bar: min(600px, 100vw - 512px);
+  --wf-planning-bar-height: 48px;
+  --wf-planning-line: 3px;
+  /* Where "Preview route" stands: above Google's terms, and beside its buttons. */
+  --wf-map-terms: 40px;
+  --wf-map-buttons: 72px;
+  /* Two lines of the title in either size, so that nothing below it moves when the destination has a name. */
+  --wf-planning-title: 60px;
+  --wf-planning-mark: 30px;
+  /* On Review: the photo beside the name, and the marks in front of the places. */
+  --wf-review-photo: 80px;
+  --wf-review-mark: 28px;
+  /* A drive between two places: the car, and room for a few dots above and below it. */
+  --wf-leg-height: 40px;
+  --wf-leg-height-low: 32px;
+  /* The big minutes have no letter below the line, so a low window can have them closer. */
+  --wf-leading-trip-time-low: 58px;
+  /* The preview of a route: the bar, a card at a place, its photo, and the photo on a phone. */
+  --wf-preview-bar: min(580px, 100vw - 2 * var(--wf-map-buttons));
+  --wf-place-card: 240px;
+  --wf-place-photo: 128px;
+  --wf-place-photo-small: 88px;
+  /* On the map: a place, a stop that was found, and how far the rings reach. */
+  --wf-spot: 22px;
+  --wf-found-stop: 28px;
+  --wf-rings: 200px;
+  --wf-rings-small: 84px;
+  /*
+   * A trip: the card at the top, the bar at the bottom beside Google's buttons, and the window "Add a
+   * stop". What stays free between the card and the bar, and the room at each side of the car.
+   */
+  --wf-trip-card: clamp(420px, 11vw + 320px, 520px);
+  --wf-trip-bar: min(860px, 100vw - 2 * var(--wf-map-buttons));
+  --wf-trip-window: 440px;
+  --wf-trip-calm: 480px;
+  --wf-trip-free: 120px;
+  --wf-trip-car: 28px;
+  --wf-trip-mark: 56px;
+  /* The button for the camera stands above the ones of Google. */
+  --wf-trip-camera: 120px;
+  /* "Mark as arrived" in the bar. Its room is always kept, so that nothing moves when it comes. */
+  --wf-trip-mark-button: 146px;
+  /* What one stop needs of the line of the progress. */
+  --wf-trip-step: 120px;
+  /* A scrollbar, and how far it stays away from the round corners of what scrolls. */
+  --wf-scrollbar: 8px;
+
+  /* Type: Plus Jakarta Sans, weights 400 and 500 only */
+  --wf-font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --wf-weight-regular: 400;
+  --wf-weight-medium: 500;
+  --wf-type-title: 25px / 30px;
+  --wf-type-arrival: 28px / 34px;
+  --wf-type-trip-name: 24px / 30px;
+  /* The minutes to the next stop: the largest thing in the bar. */
+  --wf-type-trip-minutes: 40px / 44px;
+  --wf-type-trip-beside: 15px / 21px;
+  --wf-type-card-title: 14px / 20px;
+  --wf-type-body: 13px / 20px;
+  --wf-type-meta: 12px / 18px;
+  --wf-type-small: 11px / 16px;
+  /* From 768 px: the title of the panel, smaller when it is long. */
+  --wf-type-big-title: 40px / 46px;
+  --wf-type-big-title-long: 32px / 38px;
+  --wf-type-big-title-longest: 25px / 30px;
+  --wf-tracking-big-title: -1.6px;
+  --wf-tracking-big-title-long: -1.2px;
+  --wf-tracking-big-title-longest: -0.6px;
+  /* A plan: the minutes of the whole trip are the one big thing. The rest of its head is small. */
+  --wf-type-trip-time: 60px / 64px;
+  --wf-tracking-trip-time: -2.2px;
+  --wf-type-trip-title: 19px / 26px;
+  --wf-type-trip-arrival: 16px / 24px;
+  --wf-type-plan-time: 16px / 22px;
+  /* On Start, over the map. */
+  --wf-type-start-title: clamp(60px, 3.3333vw + 12px, 76px) / 1.06;
+  --wf-type-start-title-small: 36px / 42px;
+  --wf-type-start-sub: clamp(17px, 0.4167vw + 11px, 19px) / 1.45;
+  --wf-type-start-sub-small: 16px / 22px;
+  --wf-type-request: clamp(21px, 0.625vw + 12px, 24px) / 1.34;
+  --wf-type-start-label: 13px / 18px;
+  --wf-type-start-row: clamp(15px, 0.2083vw + 12px, 16px) / 22px;
+  --wf-type-start-field: clamp(14px, 0.4167vw + 8px, 16px) / 22px;
+  --wf-type-start-action: clamp(16px, 0.2083vw + 13px, 17px) / 24px;
+  --wf-type-start-facts: 13px / 18px;
+  /* While planning: the title with a long name in it. */
+  --wf-type-planning-title-long: 20px / 30px;
+  --wf-type-request-line: 15px / 22px;
+  --wf-start-example: 14px;
+  --wf-tracking-start-title: -0.04em;
+  --wf-tracking-start-title-small: -0.03em;
+  --wf-tracking-request: -0.01em;
+  /* The tight letters take from the spaces too: this gives the words their distance back. */
+  --wf-word-space-big: 0.16em;
+  /* "17 min" is one thing: only a part of it. */
+  --wf-word-space-time: 0.02em;
+
+  /* Motion */
+  --wf-duration: 180ms;
+  --wf-duration-grow: 220ms;
+  --wf-duration-pulse: 500ms;
+  --wf-duration-ring: 1500ms;
+  /* While planning. The camera and the roads are in ui/tokens.ts, and so is "leave" once more. */
+  --wf-duration-rings: 3600ms;
+  --wf-duration-drop: 200ms;
+  --wf-duration-pop: 150ms;
+  --wf-duration-leave: 200ms;
+  --wf-duration-fade: 400ms;
+  --wf-duration-quiet: 1800ms;
+  /* The panel, before and after a preview. */
+  --wf-duration-slide: 320ms;
+}
+
+/* A tablet: a little narrower, so that the start is still seen beside the card. */
+@media (max-width: 1023px) {
+  :root {
+    --wf-composer-width: 560px;
+    --wf-start-lead: 55px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --wf-start-lead: 58px;
+    --wf-type-title: 22px / 28px;
+    --wf-planning-title: 56px;
+    --wf-type-planning-title-long: 19px / 28px;
+    --wf-rings: 170px;
+    --wf-type-trip-time: 56px / 60px;
+    --wf-tracking-trip-time: -2px;
+    --wf-type-arrival: 24px / 30px;
+    --wf-type-trip-minutes: 34px / 40px;
+    --wf-type-body: 14px / 21px;
+    --wf-type-request: 18px / 26px;
+    --wf-type-start-row: 15px / 22px;
+    /* From 16 px on, a phone does not zoom in on a field that is used. */
+    --wf-type-start-field: 16px / 22px;
+    --wf-start-mic: 44px;
+  }
+}
+
+/* A low window: the sizes of a phone, so that more than the title is in view. */
+@media (max-height: 719px) {
+  :root {
+    --wf-type-big-title: 32px / 38px;
+    --wf-type-big-title-long: 25px / 30px;
+    --wf-type-big-title-longest: 22px / 28px;
+    --wf-tracking-big-title: -1.2px;
+    --wf-tracking-big-title-long: -0.6px;
+    --wf-tracking-big-title-longest: 0px;
+    --wf-type-trip-time: 52px / 54px;
+    --wf-tracking-trip-time: -1.8px;
+  }
+}

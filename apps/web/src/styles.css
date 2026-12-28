@@ -1,0 +1,293 @@
+/*
+ * Legacy layer: the classes the existing screens use, restyled with the design tokens.
+ * Loaded after styles/tokens.css and styles/base.css. Increments 3 and 4 replace these
+ * screens with the ui/ primitives, and this file shrinks with them.
+ * Two values stay literal because tests read them without the tokens:
+ * the checkbox width and the gap of the .actions row.
+ */
+
+/* The planning panel */
+.panel > :first-child,
+.panel > :first-child > :first-child {
+  margin-top: 0;
+}
+.panel h2 {
+  /* Headings share the body size, so space marks a new section. */
+  margin: var(--wf-space-8) 0 var(--wf-space-2);
+}
+.panel label {
+  display: block;
+  margin: var(--wf-space-2) 0;
+}
+.panel input,
+.panel textarea,
+.panel select {
+  display: block;
+  width: 100%;
+  margin-top: var(--wf-space-1);
+}
+.panel input[type='checkbox'] {
+  display: inline-block;
+  width: auto;
+  margin-top: 0;
+}
+.panel form > button,
+.panel section > button {
+  margin: var(--wf-space-1) var(--wf-space-2) var(--wf-space-1) 0;
+}
+.panel nav {
+  margin: 0 0 var(--wf-space-2);
+}
+.panel dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--wf-space-1) var(--wf-space-4);
+}
+.panel dd {
+  margin: 0;
+}
+.hint {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+
+/* The places that a search found: one quiet list, as the suggestions while typing are. */
+.candidates {
+  margin: var(--wf-space-2) 0;
+  padding: var(--wf-space-1);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-input);
+  list-style: none;
+}
+.candidates button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: 100%;
+  height: auto;
+  padding: var(--wf-space-2);
+  border: 0;
+  border-radius: var(--wf-radius-media);
+  font-weight: var(--wf-weight-regular);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.candidates button:hover {
+  background: var(--wf-canvas);
+}
+.candidates strong {
+  font-weight: var(--wf-weight-medium);
+}
+.candidates span {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+
+/* Notices: the Banner look. Red only for real errors. */
+.notice {
+  margin: var(--wf-space-2) 0;
+  padding: var(--wf-space-3);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-input);
+}
+.notice-error {
+  border-color: var(--wf-danger);
+  background: var(--wf-surface);
+  color: var(--wf-danger);
+}
+/* The icon is beside the first line, and a second line begins under the first. */
+.wf-notice-text {
+  position: relative;
+  display: inline-block;
+  padding-left: var(--wf-space-6);
+}
+.wf-notice-text > .wf-icon {
+  position: absolute;
+  top: 2px;
+  left: 0;
+}
+.notice-warning {
+  border-color: var(--wf-warning-bg);
+  background: var(--wf-warning-bg);
+  color: var(--wf-warning);
+}
+.notice button {
+  margin: var(--wf-space-2) var(--wf-space-2) 0 0;
+}
+
+/* The map fills its slot in the shell. */
+.map-area {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.map {
+  width: 100%;
+  height: 100%;
+  /* Dragging the map must not select the names on its pins. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Below 768 px the map is an inset card. Its slot is in base.css. */
+@media (max-width: 767px) {
+  .map-area {
+    overflow: hidden;
+    border: var(--wf-border);
+    border-radius: var(--wf-radius-card) var(--wf-radius-card) var(--wf-radius-input)
+      var(--wf-radius-input);
+    background: var(--wf-track);
+  }
+}
+.map-unavailable {
+  max-width: 28rem;
+  padding: var(--wf-space-3);
+  border-radius: var(--wf-radius-input);
+  background: var(--wf-warning-bg);
+  color: var(--wf-warning);
+}
+.map-unavailable p {
+  margin: 0 0 var(--wf-space-2);
+}
+/* From 768 px the message fills the map slot, so the layout keeps its shape. */
+@media (min-width: 768px) {
+  .map-unavailable {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wf-space-3);
+    max-width: none;
+    height: 100%;
+    padding: var(--wf-space-6);
+    border: var(--wf-border);
+    border-radius: var(--wf-radius-panel) var(--wf-radius-panel) var(--wf-radius-input)
+      var(--wf-radius-input);
+    background: var(--wf-surface);
+    color: var(--wf-ink);
+  }
+  .map-unavailable > * {
+    max-width: 360px;
+  }
+  .map-unavailable p {
+    margin: 0;
+    padding: var(--wf-space-3);
+    border-radius: var(--wf-radius-input);
+    background: var(--wf-warning-bg);
+    color: var(--wf-warning);
+  }
+}
+/* From 1024 px the map goes to the edges, and so does the message. */
+@media (min-width: 1024px) {
+  .map-unavailable {
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
+}
+.error-banner {
+  position: relative;
+  z-index: 1;
+  margin: var(--wf-space-3);
+  padding: var(--wf-space-3);
+  border: 1px solid var(--wf-danger);
+  border-radius: var(--wf-radius-input);
+  background: var(--wf-surface);
+  color: var(--wf-danger);
+}
+
+/* The map's messages have the corners of the map they replace. */
+@media (max-width: 767px) {
+  .map-unavailable,
+  .wf-shell-map > .error-banner {
+    border-radius: var(--wf-radius-card) var(--wf-radius-card) var(--wf-radius-input)
+      var(--wf-radius-input);
+  }
+  .wf-shell-map > .error-banner {
+    height: 100%;
+    margin: 0;
+  }
+}
+
+/* Badges: words always carry the meaning, colour only feasibility. */
+.badge {
+  display: inline-block;
+  padding: 2px var(--wf-space-2);
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-track);
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+}
+.badge-on_time {
+  background: var(--wf-track);
+  color: var(--wf-ink);
+}
+.badge-at_risk,
+.badge-late,
+.badge-deadline_passed {
+  background: var(--wf-warning-bg);
+  color: var(--wf-warning);
+}
+.badge-simulated {
+  background: var(--wf-ink);
+  color: var(--wf-surface);
+}
+
+/* Constraint chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2);
+  margin: var(--wf-space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  padding: var(--wf-space-1) 10px;
+  border: 1px solid transparent;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-track);
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.chip-satisfied {
+  background: var(--wf-track);
+  color: var(--wf-ink);
+}
+.chip-not_satisfied {
+  background: var(--wf-warning-bg);
+  color: var(--wf-warning);
+}
+.chip-unknown {
+  border: 1px dashed var(--wf-ink-2);
+  background: var(--wf-surface);
+  color: var(--wf-ink-2);
+}
+
+/* Cards */
+.card {
+  margin: var(--wf-space-3) 0;
+  padding: var(--wf-space-3);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-card);
+  background: var(--wf-surface);
+}
+.card > :first-child {
+  margin-top: 0;
+}
+.card > :last-child {
+  margin-bottom: 0;
+}
+.trace {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  overflow-wrap: anywhere;
+}
+.eta {
+  /* A whole sentence, not a bare time: the arrival size comes with the redesign. */
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -1,0 +1,50 @@
+{
+  "name": "@wayfinder/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "prisma generate",
+    "dev": "tsx watch dev/index.ts",
+    "build": "prisma generate && node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && cp src/ai/prompts/*.md dist/src/ai/prompts/",
+    "start": "NODE_ENV=production node dist/src/index.js",
+    "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "measure:warmup": "tsx scripts/measure-warmup.ts",
+    "eval": "tsx eval/run.ts",
+    "eval:selftest": "tsx eval/selftest.ts",
+    "db:migrate": "prisma migrate deploy && npm run db:revoke",
+    "db:reset": "prisma migrate reset --force && npm run db:revoke",
+    "db:revoke": "prisma db execute --file prisma/after-migrate.sql",
+    "purge": "tsx scripts/purge.ts",
+    "smoke:google": "tsx scripts/smoke-google.ts",
+    "smoke:anthropic": "tsx scripts/smoke-anthropic.ts",
+    "eval:trip-change": "tsx scripts/eval-trip-change.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.23.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@wayfinder/shared": "0.0.0",
+    "cookie-parser": "1.4.7",
+    "cors": "2.8.6",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "1.4.10",
+    "@types/cors": "2.8.19",
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.12",
+    "@types/supertest": "7.2.1",
+    "prisma": "7.10.1",
+    "supertest": "7.3.2",
+    "tsx": "4.23.16",
+    "vitest": "5.1.2"
+  }
+}

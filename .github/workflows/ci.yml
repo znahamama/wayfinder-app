@@ -1,0 +1,138 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Throwaway CI-only credentials for an ephemeral container. Not secrets.
+          POSTGRES_PASSWORD: ci-superuser-pw
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DB_OWNER_PASSWORD: ci-owner-pw
+      DB_APP_PASSWORD: ci-app-pw
+      TEST_DATABASE_URL: postgresql://wayfinder_app:ci-app-pw@localhost:5432/wayfinder_test
+      TEST_MIGRATION_DATABASE_URL: postgresql://wayfinder_owner:ci-owner-pw@localhost:5432/wayfinder_test
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # No MIGRATION_DATABASE_URL here on purpose: `prisma generate` (postinstall) must not need one.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create database roles (same script as docker-compose)
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: ci-superuser-pw
+        run: sh db/init/01-roles.sh
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Migrate (owner role)
+        env:
+          MIGRATION_DATABASE_URL: postgresql://wayfinder_owner:ci-owner-pw@localhost:5432/wayfinder
+        run: npm run db:migrate
+
+      - name: Test (app connects as the least-privilege role)
+        run: npm test
+
+      - name: Evals (fake model and maps, no network, nothing recorded)
+        run: npm run eval:fake
+
+      - name: Eval self-test (every deliberately wrong behaviour must be caught)
+        run: npm run eval:selftest
+
+      - name: Build
+        run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Throwaway CI-only credentials for an ephemeral container. Not secrets.
+          POSTGRES_PASSWORD: ci-superuser-pw
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      DB_OWNER_PASSWORD: ci-owner-pw
+      DB_APP_PASSWORD: ci-app-pw
+      TEST_DATABASE_URL: postgresql://wayfinder_app:ci-app-pw@localhost:5432/wayfinder_test
+      TEST_MIGRATION_DATABASE_URL: postgresql://wayfinder_owner:ci-owner-pw@localhost:5432/wayfinder_test
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create database roles (same script as docker-compose)
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: ci-superuser-pw
+        run: sh db/init/01-roles.sh
+
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox
+
+      - name: Browser tests (fake model and maps, no keys)
+        run: npm run test:e2e
+
+      - name: Upload the report of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-report
+          # The folder begins with a dot, which the action leaves out by default.
+          include-hidden-files: true
+          path: e2e/.output/
+          retention-days: 7
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

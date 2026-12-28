@@ -1,0 +1,56 @@
+{
+  "script": "smoke-anthropic",
+  "ranAt": "2026-12-18T22:57:20.467Z",
+  "model": "claude-sonnet-5-5",
+  "allPassed": true,
+  "checks": [
+    {
+      "check": "run 1 extract_trip_intent",
+      "status": 200,
+      "latencyMs": 6087,
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 667,
+        "outputTokens": 130,
+        "stops": 1
+      },
+      "flags": {
+        "deadlineNull": true
+      },
+      "pass": true,
+      "reason": "ok"
+    },
+    {
+      "check": "run 2 extract_trip_intent",
+      "status": 200,
+      "latencyMs": 1361,
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 667,
+        "outputTokens": 130,
+        "stops": 1
+      },
+      "flags": {
+        "deadlineNull": true
+      },
+      "pass": true,
+      "reason": "ok"
+    },
+    {
+      "check": "run 3 extract_trip_intent",
+      "status": 200,
+      "latencyMs": 1470,
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 667,
+        "outputTokens": 141,
+        "stops": 1
+      },
+      "flags": {
+        "deadlineNull": true
+      },
+      "pass": true,
+      "reason": "ok"
+    }
+  ]
+}

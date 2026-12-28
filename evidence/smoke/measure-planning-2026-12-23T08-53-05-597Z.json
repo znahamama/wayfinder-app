@@ -1,0 +1,398 @@
+{
+  "script": "measure-planning",
+  "ranAt": "2026-12-23T08:53:05.597Z",
+  "model": "claude-sonnet-5-5",
+  "allPassed": true,
+  "checks": [
+    {
+      "check": "run 1: Avalon Mall, stop for gas and coffee",
+      "pass": true,
+      "status": null,
+      "latencyMs": 7505,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3589,
+        "model2Ms": 1605,
+        "googleMs": 2202,
+        "googleAloneMs": 2202,
+        "googleRequests": 8,
+        "matrixElements": 49,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10265,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 543,
+        "microUsd": 25960
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 1: Avalon Mall and gas",
+      "pass": true,
+      "status": null,
+      "latencyMs": 6316,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3675,
+        "model2Ms": 1336,
+        "googleMs": 1286,
+        "googleAloneMs": 1286,
+        "googleRequests": 7,
+        "matrixElements": 16,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10253,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 537,
+        "microUsd": 25876
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 1: Avalon Mall by noon tomorrow",
+      "pass": true,
+      "status": null,
+      "latencyMs": 4878,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3185,
+        "model2Ms": 1207,
+        "googleMs": 471,
+        "googleAloneMs": 471,
+        "googleRequests": 2,
+        "matrixElements": 0,
+        "routes": 1,
+        "failedTools": 0,
+        "inputTokens": 10198,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 470,
+        "microUsd": 25096
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 2: Avalon Mall, stop for gas and coffee",
+      "pass": true,
+      "status": null,
+      "latencyMs": 6933,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3715,
+        "model2Ms": 1755,
+        "googleMs": 1406,
+        "googleAloneMs": 1406,
+        "googleRequests": 8,
+        "matrixElements": 49,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10292,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 559,
+        "microUsd": 26174
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 2: Avalon Mall and gas",
+      "pass": true,
+      "status": null,
+      "latencyMs": 5636,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3318,
+        "model2Ms": 1214,
+        "googleMs": 1080,
+        "googleAloneMs": 1080,
+        "googleRequests": 7,
+        "matrixElements": 16,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10213,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 492,
+        "microUsd": 25346
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 2: Avalon Mall by noon tomorrow",
+      "pass": true,
+      "status": null,
+      "latencyMs": 5439,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3387,
+        "model2Ms": 1599,
+        "googleMs": 442,
+        "googleAloneMs": 442,
+        "googleRequests": 2,
+        "matrixElements": 0,
+        "routes": 1,
+        "failedTools": 0,
+        "inputTokens": 10238,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 516,
+        "microUsd": 25636
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 3: Avalon Mall, stop for gas and coffee",
+      "pass": true,
+      "status": null,
+      "latencyMs": 6809,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3664,
+        "model2Ms": 1657,
+        "googleMs": 1439,
+        "googleAloneMs": 1439,
+        "googleRequests": 8,
+        "matrixElements": 49,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10270,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 539,
+        "microUsd": 25930
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 3: Avalon Mall and gas",
+      "pass": true,
+      "status": null,
+      "latencyMs": 6335,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3664,
+        "model2Ms": 1558,
+        "googleMs": 1094,
+        "googleAloneMs": 1094,
+        "googleRequests": 7,
+        "matrixElements": 16,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10233,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 517,
+        "microUsd": 25636
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 3: Avalon Mall by noon tomorrow",
+      "pass": true,
+      "status": null,
+      "latencyMs": 5350,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3316,
+        "model2Ms": 1599,
+        "googleMs": 422,
+        "googleAloneMs": 422,
+        "googleRequests": 2,
+        "matrixElements": 0,
+        "routes": 1,
+        "failedTools": 0,
+        "inputTokens": 10196,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 479,
+        "microUsd": 25182
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 4: Avalon Mall, stop for gas and coffee",
+      "pass": true,
+      "status": null,
+      "latencyMs": 7473,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3915,
+        "model2Ms": 1902,
+        "googleMs": 1611,
+        "googleAloneMs": 1611,
+        "googleRequests": 8,
+        "matrixElements": 49,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10287,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 555,
+        "microUsd": 26124
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 4: Avalon Mall and gas",
+      "pass": true,
+      "status": null,
+      "latencyMs": 6326,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3637,
+        "model2Ms": 1557,
+        "googleMs": 1110,
+        "googleAloneMs": 1110,
+        "googleRequests": 7,
+        "matrixElements": 16,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10219,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 503,
+        "microUsd": 25468
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 4: Avalon Mall by noon tomorrow",
+      "pass": true,
+      "status": null,
+      "latencyMs": 5448,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3679,
+        "model2Ms": 1320,
+        "googleMs": 434,
+        "googleAloneMs": 434,
+        "googleRequests": 2,
+        "matrixElements": 0,
+        "routes": 1,
+        "failedTools": 0,
+        "inputTokens": 10205,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 480,
+        "microUsd": 25210
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 5: Avalon Mall, stop for gas and coffee",
+      "pass": true,
+      "status": null,
+      "latencyMs": 6653,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3747,
+        "model2Ms": 1383,
+        "googleMs": 1484,
+        "googleAloneMs": 1484,
+        "googleRequests": 8,
+        "matrixElements": 49,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10275,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 541,
+        "microUsd": 25960
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 5: Avalon Mall and gas",
+      "pass": true,
+      "status": null,
+      "latencyMs": 5935,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3492,
+        "model2Ms": 1419,
+        "googleMs": 1003,
+        "googleAloneMs": 1003,
+        "googleRequests": 7,
+        "matrixElements": 16,
+        "routes": 4,
+        "failedTools": 0,
+        "inputTokens": 10219,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 507,
+        "microUsd": 25508
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    },
+    {
+      "check": "run 5: Avalon Mall by noon tomorrow",
+      "pass": true,
+      "status": null,
+      "latencyMs": 5530,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 2,
+        "model1Ms": 3622,
+        "model2Ms": 1503,
+        "googleMs": 396,
+        "googleAloneMs": 396,
+        "googleRequests": 2,
+        "matrixElements": 0,
+        "routes": 1,
+        "failedTools": 0,
+        "inputTokens": 10215,
+        "cacheWriteTokens": 0,
+        "cacheReadTokens": 0,
+        "outputTokens": 493,
+        "microUsd": 25360
+      },
+      "flags": {
+        "usageComplete": true
+      }
+    }
+  ]
+}

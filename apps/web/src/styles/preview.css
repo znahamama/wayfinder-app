@@ -1,0 +1,334 @@
+/*
+ * The preview of a route: the map alone, with the way back, a card at each place, and the bar with the
+ * way that is behind the camera. The camera is in map/flyover.ts. Tokens only. What moves here moves by
+ * transform and opacity.
+ */
+
+/* ---- The panel slides away, and comes back ---- */
+@media (min-width: 768px) {
+  .wf-shell--planning .wf-panel-header,
+  .wf-shell--planning .wf-top-bar-place,
+  .wf-shell--planning .wf-planning-card {
+    transition:
+      transform var(--wf-duration-slide) ease,
+      opacity var(--wf-duration-slide) ease;
+  }
+  .wf-shell--preview .wf-panel-header,
+  .wf-shell--preview .wf-top-bar-place {
+    opacity: 0;
+    transform: translateY(calc(-100% - 2 * var(--wf-space-5)));
+  }
+  .wf-shell--preview .wf-planning-card {
+    opacity: 0;
+    transform: translateX(calc(-100% - 2 * var(--wf-space-5)));
+  }
+}
+/* On a phone the map lies over the page, which keeps its place below it. */
+@media (max-width: 767px) {
+  .wf-shell--preview .wf-shell-map {
+    z-index: 3;
+  }
+  .wf-shell--preview .map-area {
+    position: fixed;
+    inset: 0;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* ---- What stands on the map. Between its parts a press reaches the map ---- */
+.wf-preview-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+  pointer-events: none;
+}
+.wf-preview-stage p {
+  margin: 0;
+}
+.wf-preview-stage .wf-hours {
+  margin: var(--wf-space-1) 0;
+}
+.wf-preview-stage q.place-name {
+  quotes: none;
+}
+.wf-preview-back,
+.wf-place-card,
+.wf-preview-bar {
+  background: var(--wf-surface);
+  animation: wf-arrive var(--wf-duration-drop) ease-out;
+  pointer-events: auto;
+}
+.wf-preview-back {
+  position: absolute;
+  top: calc(var(--wf-space-5) + env(safe-area-inset-top));
+  left: var(--wf-space-5);
+  max-width: calc(100% - 2 * var(--wf-space-5));
+  min-height: var(--wf-target);
+  padding: 0 18px 0 var(--wf-space-3);
+  border: 0;
+  border-radius: var(--wf-radius-pill);
+  box-shadow: var(--wf-shadow-pill);
+  font: var(--wf-weight-medium) var(--wf-type-card-title) var(--wf-font);
+}
+.wf-preview-back > .wf-icon {
+  transform: rotate(180deg);
+}
+.wf-preview-back > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- The bar: above Google's logo and terms ---- */
+.wf-preview-bar {
+  position: absolute;
+  right: 0;
+  bottom: var(--wf-map-terms);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-6);
+  box-sizing: border-box;
+  width: var(--wf-preview-bar);
+  margin: 0 auto;
+  padding: var(--wf-space-3) var(--wf-space-4) var(--wf-space-3) var(--wf-space-5);
+  border-radius: var(--wf-radius-panel);
+  box-shadow: var(--wf-shadow-bar);
+}
+/* As wide as its own way: the names go by the room that it has. */
+.wf-preview-way {
+  flex: 1 1 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+.wf-preview-title {
+  overflow: hidden;
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The line and the dots begin and end half a dot from the sides, so that no dot is cut. */
+.wf-preview-line {
+  height: var(--wf-planning-line);
+  margin: 11px 7px 0;
+  overflow: hidden;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-track);
+}
+.wf-preview-line > span {
+  display: block;
+  height: 100%;
+  background: var(--wf-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.wf-preview-dots {
+  position: relative;
+  height: 25px;
+  margin: 0 7px;
+  padding: 0;
+  list-style: none;
+}
+.wf-preview-dot {
+  position: absolute;
+  top: 9px;
+  width: max-content;
+  max-width: 34%;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-small) var(--wf-font);
+  transform: translateX(-50%);
+}
+.wf-preview-dot:first-child {
+  transform: translateX(-7px);
+}
+.wf-preview-dot:last-child {
+  transform: translateX(calc(-100% + 7px));
+}
+.wf-preview-dot::before {
+  position: absolute;
+  top: -16px;
+  left: calc(50% - 5px);
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--wf-placeholder);
+  border-radius: 50%;
+  background: var(--wf-surface);
+  content: '';
+}
+.wf-preview-dot:first-child::before {
+  left: 2px;
+}
+.wf-preview-dot:last-child::before {
+  right: 2px;
+  left: auto;
+}
+.wf-preview-dot--behind::before {
+  border-color: var(--wf-accent);
+}
+.wf-preview-dot:first-child::before {
+  border-color: var(--wf-origin);
+}
+.wf-preview-dot--current::before {
+  background: var(--wf-accent);
+  outline: 4px solid var(--wf-accent-soft);
+}
+.wf-preview-dot--current:first-child::before {
+  background: var(--wf-origin);
+}
+.wf-preview-dot--current:last-child::before {
+  border-color: var(--wf-ink);
+  background: var(--wf-ink);
+}
+.wf-preview-label {
+  display: flex;
+  font-variant-numeric: tabular-nums;
+}
+.wf-preview-dot--current > .wf-preview-label {
+  color: var(--wf-ink);
+  font-weight: var(--wf-weight-medium);
+}
+.wf-preview-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wf-preview-name ~ span {
+  flex: none;
+}
+/*
+ * With little room the names of the others go first, and with very little their times. A screen reader
+ * still has them.
+ */
+.wf-preview-dots--many
+  > .wf-preview-dot:not(.wf-preview-dot--current, :first-child)
+  .wf-preview-name,
+.wf-preview-dots--many > .wf-preview-dot:not(.wf-preview-dot--current) .wf-preview-apart {
+  position: absolute;
+  width: 1px;
+  clip-path: inset(50%);
+}
+@container (max-width: 340px) {
+  .wf-preview-dot:not(.wf-preview-dot--current) > .wf-preview-label {
+    opacity: 0;
+  }
+  .wf-preview-dot--current {
+    max-width: 64%;
+  }
+}
+.wf-preview-skip {
+  flex: none;
+  min-height: var(--wf-target);
+}
+
+/* ---- The card of a place, beside its marker ---- */
+.wf-place-card {
+  position: absolute;
+  display: flex;
+  gap: var(--wf-space-3);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: var(--wf-place-card);
+  max-width: calc(var(--wf-place-card) * 1.25);
+  padding: var(--wf-space-3) var(--wf-space-4) var(--wf-space-3) var(--wf-space-3);
+  overflow: hidden;
+  border-radius: var(--wf-radius-panel);
+  box-shadow: var(--wf-shadow-bar);
+}
+.wf-place-card.wf-leaving {
+  animation: wf-leave var(--wf-duration-leave) ease-out forwards;
+}
+.wf-place-card-media {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--wf-radius-media);
+  background: var(--wf-accent-soft);
+  color: var(--wf-accent);
+}
+.wf-place-card-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.wf-place-card-when,
+.wf-place-card-kind {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+.wf-place-card-when {
+  font-weight: var(--wf-weight-medium);
+}
+.wf-place-card-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: var(--wf-weight-medium) var(--wf-type-trip-title) var(--wf-font);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .wf-place-card--photo {
+    display: block;
+    width: var(--wf-place-card);
+    padding: 0;
+  }
+  .wf-place-card--photo > .wf-place-card-media {
+    width: 100%;
+    height: var(--wf-place-photo);
+    border-radius: 0;
+  }
+  .wf-place-card--photo > .wf-place-card-text {
+    padding: var(--wf-space-3) var(--wf-space-4) var(--wf-space-4);
+  }
+}
+/* On a phone the bar is above Google's button too, and the card stands on the bar. */
+@media (max-width: 767px) {
+  .wf-preview-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--wf-space-3);
+    padding: 0 var(--wf-space-3) calc(var(--wf-map-buttons) + env(safe-area-inset-bottom));
+  }
+  .wf-preview-back {
+    left: var(--wf-space-3);
+  }
+  .wf-preview-bar,
+  .wf-place-card {
+    position: static;
+    width: 100%;
+    max-width: none;
+  }
+  .wf-preview-bar {
+    gap: var(--wf-space-4);
+  }
+  .wf-place-card--photo > .wf-place-card-media {
+    width: var(--wf-place-photo-small);
+    height: var(--wf-place-photo-small);
+  }
+}
+
+/* The destination while the camera flies: a round mark, because its name is on the card. */
+.wf-end-mark {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--wf-surface);
+  border-radius: 50%;
+  outline: 8px solid color-mix(in srgb, var(--wf-accent) 22%, transparent);
+  background: var(--wf-ink);
+  color: var(--wf-surface);
+}

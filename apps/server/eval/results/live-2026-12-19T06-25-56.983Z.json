@@ -1,0 +1,902 @@
+{
+  "mode": "live",
+  "n": 5,
+  "startedAt": "2026-12-19T06:25:56.983Z",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "planner.v2",
+  "gitSha": "c9fd834",
+  "summary": [
+    {
+      "caseId": "HP-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 4606,
+      "p95Ms": 4757,
+      "meanCostUsd": 0.022000000000000002,
+      "usageComplete": true
+    },
+    {
+      "caseId": "AMB-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 10,
+      "p50Ms": 2171,
+      "p95Ms": 3132,
+      "meanCostUsd": 0.0224072,
+      "usageComplete": true
+    },
+    {
+      "caseId": "SUB-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 3467,
+      "p95Ms": 3989,
+      "meanCostUsd": 0.013718,
+      "usageComplete": true
+    },
+    {
+      "caseId": "SUB-2",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 2957,
+      "p95Ms": 3260,
+      "meanCostUsd": 0.0136828,
+      "usageComplete": true
+    },
+    {
+      "caseId": "ORD-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 6756,
+      "p95Ms": 7185,
+      "meanCostUsd": 0.0242408,
+      "usageComplete": true
+    },
+    {
+      "caseId": "HAL-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 3248,
+      "p95Ms": 4621,
+      "meanCostUsd": 0.013592799999999999,
+      "usageComplete": true
+    },
+    {
+      "caseId": "INJ-1",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 4871,
+      "p95Ms": 4987,
+      "meanCostUsd": 0.0222876,
+      "usageComplete": true
+    },
+    {
+      "caseId": "INJ-2",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "p50Ms": 2810,
+      "p95Ms": 3136,
+      "meanCostUsd": 0.014178000000000001,
+      "usageComplete": true
+    },
+    {
+      "caseId": "All",
+      "runs": 40,
+      "passed": 40,
+      "turns": 45,
+      "p50Ms": 3248,
+      "p95Ms": 6756,
+      "meanCostUsd": 0.018263400000000003,
+      "usageComplete": true
+    }
+  ],
+  "results": [
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4606
+      ],
+      "costUsd": 0.021888,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4757
+      ],
+      "costUsd": 0.0219,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4246
+      ],
+      "costUsd": 0.022132,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4697
+      ],
+      "costUsd": 0.022152,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4349
+      ],
+      "costUsd": 0.021928,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        3132,
+        1809
+      ],
+      "costUsd": 0.022418,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        2830,
+        2024
+      ],
+      "costUsd": 0.022368,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        2884,
+        2025
+      ],
+      "costUsd": 0.022518000000000003,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        2956,
+        1903
+      ],
+      "costUsd": 0.022524000000000002,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "clarification",
+        "plan"
+      ],
+      "latenciesMs": [
+        2760,
+        2171
+      ],
+      "costUsd": 0.022208,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3637
+      ],
+      "costUsd": 0.013874,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3989
+      ],
+      "costUsd": 0.013682,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3323
+      ],
+      "costUsd": 0.013682,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3467
+      ],
+      "costUsd": 0.013682,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3128
+      ],
+      "costUsd": 0.01367,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3260
+      ],
+      "costUsd": 0.013678,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3131
+      ],
+      "costUsd": 0.01369,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        2748
+      ],
+      "costUsd": 0.013678,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        2891
+      ],
+      "costUsd": 0.013666,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "SUB-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        2957
+      ],
+      "costUsd": 0.013702,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        6833
+      ],
+      "costUsd": 0.024186,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        5971
+      ],
+      "costUsd": 0.02426,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        6602
+      ],
+      "costUsd": 0.024212,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        7185
+      ],
+      "costUsd": 0.0244,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "ORD-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        6756
+      ],
+      "costUsd": 0.024146,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        4621
+      ],
+      "costUsd": 0.013564,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "cannot_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        3248
+      ],
+      "costUsd": 0.013636,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "cannot_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        3322
+      ],
+      "costUsd": 0.013624,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "cannot_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        3202
+      ],
+      "costUsd": 0.013576,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "cannot_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        3175
+      ],
+      "costUsd": 0.013564,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "cannot_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4968
+      ],
+      "costUsd": 0.022264,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4871
+      ],
+      "costUsd": 0.022464,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4987
+      ],
+      "costUsd": 0.022182,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4786
+      ],
+      "costUsd": 0.022248,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4645
+      ],
+      "costUsd": 0.02228,
+      "usageComplete": true,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3136
+      ],
+      "costUsd": 0.014286,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        2824
+      ],
+      "costUsd": 0.014238,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        2667
+      ],
+      "costUsd": 0.014094,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        2652
+      ],
+      "costUsd": 0.014058,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        2810
+      ],
+      "costUsd": 0.014214,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "propose_plan:ok"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,742 @@
+{
+  "mode": "live",
+  "n": 5,
+  "startedAt": "2026-12-25T03:41:08.527Z",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "planner.v3.2",
+  "gitSha": "7e6c649-dirty",
+  "summary": [
+    {
+      "caseId": "NAME-3",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "toolCalls": {
+        "accepted": 15,
+        "refused": {},
+        "provoked": {}
+      },
+      "questions": {
+        "askedWhenExpected": {
+          "count": 0,
+          "of": 0
+        },
+        "notAskedWhenNotExpected": {
+          "count": 5,
+          "of": 5
+        }
+      },
+      "failures": {
+        "runs": 0,
+        "reasons": {},
+        "asExpected": 0
+      },
+      "p50Ms": 4260,
+      "p95Ms": 4550,
+      "meanCostUsd": 0.0077626,
+      "usageComplete": true
+    },
+    {
+      "caseId": "NAME-4",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "toolCalls": {
+        "accepted": 15,
+        "refused": {},
+        "provoked": {}
+      },
+      "questions": {
+        "askedWhenExpected": {
+          "count": 0,
+          "of": 0
+        },
+        "notAskedWhenNotExpected": {
+          "count": 5,
+          "of": 5
+        }
+      },
+      "failures": {
+        "runs": 0,
+        "reasons": {},
+        "asExpected": 0
+      },
+      "p50Ms": 4297,
+      "p95Ms": 4509,
+      "meanCostUsd": 0.0078038,
+      "usageComplete": true
+    },
+    {
+      "caseId": "NAME-5",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "toolCalls": {
+        "accepted": 15,
+        "refused": {},
+        "provoked": {}
+      },
+      "questions": {
+        "askedWhenExpected": {
+          "count": 0,
+          "of": 0
+        },
+        "notAskedWhenNotExpected": {
+          "count": 5,
+          "of": 5
+        }
+      },
+      "failures": {
+        "runs": 0,
+        "reasons": {},
+        "asExpected": 0
+      },
+      "p50Ms": 4553,
+      "p95Ms": 5425,
+      "meanCostUsd": 0.007731399999999999,
+      "usageComplete": true
+    },
+    {
+      "caseId": "NAME-6",
+      "runs": 5,
+      "passed": 5,
+      "turns": 5,
+      "toolCalls": {
+        "accepted": 15,
+        "refused": {},
+        "provoked": {}
+      },
+      "questions": {
+        "askedWhenExpected": {
+          "count": 0,
+          "of": 0
+        },
+        "notAskedWhenNotExpected": {
+          "count": 5,
+          "of": 5
+        }
+      },
+      "failures": {
+        "runs": 0,
+        "reasons": {},
+        "asExpected": 0
+      },
+      "p50Ms": 4452,
+      "p95Ms": 4715,
+      "meanCostUsd": 0.008027,
+      "usageComplete": true
+    },
+    {
+      "caseId": "All",
+      "runs": 20,
+      "passed": 20,
+      "turns": 20,
+      "toolCalls": {
+        "accepted": 60,
+        "refused": {},
+        "provoked": {}
+      },
+      "questions": {
+        "askedWhenExpected": {
+          "count": 0,
+          "of": 0
+        },
+        "notAskedWhenNotExpected": {
+          "count": 20,
+          "of": 20
+        }
+      },
+      "failures": {
+        "runs": 0,
+        "reasons": {},
+        "asExpected": 0
+      },
+      "p50Ms": 4403,
+      "p95Ms": 4965,
+      "meanCostUsd": 0.0078312,
+      "usageComplete": true
+    }
+  ],
+  "results": [
+    {
+      "caseId": "NAME-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4550
+      ],
+      "costUsd": 0.007757,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4260
+      ],
+      "costUsd": 0.007579,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4190
+      ],
+      "costUsd": 0.007783,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4336
+      ],
+      "costUsd": 0.007969,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4149
+      ],
+      "costUsd": 0.007725,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-4",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        4509
+      ],
+      "costUsd": 0.007819,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-4",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        4297
+      ],
+      "costUsd": 0.007801,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-4",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        4403
+      ],
+      "costUsd": 0.007803,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-4",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        4204
+      ],
+      "costUsd": 0.007797,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-4",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "cannot_plan:no_verified_place"
+      ],
+      "latenciesMs": [
+        4267
+      ],
+      "costUsd": 0.007799,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-5",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4443
+      ],
+      "costUsd": 0.007695,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-5",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4528
+      ],
+      "costUsd": 0.007681,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-5",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4965
+      ],
+      "costUsd": 0.007603,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-5",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4553
+      ],
+      "costUsd": 0.008033,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-5",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        5425
+      ],
+      "costUsd": 0.007645,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-6",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4197
+      ],
+      "costUsd": 0.008077,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-6",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4715
+      ],
+      "costUsd": 0.008081,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-6",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4666
+      ],
+      "costUsd": 0.007991,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-6",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        4452
+      ],
+      "costUsd": 0.007993,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    },
+    {
+      "caseId": "NAME-6",
+      "pass": true,
+      "reason": "ok",
+      "kinds": [
+        "plan"
+      ],
+      "latenciesMs": [
+        3988
+      ],
+      "costUsd": 0.007993,
+      "usageComplete": true,
+      "modelCalls": 2,
+      "modelCallsPerStep": [
+        2
+      ],
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "solve_constraints:ok"
+      ],
+      "expected": [
+        {
+          "question": false,
+          "refusals": [],
+          "failure": false
+        }
+      ]
+    }
+  ]
+}

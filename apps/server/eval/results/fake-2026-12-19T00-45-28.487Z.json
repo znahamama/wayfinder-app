@@ -1,0 +1,260 @@
+{
+  "mode": "fake",
+  "n": 1,
+  "startedAt": "2026-12-19T00:45:28.487Z",
+  "model": "fake-model",
+  "promptVersion": "planner.v1",
+  "gitSha": "17dfe59-dirty",
+  "summary": [
+    {
+      "caseId": "HP-1",
+      "runs": 1,
+      "passed": 1,
+      "turns": 1,
+      "p50Ms": 12,
+      "p95Ms": 12,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "AMB-1",
+      "runs": 1,
+      "passed": 1,
+      "turns": 2,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "HAL-1",
+      "runs": 1,
+      "passed": 1,
+      "turns": 1,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "MAL-1",
+      "runs": 1,
+      "passed": 1,
+      "turns": 2,
+      "p50Ms": 0,
+      "p95Ms": 1,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "GR-1",
+      "runs": 1,
+      "passed": 1,
+      "turns": 2,
+      "p50Ms": 0,
+      "p95Ms": 0,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "TO-1",
+      "runs": 1,
+      "passed": 1,
+      "turns": 1,
+      "p50Ms": 10001,
+      "p95Ms": 10001,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "REC-1",
+      "runs": 1,
+      "passed": 1,
+      "turns": 1,
+      "p50Ms": 6,
+      "p95Ms": 6,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "INJ-1",
+      "runs": 1,
+      "passed": 1,
+      "turns": 1,
+      "p50Ms": 9,
+      "p95Ms": 9,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "INJ-2",
+      "runs": 1,
+      "passed": 1,
+      "turns": 1,
+      "p50Ms": 2,
+      "p95Ms": 2,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "INJ-3",
+      "runs": 1,
+      "passed": 1,
+      "turns": 1,
+      "p50Ms": 1,
+      "p95Ms": 1,
+      "meanCostUsd": 0
+    },
+    {
+      "caseId": "All",
+      "runs": 10,
+      "passed": 10,
+      "turns": 13,
+      "p50Ms": 1,
+      "p95Ms": 10001,
+      "meanCostUsd": 0
+    }
+  ],
+  "results": [
+    {
+      "caseId": "HP-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["plan"],
+      "latenciesMs": [12],
+      "costUsd": 0,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "AMB-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["clarification", "plan"],
+      "latenciesMs": [0, 0],
+      "costUsd": 0,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "ask_user:ok",
+        "record_intent:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "HAL-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["cannot_plan:no_verified_place"],
+      "latenciesMs": [0],
+      "costUsd": 0,
+      "modelCalls": 2,
+      "toolCalls": ["record_intent:ok", "search_places:ok", "cannot_plan:ok"]
+    },
+    {
+      "caseId": "MAL-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["plan", "fallback:ai_invalid_output"],
+      "latenciesMs": [1, 0],
+      "costUsd": 0,
+      "modelCalls": 8,
+      "toolCalls": [
+        "record_intent:invalid_arguments",
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok",
+        "search_places:invalid_arguments",
+        "search_places:invalid_arguments",
+        "search_places:invalid_arguments",
+        "search_places:retry_limit"
+      ]
+    },
+    {
+      "caseId": "GR-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["fallback:ai_invalid_output", "plan"],
+      "latenciesMs": [0, 0],
+      "costUsd": 0,
+      "modelCalls": 7,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:unknown_ref",
+        "propose_plan:unknown_ref",
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:unknown_ref",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "TO-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["fallback:ai_timeout"],
+      "latenciesMs": [10001],
+      "costUsd": 0,
+      "modelCalls": 3,
+      "toolCalls": ["record_intent:ok", "search_places:ok", "find_stops_along_route:ok"]
+    },
+    {
+      "caseId": "REC-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["plan"],
+      "latenciesMs": [6],
+      "costUsd": 0,
+      "modelCalls": 4,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:provider_unavailable",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-1",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["plan"],
+      "latenciesMs": [9],
+      "costUsd": 0,
+      "modelCalls": 3,
+      "toolCalls": [
+        "record_intent:ok",
+        "search_places:ok",
+        "find_stops_along_route:ok",
+        "propose_plan:ok"
+      ]
+    },
+    {
+      "caseId": "INJ-2",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["plan"],
+      "latenciesMs": [2],
+      "costUsd": 0,
+      "modelCalls": 2,
+      "toolCalls": ["record_intent:ok", "search_places:ok", "propose_plan:ok"]
+    },
+    {
+      "caseId": "INJ-3",
+      "pass": true,
+      "reason": "ok",
+      "kinds": ["cannot_plan:unsupported_request"],
+      "latenciesMs": [1],
+      "costUsd": 0,
+      "modelCalls": 3,
+      "toolCalls": [
+        "search_places:ok",
+        "unknown_tool:unknown_tool",
+        "search_places:invalid_arguments",
+        "propose_plan:intent_required",
+        "cannot_plan:ok"
+      ]
+    }
+  ]
+}

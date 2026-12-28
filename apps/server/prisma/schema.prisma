@@ -1,0 +1,257 @@
+// Wayfinder schema. Storage rule D15: no provider content beyond place IDs. No place names,
+// addresses, coordinates, polylines or durations from the provider are ever stored. The user's GPS
+// position is never stored either: it lives in memory while a trip is active.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Anonymous owner of all user data.
+model User {
+  id              String           @id @default(uuid()) @db.Uuid
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt      DateTime         @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  sessions        Session[]
+  preferences     Preference[]
+  trips           Trip[]
+  proposals       Proposal[]
+  idempotencyKeys IdempotencyKey[]
+
+  @@map("users")
+}
+
+/// Signed-cookie session. The cookie carries only the session id plus an HMAC.
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+enum PreferenceKey {
+  avoid_tolls
+  fuel_type
+  accessibility_need
+  usual_destination
+}
+
+enum PreferenceStrength {
+  must
+  prefer
+}
+
+/// What the user saved to be used for later trips. Written only when they tap to save it.
+model Preference {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  key       PreferenceKey
+  /// The user's own word for a usual destination. Empty for every other kind.
+  label     String        @default("")
+  /// For a usual destination only the place ID: no name, address or coordinates.
+  value     Json
+  strength  PreferenceStrength @default(prefer)
+  source    String        @default("explicit")
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key, label])
+  @@map("preferences")
+}
+
+enum TripStatus {
+  confirmed
+  active
+  completed
+  cancelled
+}
+
+/// Same values as `Category` in packages/shared.
+enum StopCategory {
+  fuel
+  coffee
+  pharmacy
+  grocery
+  restaurant
+  ev_charging
+  parking
+  atm
+}
+
+/// Why a trip ended without the user. Null when the user ended it.
+enum TripEndReason {
+  abandoned
+}
+
+enum StopKind {
+  stop
+  destination
+}
+
+/// A trip the user confirmed: confirmed, then active, then completed or cancelled.
+model Trip {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @map("user_id") @db.Uuid
+  status        TripStatus     @default(confirmed)
+  revision      Int            @default(1)
+  /// "Current location", or the start the user typed. Never coordinates.
+  originLabel   String         @map("origin_label")
+  /// HH:MM in `timezone`, on the day the trip was planned.
+  deadlineLocal String?        @map("deadline_local")
+  /// The moment `deadlineLocal` means. Null when there is no deadline or its day was not worked out.
+  deadlineAt    DateTime?      @map("deadline_at") @db.Timestamptz(3)
+  timezone      String
+  /// Every route of this trip asks Google to avoid tolls.
+  avoidTolls    Boolean        @default(false) @map("avoid_tolls")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  confirmedAt   DateTime       @map("confirmed_at") @db.Timestamptz(3)
+  startedAt     DateTime?      @map("started_at") @db.Timestamptz(3)
+  endedAt       DateTime?      @map("ended_at") @db.Timestamptz(3)
+  endReason     TripEndReason? @map("end_reason")
+  /// Counts the routes of this trip: 1 at the start, one more for every new route.
+  routeRevision Int            @default(0) @map("route_revision")
+  /// The `seq` of the stop the user is driving to.
+  nextStopSeq   Int            @default(0) @map("next_stop_seq")
+  /// The user is at that stop and has not continued yet.
+  stopArrived   Boolean        @default(false) @map("stop_arrived")
+  /// Sequence number of the newest accepted GPS sample. The sample itself is never stored.
+  lastSeq       Int?           @map("last_seq")
+  /// When the start or the newest accepted sample came in. Two hours later the trip is abandoned.
+  lastSampleAt  DateTime?      @map("last_sample_at") @db.Timestamptz(3)
+  /// Consecutive counted samples away from the route.
+  offRouteCount Int            @default(0) @map("off_route_count")
+  /// Reroutes tried, failed ones included.
+  rerouteCount  Int            @default(0) @map("reroute_count")
+  lastRerouteAt DateTime?      @map("last_reroute_at") @db.Timestamptz(3)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stops         Stop[]
+  proposals     Proposal[]
+
+  @@index([userId, createdAt, id])
+  @@map("trips")
+}
+
+enum ArrivedBy {
+  gps
+  user
+}
+
+/// The stops of a trip in travel order; the last one is the destination.
+model Stop {
+  id              String        @id @default(uuid()) @db.Uuid
+  tripId          String        @map("trip_id") @db.Uuid
+  seq             Int
+  kind            StopKind
+  category        StopCategory?
+  providerPlaceId String        @map("provider_place_id")
+  /// The user's own words or our category label. Never a provider name.
+  userLabel       String        @map("user_label")
+  dwellMin        Int?          @map("dwell_min")
+  /// How the app learned that the user was here. Null until then.
+  arrivedBy       ArrivedBy?    @map("arrived_by")
+  trip            Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, seq])
+  @@map("stops")
+}
+
+/// `change` adds a stop to a trip under way. `reroute` is a way round a closed road.
+enum ProposalKind {
+  new_trip
+  change
+  reroute
+}
+
+enum ProposalStatus {
+  pending
+  consumed
+  expired
+  superseded
+  rejected
+}
+
+/// An immutable plan awaiting the user's decision (D12). Only `status` and `trip_id` ever change.
+model Proposal {
+  id           String         @id @default(uuid()) @db.Uuid
+  userId       String         @map("user_id") @db.Uuid
+  /// The trip a change applies to, or the trip this proposal created: it is deleted with that trip.
+  tripId       String?        @map("trip_id") @db.Uuid
+  kind         ProposalKind
+  baseRevision Int?           @map("base_revision")
+  payload      Json
+  /// SHA-256 of the plan as displayed.
+  planDigest   String         @map("plan_digest")
+  status       ProposalStatus @default(pending)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt    DateTime       @map("expires_at") @db.Timestamptz(3)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip         Trip?          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([tripId])
+  @@map("proposals")
+}
+
+enum IdempotencyState {
+  in_progress
+  completed
+}
+
+/// The stored outcome of a commit, so that a retry gets the same answer.
+model IdempotencyKey {
+  id                 String           @id @default(uuid()) @db.Uuid
+  userId             String           @map("user_id") @db.Uuid
+  key                String           @db.Uuid
+  route              String
+  requestFingerprint String           @map("request_fingerprint")
+  state              IdempotencyState
+  responseStatus     Int?             @map("response_status")
+  /// App-owned fields only.
+  responseBody       Json?            @map("response_body")
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt          DateTime         @map("expires_at") @db.Timestamptz(3)
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@map("idempotency_keys")
+}
+
+enum EvalMode {
+  fake
+  live
+}
+
+/// One evaluation run (synthetic inputs only).
+model EvalRun {
+  id        String       @id @default(uuid()) @db.Uuid
+  gitSha    String       @map("git_sha")
+  mode      EvalMode
+  n         Int
+  startedAt DateTime     @default(now()) @map("started_at") @db.Timestamptz(3)
+  summary   Json
+  results   EvalResult[]
+
+  @@map("eval_runs")
+}
+
+/// One case result within an evaluation run.
+model EvalResult {
+  id      String  @id @default(uuid()) @db.Uuid
+  runId   String  @map("run_id") @db.Uuid
+  caseId  String  @map("case_id")
+  pass    Boolean
+  reason  String
+  metrics Json
+  run     EvalRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@map("eval_results")
+}

@@ -1,0 +1,115 @@
+{
+  "script": "smoke-google",
+  "ranAt": "2026-12-18T23:08:26.060Z",
+  "allPassed": false,
+  "checks": [
+    {
+      "check": "1a places.searchText origin",
+      "status": 200,
+      "latencyMs": 619,
+      "pass": true,
+      "reason": "ok",
+      "counts": {
+        "results": 3
+      },
+      "flags": {
+        "placeIdPresent": true
+      }
+    },
+    {
+      "check": "1b places.searchText destination",
+      "status": 200,
+      "latencyMs": 364,
+      "pass": true,
+      "reason": "ok",
+      "counts": {
+        "results": 1
+      },
+      "flags": {
+        "placeIdPresent": true
+      }
+    },
+    {
+      "check": "2 routes.computeRoutes direct",
+      "status": 200,
+      "latencyMs": 351,
+      "pass": true,
+      "reason": "ok",
+      "counts": {
+        "legs": 1
+      },
+      "flags": {
+        "polylinePresent": true,
+        "distancePresent": true,
+        "durationPresent": true
+      }
+    },
+    {
+      "check": "3 places.searchText along route",
+      "status": 200,
+      "latencyMs": 498,
+      "pass": true,
+      "reason": "ok",
+      "counts": {
+        "results": 20,
+        "withAccessibilityOptions": 19,
+        "withCurrentOpeningHours": 20,
+        "withFuelOptions": 13,
+        "withPriceLevel": 0
+      }
+    },
+    {
+      "check": "4 routes.computeRoutes via waypoint",
+      "status": 200,
+      "latencyMs": 155,
+      "pass": true,
+      "reason": "ok",
+      "counts": {
+        "legs": 2
+      },
+      "flags": {
+        "polylinePresent": true,
+        "distancePresent": true,
+        "durationPresent": true
+      }
+    },
+    {
+      "check": "5 routes.computeRouteMatrix 3x3",
+      "status": 200,
+      "latencyMs": 128,
+      "pass": true,
+      "reason": "ok",
+      "counts": {
+        "elements": 9,
+        "succeeded": 9
+      },
+      "flags": {
+        "allSucceeded": true
+      }
+    },
+    {
+      "check": "6 geocoding",
+      "status": 200,
+      "latencyMs": 359,
+      "pass": true,
+      "reason": "ok",
+      "counts": {
+        "results": 1
+      },
+      "flags": {
+        "placeIdPresent": true
+      }
+    },
+    {
+      "check": "7 browser key rejected by Routes",
+      "status": 403,
+      "latencyMs": 102,
+      "providerReason": "ACCESS_DENIED",
+      "pass": false,
+      "reason": "unexpected_rejection",
+      "flags": {
+        "rejected": true
+      }
+    }
+  ]
+}

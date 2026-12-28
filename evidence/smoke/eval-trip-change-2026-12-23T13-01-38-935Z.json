@@ -1,0 +1,288 @@
+{
+  "script": "eval-trip-change",
+  "ranAt": "2026-12-23T13:01:38.935Z",
+  "model": "claude-sonnet-5-5",
+  "allPassed": true,
+  "checks": [
+    {
+      "check": "after, with a deadline, run 1",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 3497,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 4228
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "after, with a deadline, run 2",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1604,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1337
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "after, with a deadline, run 3",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1540,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1337
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "after, with a deadline, run 4",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1770,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1337
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "after, with a deadline, run 5",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1505,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1337
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "before, in other words, run 1",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 3575,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 4190
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "before, in other words, run 2",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 2385,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1298
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "before, in other words, run 3",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1744,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1298
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "before, in other words, run 4",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1661,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1298
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "before, in other words, run 5",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1704,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1298
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "last, run 1",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 3586,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 4167
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "last, run 2",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1573,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1275
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "last, run 3",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1563,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1275
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "last, run 4",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 2098,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1275
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "last, run 5",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1770,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 1275
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "remove and add: refused, run 1",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 3135,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 3269
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "remove and add: refused, run 2",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1738,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 376
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "remove and add: refused, run 3",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 895,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 376
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "remove and add: refused, run 4",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1544,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 376
+      },
+      "flags": {
+        "corrected": false
+      }
+    },
+    {
+      "check": "remove and add: refused, run 5",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 948,
+      "reason": "ok",
+      "counts": {
+        "modelCalls": 1,
+        "microUsd": 376
+      },
+      "flags": {
+        "corrected": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,1228 @@
+/*
+ * A trip. The map has the whole window. One card at the top says what matters now, with the messages
+ * under it, and one slim bar at the bottom says what always matters. "Add a stop" opens a window above
+ * the bar. Before and after the drive there is one calm card in the middle.
+ *
+ * From 768 px the layer over the map is the one of Start (base.css). It ends above Google's logo and
+ * terms. On a phone the bar is at the bottom of the window, and the map ends where the bar, the sheet
+ * "Add a stop" or the open menu begins.
+ */
+
+/* ---- The layer ---- */
+.wf-shell--trip .panel {
+  position: relative;
+}
+.wf-shell--trip .panel > .wf-panel-header {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+.wf-shell--trip .panel > .wf-trip {
+  --wf-trip-top: var(--wf-space-5);
+  --wf-trip-side: var(--wf-space-5);
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: minmax(0, auto) minmax(var(--wf-trip-free), 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: var(--wf-trip-top) var(--wf-trip-side) 0;
+  pointer-events: none;
+}
+/* The focus goes here when what had it is gone. It is the whole window, so a frame says nothing. */
+.wf-trip:focus-visible {
+  outline: none;
+}
+.wf-trip > dialog,
+.wf-trip-now,
+.wf-trip-messages,
+.wf-trip-window,
+.wf-trip-bar,
+.wf-trip-calm {
+  pointer-events: auto;
+}
+.wf-trip q.place-name {
+  quotes: none;
+}
+/* What is left of the map. The car, the window and the simulator share it. */
+.wf-trip-free {
+  grid-row: 2;
+  grid-column: 1;
+}
+/* The window needs more than the car does. */
+.wf-shell--trip .panel > .wf-trip:has(> .wf-trip-window) {
+  grid-template-rows: minmax(0, auto) minmax(calc(2 * var(--wf-trip-free)), 1fr) auto;
+}
+/* A notice of the whole app, between the links and the trip. */
+.wf-shell--trip .panel > .wf-banner {
+  width: min(var(--wf-trip-card), 100% - 2 * var(--wf-space-3));
+  margin: calc(var(--wf-target) + 2 * var(--wf-space-5)) auto 0;
+}
+.wf-shell--trip .panel > .wf-banner ~ .wf-trip {
+  --wf-trip-top: var(--wf-space-2);
+}
+
+/* ---- The card at the top, and the messages under it ---- */
+.wf-trip-top {
+  display: flex;
+  grid-row: 1;
+  grid-column: 1;
+  flex-direction: column;
+  justify-self: center;
+  gap: var(--wf-space-2);
+  width: min(var(--wf-trip-card), 100%);
+  min-height: 0;
+  padding-bottom: var(--wf-space-2);
+}
+.wf-trip-now {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: var(--wf-space-4);
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--wf-radius-panel);
+  box-shadow: var(--wf-shadow-bar);
+  animation: wf-trip-fade var(--wf-duration) ease-out;
+}
+@keyframes wf-trip-fade {
+  from {
+    opacity: 0;
+  }
+}
+.wf-trip-card,
+.wf-arrival-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--wf-space-4);
+}
+.wf-trip-card > .wf-media {
+  border-radius: var(--wf-radius-card);
+}
+.wf-trip-now-text {
+  min-width: 0;
+}
+.wf-trip-now-text > .wf-eyebrow {
+  margin: 0;
+}
+.wf-trip-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--wf-trip-mark);
+  height: var(--wf-trip-mark);
+  border-radius: var(--wf-radius-card);
+}
+.wf-trip-mark--arrived {
+  background: var(--wf-accent-soft);
+  color: var(--wf-accent);
+}
+/* The colour that the closed part has on the map. */
+.wf-trip-mark--closed {
+  background: var(--wf-warning-bg);
+  color: var(--wf-warning);
+}
+.panel .wf-trip-name,
+.wf-trip-name,
+.panel .wf-arrival-title,
+.wf-arrival-title,
+.panel .wf-done-title,
+.wf-done-title,
+.panel .wf-trip-calm-title,
+.wf-trip-calm-title {
+  margin: 0;
+  font: var(--wf-weight-medium) var(--wf-type-trip-name) var(--wf-font);
+  overflow-wrap: anywhere;
+}
+.wf-trip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--wf-space-2);
+  margin: 2px 0 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+}
+/* Category · Stop n of N */
+.wf-trip-meta > span + span::before {
+  content: '·';
+  margin-right: var(--wf-space-2);
+}
+/* How the arrival was noticed: the status line pattern, words in ink-2. */
+.wf-status-line.wf-arrival-by {
+  margin-top: 2px;
+  color: var(--wf-ink-2);
+}
+.wf-arrival-by .wf-icon {
+  color: var(--wf-accent);
+}
+/* The one big button of an arrival. */
+.wf-button.wf-button--arrival {
+  flex: none;
+  min-height: 56px;
+  margin: 0 var(--wf-space-4) var(--wf-space-4);
+  overflow-wrap: anywhere;
+}
+
+/* What is long scrolls inside, between the head and the buttons, which stay in view. */
+.wf-arrival-card,
+.wf-closure-card,
+.wf-trip-window {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+.wf-arrival-head {
+  min-height: 0;
+  padding: var(--wf-space-4);
+  overflow-y: auto;
+}
+.wf-closure-card:has(> .wf-trip-decide) {
+  /* The head, the buttons, and some of what is between them. */
+  min-height: 200px;
+}
+.wf-closure-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--wf-space-4);
+  padding: var(--wf-space-4) var(--wf-space-4) var(--wf-space-2);
+}
+.wf-trip-scroll {
+  display: grid;
+  flex: 0 1 auto;
+  align-content: start;
+  gap: var(--wf-space-3);
+  min-height: 0;
+  padding: var(--wf-space-2) var(--wf-space-4) var(--wf-space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wf-trip-scroll > .wf-banner,
+.wf-trip-scroll > .notice,
+.wf-trip-sentence,
+.wf-trip-hint,
+.wf-trip-details-body > p,
+.panel .wf-trip-scroll > .wf-eyebrow {
+  margin: 0;
+}
+/* What it costs, whether that keeps the deadline, and that it is not for the driver. */
+.panel .wf-trip-sentence,
+.wf-trip-sentence {
+  color: var(--wf-ink);
+  font: var(--wf-weight-regular) var(--wf-type-trip-beside) var(--wf-font);
+  text-wrap: pretty;
+}
+.wf-trip-sentence strong {
+  font-weight: var(--wf-weight-medium);
+}
+.wf-trip-late {
+  color: var(--wf-danger);
+}
+.panel .wf-trip-hint,
+.wf-trip-hint {
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-medium) var(--wf-type-body) var(--wf-font);
+}
+.wf-trip-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wf-space-1);
+  min-height: var(--wf-target);
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-medium) var(--wf-type-body) var(--wf-font);
+  list-style: none;
+  cursor: pointer;
+}
+.wf-trip-details > summary::-webkit-details-marker {
+  display: none;
+}
+.wf-trip-details > summary > .wf-expand {
+  display: inline-flex;
+}
+.wf-trip-details[open] > summary .wf-icon {
+  transform: rotate(-90deg);
+}
+.wf-trip-details-body {
+  display: grid;
+  gap: var(--wf-space-3);
+  padding-bottom: var(--wf-space-3);
+}
+/* On the card of a closed road it is the last thing, and the first one that gives room. */
+.wf-closure-card > .wf-trip-details {
+  flex: 0 1000 auto;
+  min-height: var(--wf-target);
+  padding: 0 var(--wf-space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wf-closure-card > .wf-trip-decide {
+  padding-bottom: var(--wf-space-2);
+  border: 0;
+}
+.wf-closure-card > .wf-trip-scroll {
+  padding-bottom: 0;
+}
+/* In a line of the messages it opens below the words. */
+.wf-banner:has(> .wf-trip-details) {
+  flex-wrap: wrap;
+}
+.wf-banner:has(> .wf-trip-details) > .wf-banner-text {
+  flex: 1 1 70%;
+}
+.wf-banner > .wf-trip-details {
+  color: inherit;
+}
+.wf-banner > .wf-trip-details[open] {
+  flex-basis: 100%;
+}
+.wf-trip-decide {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2);
+  padding: var(--wf-space-3) var(--wf-space-4) var(--wf-space-4);
+  border-top: 1px solid var(--wf-hairline);
+}
+.wf-trip-decide > .wf-button {
+  flex: 1 1 auto;
+}
+.wf-trip-decide > :not(.wf-button) {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Each message is one slim line in its colours. The most serious is the first. */
+.wf-trip-messages {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--wf-space-1);
+  max-height: 152px;
+  overflow-y: auto;
+  border-radius: var(--wf-radius-input);
+}
+.wf-trip-messages:not(:has(> * > *)) {
+  display: none;
+}
+.wf-trip-messages > * {
+  display: contents;
+}
+.wf-trip-messages .wf-banner,
+.wf-trip-messages .notice {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--wf-space-2);
+  min-height: var(--wf-target);
+  margin: 0;
+  padding: var(--wf-space-1) var(--wf-space-3);
+  border-radius: var(--wf-radius-input);
+}
+/* The buttons are for a car: 48 px. */
+.wf-trip-messages button {
+  flex: none;
+  min-height: var(--wf-button-height);
+  margin: 0;
+}
+.wf-trip-messages .notice {
+  justify-content: space-between;
+}
+
+/* ---- The bar at the bottom ---- */
+.wf-trip-bar {
+  position: relative;
+  display: grid;
+  z-index: 2;
+  grid-row: 3;
+  grid-column: 1;
+  grid-template-areas:
+    'arrive progress actions'
+    'due due due';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-self: center;
+  gap: 2px var(--wf-space-6);
+  width: min(var(--wf-trip-bar), 100%);
+  padding: var(--wf-space-3) var(--wf-space-4) var(--wf-space-3) var(--wf-space-6);
+  border-radius: var(--wf-radius-panel);
+  background: var(--wf-surface);
+  box-shadow: var(--wf-shadow-bar);
+}
+/* On the way the minutes to the next stop are the large text. At a stop it is the end of the trip. */
+.wf-trip-left {
+  display: flex;
+  grid-area: arrive;
+  align-items: center;
+  gap: var(--wf-space-4);
+  min-width: 0;
+}
+.wf-trip-minutes,
+.wf-trip-arrive,
+.wf-trip-beside {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.panel .wf-trip-minutes,
+.wf-trip-minutes {
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-trip-minutes) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+/* How the trip is doing. The words are below. */
+.panel .wf-trip-minutes--good,
+.wf-trip-minutes--good {
+  color: var(--wf-accent);
+}
+.panel .wf-trip-minutes--risk,
+.wf-trip-minutes--risk {
+  color: var(--wf-warning);
+}
+.panel .wf-trip-minutes--late,
+.wf-trip-minutes--late {
+  color: var(--wf-danger);
+}
+.wf-trip-beside {
+  display: grid;
+  font: var(--wf-weight-regular) var(--wf-type-trip-beside) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+.wf-trip-distance {
+  color: var(--wf-ink);
+  font-weight: var(--wf-weight-medium);
+}
+.wf-trip-when {
+  color: var(--wf-ink-2);
+}
+/* The name of the destination is shortened, and its time never is. */
+.wf-trip-final,
+.wf-trip-arrive {
+  min-width: 0;
+}
+.wf-trip-final > .wf-trip-short,
+.wf-trip-arrive > .wf-trip-short {
+  display: flex;
+  gap: 0.28em;
+  white-space: nowrap;
+}
+.wf-trip-end {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wf-trip-end + span {
+  flex: none;
+}
+.wf-trip-arrive {
+  grid-area: arrive;
+  max-width: 440px;
+  font: var(--wf-weight-medium) var(--wf-type-arrival) var(--wf-font);
+  font-variant-numeric: tabular-nums;
+}
+/* The end of the trip and the deadline, beside each other where there is room. */
+.wf-trip-due {
+  display: flex;
+  grid-area: due;
+  align-items: baseline;
+  gap: 0 var(--wf-space-2);
+  min-width: 0;
+}
+.wf-trip-due:empty {
+  display: none;
+}
+.wf-trip-due > * {
+  flex: 0 1 auto;
+}
+.wf-trip-due > .wf-trip-if-open,
+.wf-trip-due > .wf-trip-unknown {
+  flex: none;
+}
+/* A long name gives room before the words about the deadline do. */
+.wf-trip-due > .wf-trip-final {
+  flex-shrink: 100000;
+}
+.wf-trip-due > * + *::before {
+  flex: none;
+  margin-right: var(--wf-space-2);
+  color: var(--wf-ink-2);
+  content: '·';
+}
+.wf-trip-due > * + .wf-chip::before {
+  margin-right: var(--wf-space-1);
+}
+.wf-trip-final {
+  display: flex;
+  margin: 0;
+  font: var(--wf-weight-medium) var(--wf-type-body) var(--wf-font);
+}
+.wf-trip-final > .wf-trip-short {
+  min-width: 0;
+}
+.wf-trip-if-open {
+  margin: 0;
+  color: var(--wf-warning);
+  font: var(--wf-weight-medium) var(--wf-type-body) var(--wf-font);
+}
+.wf-trip-unknown {
+  margin: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-body) var(--wf-font);
+}
+/* The deadline in words with its colour, and no pill: the bar is slim. */
+.wf-trip-bar .wf-chip {
+  align-items: baseline;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: var(--wf-weight-medium) var(--wf-type-body) var(--wf-font);
+}
+.wf-trip-bar .wf-chip > .wf-icon {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.wf-trip-bar .wf-chip--on-time {
+  color: var(--wf-accent);
+}
+/* Other words in the room of those in `data-room`, which are neither seen nor read out. */
+.wf-trip-room {
+  display: inline-grid;
+}
+.wf-trip-room > span,
+.wf-trip-room::after {
+  grid-area: 1 / 1;
+}
+.wf-trip-room::after {
+  content: attr(data-room);
+  visibility: hidden;
+}
+
+/* Progress: a line with a dot for every stop and the destination. */
+.wf-trip-progress {
+  grid-area: progress;
+  justify-self: end;
+  width: min(100%, var(--wf-trip-stops) * var(--wf-trip-step));
+  min-width: 0;
+  container-type: inline-size;
+}
+.wf-trip-progress > ol {
+  display: flex;
+  gap: var(--wf-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wf-trip-progress-step {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--wf-space-1);
+  min-width: 0;
+}
+.wf-trip-progress-step::before {
+  height: 3px;
+  border-radius: var(--wf-radius-pill);
+  background: var(--wf-track);
+  content: '';
+}
+.wf-trip-progress-dot {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--wf-placeholder);
+  border-radius: 50%;
+  background: var(--wf-surface);
+}
+.wf-trip-progress-step--done::before {
+  background: var(--wf-accent);
+}
+.wf-trip-progress-step--done .wf-trip-progress-dot {
+  border-color: var(--wf-accent);
+  background: var(--wf-accent);
+}
+.wf-trip-progress-step--next .wf-trip-progress-dot {
+  border-color: var(--wf-accent);
+}
+.wf-trip-progress-label,
+.wf-trip-progress-ends span {
+  overflow: hidden;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-small) var(--wf-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wf-trip-progress-label {
+  grid-column: 1 / -1;
+  justify-self: end;
+  max-width: 100%;
+}
+.wf-trip-progress-step--next .wf-trip-progress-label,
+.wf-trip-progress-ends > :first-child > span {
+  color: var(--wf-ink);
+  font-weight: var(--wf-weight-medium);
+}
+/*
+ * The two names that always matter. The first one ends under its dot. Where the destination needs the
+ * room it moves to the left, and each of them can have half of the line.
+ */
+.wf-trip-progress-ends {
+  display: none;
+  justify-content: space-between;
+  gap: var(--wf-space-2);
+  margin: 2px 0 0;
+}
+.wf-trip-progress-ends > :first-child {
+  display: flex;
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  min-width: min-content;
+  overflow: visible;
+}
+.wf-trip-progress-ends > :last-child:not(:first-child) {
+  flex: none;
+}
+.wf-trip-progress-ends > :last-child:not(:first-child),
+.wf-trip-progress-ends > :not(:last-child) > span {
+  max-width: calc(50cqw - var(--wf-space-1));
+}
+.wf-trip-progress-ends > :first-child:last-child {
+  flex-grow: 1;
+}
+/* Too many names for the line: only these two are written. */
+@container (max-width: 251px) {
+  .wf-trip-progress > ol:has(> :nth-child(3)) .wf-trip-progress-label {
+    display: none;
+  }
+  .wf-trip-progress > ol:has(> :nth-child(3)) + .wf-trip-progress-ends {
+    display: flex;
+  }
+}
+@container (max-width: 419px) {
+  .wf-trip-progress > ol:has(> :nth-child(5)) .wf-trip-progress-label {
+    display: none;
+  }
+  .wf-trip-progress > ol:has(> :nth-child(5)) + .wf-trip-progress-ends {
+    display: flex;
+  }
+}
+
+/* No time is left to say: the line has their place too. */
+.wf-trip-bar:not(:has(> .wf-trip-left, > .wf-trip-arrive)) {
+  grid-template-areas:
+    'progress progress actions'
+    'due due due';
+}
+/* At the destination nothing is below it. */
+.wf-trip-bar:not(:has(> .wf-trip-due)) {
+  grid-template-areas: 'progress progress actions';
+}
+
+/* What the user can do, 48 px high. */
+.wf-trip-bar > .wf-trip-actions {
+  grid-area: actions;
+  flex-wrap: nowrap;
+}
+.wf-add-stop-place {
+  display: contents;
+}
+.wf-mark-place {
+  display: flex;
+  flex: none;
+  width: var(--wf-trip-mark-button);
+}
+.wf-mark-place > .wf-button {
+  flex: 1;
+  padding: 0 var(--wf-space-2);
+}
+.wf-trip-bar .wf-icon-button {
+  width: var(--wf-button-height);
+  height: var(--wf-button-height);
+}
+.wf-menu-anchor {
+  position: relative;
+  margin-left: auto;
+}
+.wf-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--wf-space-2));
+  z-index: 3;
+  width: 260px;
+  padding: var(--wf-space-1);
+  border: var(--wf-border);
+  border-radius: var(--wf-radius-card);
+  background: var(--wf-surface);
+  box-shadow: var(--wf-shadow-bar);
+  animation: wf-trip-rise var(--wf-duration) ease-out;
+}
+@keyframes wf-trip-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.wf-menu-item {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: var(--wf-button-height);
+  padding: 0 var(--wf-space-3);
+  border: 0;
+  border-radius: var(--wf-radius-input);
+  background: none;
+  color: var(--wf-ink);
+  font: var(--wf-weight-medium) var(--wf-type-body) var(--wf-font);
+}
+.wf-menu-item:hover,
+.wf-menu-item:focus-visible {
+  background: var(--wf-canvas);
+}
+.wf-menu-item--destructive {
+  color: var(--wf-danger);
+}
+.wf-menu-notes {
+  display: grid;
+  gap: var(--wf-space-2);
+  margin-top: var(--wf-space-1);
+  padding: var(--wf-space-2) var(--wf-space-3);
+  border-top: 1px solid var(--wf-hairline);
+}
+.panel .wf-menu-note,
+.wf-menu-note {
+  margin: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+
+/* ---- "Add a stop": a window above the bar, right of the car ---- */
+.wf-trip-window {
+  z-index: 1;
+  grid-row: 2;
+  grid-column: 1;
+  align-self: end;
+  justify-self: start;
+  width: min(var(--wf-trip-window), 50% - var(--wf-trip-car) - var(--wf-map-buttons));
+  max-height: calc(100% - var(--wf-space-2));
+  margin: 0 0 var(--wf-space-2) calc(50% + var(--wf-trip-car));
+  border: 0;
+  border-radius: var(--wf-radius-panel);
+  box-shadow: var(--wf-shadow-bar);
+  animation: wf-trip-rise var(--wf-duration-grow) ease-out;
+}
+.wf-trip-window-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--wf-space-2) var(--wf-space-2) 0 var(--wf-space-4);
+}
+.panel .wf-trip-window-head > .wf-card-title,
+.wf-trip-window-head > .wf-card-title {
+  margin: 0;
+}
+.wf-trip-window-head > .wf-icon-button {
+  border-color: transparent;
+}
+.wf-trip-window > .wf-trip-scroll {
+  gap: var(--wf-space-2);
+}
+.wf-trip-window > .wf-trip-scroll:first-child {
+  padding-top: var(--wf-space-4);
+}
+.panel .wf-add-stop-line,
+.wf-add-stop-line {
+  margin: 0;
+}
+.wf-add-stop form {
+  display: grid;
+  gap: var(--wf-space-3);
+}
+.panel .wf-add-stop form > .wf-button {
+  justify-self: start;
+  margin: 0;
+}
+.wf-add-stop-kinds {
+  display: grid;
+  gap: var(--wf-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wf-add-stop-kinds > legend {
+  padding: 0 0 var(--wf-space-2);
+  color: var(--wf-ink-2);
+}
+.wf-add-stop-positions,
+.wf-add-stop-buttons,
+.wf-add-stop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2) var(--wf-space-3);
+  margin: 0;
+}
+.wf-add-stop-positions > label {
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-2);
+  min-height: 48px;
+}
+.panel .wf-add-stop-positions input {
+  width: 20px;
+  margin: 0;
+}
+.panel .wf-add-stop-figures,
+.wf-add-stop-figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wf-space-1);
+  margin: 0;
+}
+.wf-add-stop-figures > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--wf-space-3);
+}
+.wf-add-stop-figures dt {
+  color: var(--wf-ink-2);
+}
+.wf-add-stop-figures dd {
+  margin: 0;
+  font-weight: var(--wf-weight-medium);
+}
+.wf-add-stop-notes {
+  display: grid;
+  gap: var(--wf-space-1);
+  margin: 0;
+  padding-left: var(--wf-space-4);
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+/* By voice: the microphone in the field, the one on the card, and "Speak answers". */
+.wf-add-stop-voice {
+  position: relative;
+}
+.panel .wf-add-stop-voice textarea,
+.wf-add-stop-voice textarea {
+  padding-right: calc(var(--wf-target) + var(--wf-space-5));
+}
+.wf-ask-else > .wf-button {
+  color: var(--wf-accent);
+}
+.panel .wf-speak-answers,
+.wf-speak-answers {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin: 0;
+}
+
+/* ---- The calm card in the middle: before the drive, after it, and when something is in the way ---- */
+.wf-shell--trip .panel > .wf-trip--calm {
+  --wf-trip-top: calc(var(--wf-target) + 2 * var(--wf-space-5));
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.wf-trip-calm {
+  display: grid;
+  grid-row: 1;
+  grid-column: 1;
+  align-self: center;
+  justify-self: center;
+  gap: var(--wf-space-4);
+  width: min(var(--wf-trip-calm), 100%);
+  max-height: 100%;
+  padding: var(--wf-space-6);
+  overflow-y: auto;
+  border-radius: var(--wf-radius-composer);
+  background: var(--wf-surface);
+  box-shadow: var(--wf-shadow-composer);
+}
+.wf-trip-calm > p,
+.wf-trip-calm > .wf-banner,
+.wf-trip-calm > .notice {
+  margin: 0;
+}
+.wf-done {
+  display: grid;
+  gap: var(--wf-space-3);
+}
+.wf-done-meta {
+  margin: 0;
+  color: var(--wf-ink-2);
+}
+.wf-done-stops {
+  display: grid;
+  gap: var(--wf-space-1);
+  margin: 0;
+  padding-left: var(--wf-space-5);
+}
+.wf-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wf-space-2);
+  margin-top: var(--wf-space-2);
+}
+.wf-done-actions > .wf-button {
+  flex: 1 1 auto;
+}
+.wf-trip-leave {
+  display: flex;
+  gap: var(--wf-space-2);
+}
+
+/* ---- On the map ---- */
+/* The user's position in the origin colour with a white ring. */
+.wf-pin--position {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--wf-surface);
+  border-radius: 50%;
+  background: var(--wf-origin);
+}
+/* Points along the road, over the dot. Without a direction only the dot shows. */
+.wf-pin-arrow {
+  display: inline-flex;
+  flex: none;
+}
+.wf-pin-arrow path {
+  fill: var(--wf-origin);
+  stroke: var(--wf-surface);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+/* The one button for the camera, at the right edge above Google's. */
+.wf-map-button.wf-camera-button {
+  top: auto;
+  bottom: var(--wf-trip-camera);
+  width: var(--wf-button-height);
+  height: var(--wf-button-height);
+  padding: 0;
+  border-color: transparent;
+  border-radius: 50%;
+  box-shadow: var(--wf-shadow-pill);
+}
+/* The message in place of a map, where the card and the bar leave it free. */
+.wf-shell--trip.wf-shell--start .map-unavailable,
+.wf-shell--trip.wf-shell--start .wf-shell-map > .error-banner {
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 var(--wf-space-6);
+  border: 0;
+}
+
+/* ---- The sizes ---- */
+/*
+ * "Add a stop" is open and a closed road needs a decision: both are long. The card goes left of the
+ * window, so each of them has the height it needs.
+ */
+@media (min-width: 768px) {
+  .wf-trip:has(> .wf-trip-window) > .wf-trip-free {
+    margin-right: calc(50% - var(--wf-trip-car));
+  }
+  .wf-shell--trip .panel > .wf-trip:has(> .wf-trip-window):has(.wf-closure-card) {
+    grid-template-rows: minmax(0, auto) minmax(var(--wf-trip-free), 1fr) auto;
+  }
+  .wf-trip:has(> .wf-trip-window) > .wf-trip-top:has(> .wf-closure-card) {
+    justify-self: end;
+    width: min(var(--wf-trip-card), 50% + 16px);
+    margin-right: calc(50% - 16px);
+  }
+  .wf-trip:has(.wf-closure-card) > .wf-trip-window {
+    grid-row: 1 / 3;
+  }
+}
+/* The way round is seen beside what it costs, wherever the window is high enough for both. */
+@media (min-width: 768px) and (min-height: 701px) {
+  .wf-shell--trip .panel > .wf-trip:has(.wf-closure-card) {
+    --wf-trip-free: 220px;
+  }
+}
+/* A low window: one of two messages waits for more room. */
+@media (min-width: 768px) and (max-height: 700px) {
+  .wf-trip-progress .wf-trip-progress-label {
+    display: none;
+  }
+  .wf-trip-progress > ol + .wf-trip-progress-ends {
+    display: flex;
+  }
+  .wf-trip-messages {
+    max-height: 64px;
+  }
+  /* Between a closure card and the bar the car needs the room of the names. */
+  .wf-trip:has(.wf-closure-card) .wf-trip-progress > ol + .wf-trip-progress-ends {
+    display: none;
+  }
+  /* Wide and low, so that it does not reach the card. */
+  .wf-menu {
+    width: 600px;
+  }
+  .wf-menu > [role='menu'] {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+  .wf-menu-notes {
+    gap: 0;
+    padding: var(--wf-space-1) var(--wf-space-3);
+  }
+  /* Clear of the button for the camera, beside a bar that is lower without the names. */
+  .wf-trip:has(.wf-closure-card) > .wf-trip-window {
+    margin-bottom: var(--wf-space-5);
+    max-height: calc(100% - var(--wf-space-5));
+  }
+  .wf-shell--trip .panel > .wf-trip:has(.wf-closure-card) {
+    --wf-trip-free: 96px;
+  }
+}
+/* The links leave no room for the card between them. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wf-shell--trip .panel > .wf-trip {
+    --wf-trip-top: calc(var(--wf-target) + var(--wf-space-5) + var(--wf-space-2));
+    --wf-trip-side: var(--wf-space-3);
+  }
+  .wf-trip-window {
+    width: calc(50% - var(--wf-trip-car));
+  }
+  .wf-trip-bar {
+    grid-template-areas:
+      'arrive actions'
+      'due due'
+      'progress progress';
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--wf-space-3);
+    padding-left: var(--wf-space-4);
+  }
+  .wf-trip-bar:not(:has(> .wf-trip-left, > .wf-trip-arrive)) {
+    grid-template-areas:
+      'progress actions'
+      'due due';
+  }
+  .wf-trip-due:has(> .wf-trip-unknown) {
+    flex-wrap: wrap;
+  }
+  .wf-trip-due > .wf-trip-final {
+    max-width: 50%;
+  }
+  .wf-trip-due > .wf-trip-unknown {
+    flex-basis: 100%;
+  }
+  .wf-trip-due > .wf-trip-unknown::before {
+    display: none;
+  }
+  .wf-trip-progress {
+    width: 100%;
+    margin-top: var(--wf-space-1);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .wf-trip:has(> .wf-trip-window) > .wf-trip-top:has(> .wf-closure-card) {
+    margin-top: calc(var(--wf-target) + var(--wf-space-2));
+  }
+}
+@media (min-width: 1024px) {
+  .wf-trip:has(.wf-closure-card) > .wf-trip-window {
+    max-height: calc(100% - var(--wf-target) - var(--wf-space-4));
+  }
+}
+
+/* A phone. The layer is the same, but the bar is at the bottom of the window and the map above it. */
+@media (max-width: 767px) {
+  .wf-shell.wf-shell--trip {
+    display: grid;
+    grid-template-areas:
+      'header'
+      'stage';
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: clip;
+  }
+  .wf-shell.wf-shell--trip.wf-shell--start > .wf-shell-map {
+    position: relative;
+    grid-area: stage;
+    z-index: 0;
+    height: auto;
+    margin: 0 0 var(--wf-trip-below, 0px);
+    padding: 0;
+  }
+  .wf-shell--trip .wf-shell-map .map-area {
+    border: 0;
+    border-radius: 0;
+  }
+  /* Under a long card there is no room above Google's buttons, but beside them. */
+  .wf-shell--trip:has(.wf-closure-card) .wf-camera-button {
+    right: var(--wf-map-buttons);
+    bottom: var(--wf-space-5);
+  }
+  .wf-shell--trip:has(.wf-trip-window) .wf-camera-button {
+    visibility: hidden;
+  }
+  .wf-shell--trip > .wf-shell-panel {
+    grid-area: stage;
+    z-index: 1;
+    padding: 0;
+    pointer-events: none;
+  }
+  .wf-shell--trip .wf-shell-panel-body,
+  .wf-shell--trip .panel {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+  }
+  .wf-shell--trip .panel > .wf-panel-header {
+    margin: var(--wf-space-3);
+  }
+  .wf-shell--trip .panel > .wf-panel-header > * {
+    min-height: var(--wf-target);
+    padding: 0 var(--wf-space-3);
+    border-radius: var(--wf-radius-pill);
+    background: var(--wf-float-surface);
+    box-shadow: var(--wf-shadow-link);
+    pointer-events: auto;
+  }
+  .wf-shell--trip .panel > .wf-banner {
+    pointer-events: auto;
+  }
+  .wf-shell--trip .panel > .wf-trip:not(.wf-trip--calm) {
+    --wf-trip-top: calc(var(--wf-target) + var(--wf-space-3) + var(--wf-space-2));
+    --wf-trip-side: var(--wf-space-3);
+    --wf-trip-free: calc(112px + var(--wf-trip-menu, 0px));
+    grid-template-rows:
+      minmax(0, auto) minmax(var(--wf-trip-free), 1fr) fit-content(30dvh)
+      minmax(0, auto) auto;
+  }
+  /* Both ways are seen, also while the details of a closed road are open. */
+  .wf-shell--trip .panel > .wf-trip:has(.wf-closure-card):not(:has(> .wf-trip-window)) {
+    --wf-trip-free: calc(156px + var(--wf-trip-menu, 0px));
+  }
+  .wf-trip-free {
+    margin-bottom: var(--wf-trip-menu, 0px);
+  }
+  /* With the sheet open the card and its lines are short, so that the car is seen between the two. */
+  .wf-shell--trip .panel > .wf-trip:has(> .wf-trip-window) {
+    grid-template-rows:
+      max-content minmax(var(--wf-trip-free), 1fr) fit-content(30dvh)
+      minmax(0, auto) auto;
+  }
+  .wf-trip:has(> .wf-trip-window) .wf-trip-now {
+    max-height: 200px;
+  }
+  /* What the way round costs is seen all the same: the head gives its room for it. */
+  .wf-trip:has(> .wf-trip-window) .wf-closure-card {
+    max-height: 240px;
+  }
+  .wf-trip:has(> .wf-trip-window) .wf-closure-head {
+    padding: var(--wf-space-3) var(--wf-space-4) 0;
+  }
+  .wf-trip:has(> .wf-trip-window) .wf-closure-head > .wf-trip-mark {
+    display: none;
+  }
+  .wf-trip:has(> .wf-trip-window) .wf-closure-card > .wf-trip-decide {
+    padding: var(--wf-space-2) var(--wf-space-4) 0;
+  }
+  .wf-trip:has(> .wf-trip-window) .wf-closure-head .wf-trip-name,
+  .wf-trip-window .wf-trip-name {
+    font: var(--wf-weight-medium) var(--wf-type-trip-title) var(--wf-font);
+  }
+  .wf-trip:has(> .wf-trip-window) .wf-trip-messages {
+    max-height: 64px;
+  }
+  /* The calm card ends above Google's logo and terms, however long it is. */
+  .wf-shell--trip .panel > .wf-trip--calm {
+    --wf-trip-side: var(--wf-space-3);
+    padding-bottom: var(--wf-map-terms);
+  }
+  .wf-trip-window {
+    grid-row: 4;
+    width: calc(100% + 2 * var(--wf-trip-side));
+    max-height: 100%;
+    margin: 0 calc(-1 * var(--wf-trip-side));
+    border-top: 1px solid var(--wf-hairline);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* The whole width: what is beside it would be no map. */
+  .wf-menu-anchor {
+    position: static;
+  }
+  .wf-menu {
+    right: 0;
+    bottom: calc(
+      var(--wf-button-height) + var(--wf-space-3) + var(--wf-space-1) + env(safe-area-inset-bottom)
+    );
+    left: 0;
+    width: auto;
+    padding: var(--wf-space-2);
+    border-width: 1px 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* "Mark as arrived" has a row of its own, and the two that end the trip are side by side. */
+  .wf-menu > [role='menu'] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .wf-menu-item:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .wf-menu-notes {
+    gap: var(--wf-space-1);
+    padding: var(--wf-space-1) var(--wf-space-3) 0;
+  }
+  .wf-trip-bar {
+    grid-row: 5;
+    grid-template-areas: 'arrive' 'due' 'progress' 'actions';
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% + 2 * var(--wf-trip-side));
+    margin: 0 calc(-1 * var(--wf-trip-side));
+    padding: var(--wf-space-2) var(--wf-space-4)
+      calc(var(--wf-space-3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--wf-hairline);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .wf-trip-bar:not(:has(> .wf-trip-left, > .wf-trip-arrive)) {
+    grid-template-areas: 'due' 'progress' 'actions';
+  }
+  .wf-trip-arrive {
+    max-width: none;
+  }
+  /* One below the other where they do not fit, so nothing is between them. */
+  .wf-trip-due {
+    flex-wrap: wrap;
+    column-gap: var(--wf-space-4);
+  }
+  .wf-trip-due > * + *::before {
+    display: none;
+  }
+  .wf-trip-due > * {
+    max-width: 100%;
+  }
+  .wf-trip-progress {
+    width: 100%;
+  }
+  .wf-mark-place {
+    flex: 1 1 0;
+    width: auto;
+  }
+  .wf-trip-progress,
+  .wf-trip-bar > .wf-trip-actions {
+    margin-top: var(--wf-space-1);
+  }
+  .wf-trip-bar > .wf-trip-actions > .wf-button,
+  .wf-add-stop-place > .wf-button {
+    flex: 1 1 0;
+    padding: 0 var(--wf-space-2);
+  }
+}

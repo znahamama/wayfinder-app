@@ -1,0 +1,164 @@
+{
+  "script": "measure-warmup",
+  "ranAt": "2026-12-19T00:47:00.051Z",
+  "model": "claude-sonnet-5-5",
+  "allPassed": true,
+  "checks": [
+    {
+      "check": "real tools, first call of this process",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 3955,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2510,
+        "outputTokens": 196
+      }
+    },
+    {
+      "check": "run 1: no warm-up, first turn",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 3840,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2503,
+        "outputTokens": 223
+      }
+    },
+    {
+      "check": "run 1: no warm-up, second turn",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1758,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2503,
+        "outputTokens": 192
+      }
+    },
+    {
+      "check": "run 1: warm-up call, max_tokens 1",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 2675,
+      "reason": "ok",
+      "stopReason": "max_tokens",
+      "counts": {
+        "inputTokens": 2475,
+        "outputTokens": 1
+      }
+    },
+    {
+      "check": "run 1: first turn after warm-up",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1574,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2504,
+        "outputTokens": 177
+      }
+    },
+    {
+      "check": "run 2: no warm-up, first turn",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 3574,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2504,
+        "outputTokens": 191
+      }
+    },
+    {
+      "check": "run 2: no warm-up, second turn",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1775,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2504,
+        "outputTokens": 191
+      }
+    },
+    {
+      "check": "run 2: warm-up call, max_tokens 1",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 3048,
+      "reason": "ok",
+      "stopReason": "max_tokens",
+      "counts": {
+        "inputTokens": 2475,
+        "outputTokens": 1
+      }
+    },
+    {
+      "check": "run 2: first turn after warm-up",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1871,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2504,
+        "outputTokens": 200
+      }
+    },
+    {
+      "check": "run 3: no warm-up, first turn",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 3585,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2502,
+        "outputTokens": 191
+      }
+    },
+    {
+      "check": "run 3: no warm-up, second turn",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1932,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2502,
+        "outputTokens": 197
+      }
+    },
+    {
+      "check": "run 3: warm-up call, max_tokens 1",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 2376,
+      "reason": "ok",
+      "stopReason": "max_tokens",
+      "counts": {
+        "inputTokens": 2476,
+        "outputTokens": 1
+      }
+    },
+    {
+      "check": "run 3: first turn after warm-up",
+      "pass": true,
+      "status": 200,
+      "latencyMs": 1772,
+      "reason": "ok",
+      "stopReason": "tool_use",
+      "counts": {
+        "inputTokens": 2505,
+        "outputTokens": 192
+      }
+    }
+  ]
+}

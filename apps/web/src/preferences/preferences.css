@@ -1,0 +1,88 @@
+/* Saved preferences: the page, and what a plan shows of them. */
+.wf-panel-links {
+  display: flex;
+  gap: var(--wf-space-2);
+}
+.wf-preferences > .wf-quiet-note {
+  margin-top: var(--wf-space-3);
+}
+.wf-preference {
+  display: grid;
+  gap: var(--wf-space-3);
+}
+.wf-preference + .wf-preference {
+  margin-top: var(--wf-space-3);
+}
+.panel .wf-preference > * {
+  margin: 0;
+}
+.wf-preference select {
+  display: block;
+  width: 100%;
+  margin-top: var(--wf-space-1);
+}
+.wf-preference fieldset {
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.wf-preference fieldset > label {
+  display: flex;
+  align-items: center;
+  gap: var(--wf-space-2);
+  min-height: 48px;
+}
+.panel .wf-preference input[type='radio'] {
+  flex: none;
+  width: 20px;
+  margin: 0;
+}
+.wf-preference small {
+  display: block;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-regular) var(--wf-type-meta) var(--wf-font);
+}
+.wf-from-preferences,
+.wf-remember {
+  display: grid;
+  justify-items: start;
+  gap: var(--wf-space-2);
+  margin-top: var(--wf-space-3);
+  padding-top: var(--wf-space-3);
+  border-top: var(--wf-border);
+}
+.wf-from-preferences > h3,
+.panel .wf-from-preferences > h3 {
+  margin: 0;
+  color: var(--wf-ink-2);
+  font: var(--wf-weight-medium) var(--wf-type-meta) var(--wf-font);
+}
+.wf-remember > p {
+  margin: 0;
+}
+
+.wf-usual-list {
+  display: grid;
+  gap: var(--wf-space-3);
+  padding: 0;
+  list-style: none;
+}
+.wf-usual-list > li,
+.wf-usual-form,
+.wf-usual-form > form {
+  display: grid;
+  gap: var(--wf-space-2);
+  min-width: 0;
+}
+.wf-usual-list > li {
+  padding-top: var(--wf-space-3);
+  border-top: var(--wf-border);
+}
+.wf-usual-list p {
+  margin: 0;
+}
+.wf-usual-form label input {
+  display: block;
+  width: 100%;
+}

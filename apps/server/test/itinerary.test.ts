@@ -299,14 +299,14 @@ describe('what the model is given', () => {
     expect(Object.keys(ToolArgs).sort()).toEqual(TOOL_NAMES);
   });
 
-  it('leaves the prompt of the submission as it was at m3b', () => {
+  it('leaves the earlier prompt, planner.v3.2, as it was at m3b', () => {
     expect(sha(file('src/ai/prompts/planner.v3.2.md'))).toBe(SUBMITTED_PROMPT_SHA256);
   });
 });
 
 // SHA-256 of the files. Pinned, so that no change to what the model is given goes unnoticed, and so
 // that the test needs no git history (CI checks out without tags). The prompt and the schemas changed
-// once after the submission: a stop can be any place by its name. To recompute, in apps/server:
+// once, on 29 December: a stop can be any place by its name. To recompute, in apps/server:
 //   shasum -a 256 src/ai/prompts/planner.v3.3.md src/ai/tools/definitions.ts
 const PROMPT_SHA256 = '79d7d7f99af2a4cb3fc77db92255f02889ed7b5277810eb7ebb070c7d0b9f645';
 const DEFINITIONS_SHA256 = '00466240d1dade874c517a2e7866797af77949fd787883afa01f3347f1844168';

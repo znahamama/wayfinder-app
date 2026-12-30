@@ -12,7 +12,7 @@ The register below has the status of each decision on 27 December 2026. The log 
 | D4 | Google Maps Platform as the single implemented stack; full-slice smoke gate; fallback is a documented contingency, not built | Approved; gate A1 passed 8/8 on 2026-12-18 after a key-configuration fix |
 | D5 | claude-sonnet-5-5: strict tools, tool_choice auto, thinking between_tools at effort low, no sampling parameters, one 10 s deadline per AI turn | Approved; request shape proven live by gate A3 (3/3) |
 | D6 | Web app only | Approved |
-| D7 | Build A, B, D, I and J, F with a simulated closure, and a part of C (voice). E, G and H stay designs | Changed on 2026-12-25 and 26. Before: C to H as designs only |
+| D7 | Build the orchestrator, the solver, saved preferences, the evaluation and the protection against hostile text, closed roads with a simulated closure, and a part of voice. Arrival range, photos of signs and local knowledge stay designs | Changed on 2026-12-25 and 26. Before: voice, preferences and closed roads as designs only, too |
 | D8 | Anonymous signed-cookie sessions with owner scoping and CSRF controls | Approved; implemented in T1.0 |
 | D9 | Hard delete plus retention table and purge job | Approved; implemented in M3b |
 | D10 | GPS simulator as a first-class, labelled feature | Approved; for development builds only. Smooth since 2026-12-27, see the last entries |
@@ -312,7 +312,7 @@ Plans are compared by the objective at the precision people see (whole minutes, 
 
 ### 2026-12-19: M2b: deadlines, hours and accessibility
 
-- **Arriving exactly at the deadline is feasible but `at_risk`.** This corrects the M2b brief, which called it on time. `on_time` starts at the buffer of max(5 min, 10% of the driving time).
+- **Arriving exactly at the deadline is feasible but `at_risk`.** This corrects the first plan for M2b, which called it on time. `on_time` starts at the buffer of max(5 min, 10% of the driving time).
 - **Hours:** a stop must be open from arrival to the end of the visit; leaving exactly at closing time is allowed. The current week's periods are used first, then the regular ones. Unknown hours are allowed and shown.
 - **The destination** cannot be exchanged, so it is never filtered. Reported as not accessible under a must gives no plan; not reported is shown as unknown. If it is closed at arrival, the plan carries a warning that changes nothing in the ranking.
 - **Max detour** means extra driving compared with the direct route, without the time at stops.
@@ -1487,7 +1487,7 @@ Short entries for what has no entry above. How each part works is in [DESIGN.md]
 
 **Evaluation of a change during a trip.** The same rules as for planning: the answer is compared with what the fake maps returned, and each check has a planted fault. It needs the test database, because a trip has to exist.
 
-**What stays open.** One live case, UNREAD-1, is close to the limit of 10 seconds and failed once in five runs. I left it as it is and did not change the prompt on the last day.
+**What stays open.** One live case, UNREAD-1, is close to the limit of 10 seconds and failed once in five runs. I left it as it is and did not change the prompt.
 
 ### 2026-12-27, after the code review of the day
 
@@ -1508,9 +1508,9 @@ The three serious findings and four others are fixed (`2405317`).
 - **Few beginnings end the name of a start without a comma,** such as "I need" or "we have to". Any "I" would be too much: "the hotel I am staying at" goes on with the place.
 - **The browser's "back" closes History and Preferences.** Each has one entry in the browser's history.
 
-### 2026-12-29, after the submission: a stop can be any place by its name (prompt `planner.v3.3`)
+### 2026-12-29: a stop can be any place by its name (prompt `planner.v3.3`)
 
-Not part of what was handed in on 27 December. On a trip that somebody else tried, "Take me to Village Mall, stop at a coffee shop and take me to Best Buy" gave a plan with coffee and Best Buy. Village Mall was missing, and nothing on the screen said so.
+On a trip that somebody else tried, "Take me to Village Mall, stop at a coffee shop and take me to Best Buy" gave a plan with coffee and Best Buy. Village Mall was missing, and nothing on the screen said so.
 
 **Two causes.** A recorded stop needed one of eight kinds, and a mall has none, so the model left it out. The note about left-out stops looked only for words of those eight kinds.
 

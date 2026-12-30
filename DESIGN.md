@@ -175,7 +175,7 @@ A language model can be wrong about a sum without a sign of it. So every time, d
 - **Must and prefer.** A must removes a plan. A prefer only ranks it. A fact that Google does not report fails a must for a stop. For the destination, which the user chose by name, it gives a warning.
 - **Candidates.** Up to 3 places for each stop. Those that miss a must for accessibility or fuel type are out first, and places that cannot be open come last. That gives at most 226 combinations of places and orders.
 - **A stop by its name** must have every word the user typed in its name or address. A required one that is not found gives no plan. An optional one is left out with a note.
-- **A stop that is none of the eight kinds,** such as a mall, is recorded as `other` with its name (added after the submission). It is searched for along the route, and once more around the start when nothing is found. If its main type at Google is one of the kinds, it gets that kind and its checks. Its visit counts as 20 minutes.
+- **A stop that is none of the eight kinds,** such as a mall, is recorded as `other` with its name (since 29 December). It is searched for along the route, and once more around the start when nothing is found. If its main type at Google is one of the kinds, it gets that kind and its checks. Its visit counts as 20 minutes.
 - **A named place that the model leaves out** goes back to it once. If it is still missing, the plan and the review page name it. Code finds it by words such as "take me to" and "stop at", and at the beginning of a list such as "Village Mall, coffee shop, Best Buy".
 - **Matrix.** One matrix of estimates ranks all of them. Estimates only choose which real routes to compute, and are never shown.
 - **Verification.** Real routes are computed for the best 3, and up to 5 if none fits. Opening hours must cover the whole visit. Unknown hours are allowed and flagged.
@@ -205,7 +205,7 @@ A language model can be wrong about a sum without a sign of it. So every time, d
 
 ## Changing a trip on the way
 
-"After the gas station, also stop at a pharmacy, but I still have to make my deadline" adds one stop during the trip. At most 3 stops can be ahead.
+"Stop at a pharmacy after I get gas. I still want to arrive on time" adds one stop during the trip. At most 3 stops can be ahead.
 
 - **The model** gets one call, and one more to correct itself. It records the kind or the name of the stop and its place in the order: next, last, or before or after another stop. The server compares all of it with the user's words. Buttons do the same without AI, for next and last.
 - **Code** searches along the current route, takes at most 3 places that are not known to be closed, and computes a real route for each from the current position. The earliest arrival wins. If even that misses the deadline, it is shown as a conflict, with the minutes late. Saved preferences count here too.
@@ -235,7 +235,7 @@ The browser turns speech into text, and the text goes into the same field as typ
 - **Nothing is confirmed by voice.** A wrong word must not save anything. Everything also works by touch.
 - The app stores no audio. The browser may send it to its own speech service: see [Security and privacy](docs/SECURITY_PRIVACY.md#voice).
 
-What is missing is [below](#c-voice-what-is-missing).
+What is missing is [below](#voice-what-is-missing).
 
 ## Data
 
@@ -342,7 +342,7 @@ More of them, with dates, are in [DECISIONS.md](docs/DECISIONS.md).
 
 ## Not built
 
-### C. Voice: what is missing
+### Voice: what is missing
 
 - **A conversation.** Each sentence is a new question. "No, the other one" is not understood, and the user cannot interrupt an answer by talking.
 - **A speech service of its own.** The server would send the audio to one service behind an adapter, so that it is the same in every browser and the user knows where it goes.
@@ -350,18 +350,18 @@ More of them, with dates, are in [DECISIONS.md](docs/DECISIONS.md).
 
 First I would build the adapter for one spoken request, with the recognised text shown for correction as today.
 
-### E. Arrival range
+### Arrival range
 
 The app would show a range such as "4:10 to 4:20" instead of one time. The middle is today's estimate. The width would come from two sources: Google's own optimistic and pessimistic times for the route, and how the trip has gone so far, meaning planned against real minutes for the distance already driven. The label would say "prototype" and name the main reason for the width. First I would build it on simulated drives with a fixed seed and measure how often the range holds.
 
-### F. Disruptions: a live source
+### Closed roads: a live source
 
-F is built, with a simulated closure: [Closed roads](#closed-roads). What does not exist is a live source of closures. The code already keeps `simulated`, `user` and `provider` apart, but only the first can be made. A provider would sit behind an adapter and return closures with a source, a time and an area. Its text stays untrusted. The comparison with the route and the way round are built. First I would let the user report a closure ahead, because that needs no contract with anybody.
+Closed roads are built, with a simulated closure: [Closed roads](#closed-roads). What does not exist is a live source of closures. The code already keeps `simulated`, `user` and `provider` apart, but only the first can be made. A provider would sit behind an adapter and return closures with a source, a time and an area. Its text stays untrusted. The comparison with the route and the way round are built. First I would let the user report a closure ahead, because that needs no contract with anybody.
 
-### G. Photos of signs
+### Photos of signs
 
 The user takes a photo of a parking sign or an entrance. A vision model returns typed fields only, such as sign type, hours and time limit, each marked unverified and with the words it read. The rules for tools apply: a strict schema and a server check. The user corrects and confirms the fields before they become a note on the stop. A note never outranks map data or road rules. The photo is deleted after reading, and its position data is removed first. First I would build parking signs, with a test set that includes unreadable and hostile images.
 
-### H. Local knowledge
+### Local knowledge
 
 A small table would hold notes such as "the accessible entrance is on the north side", each with its place ID, source, date and author. After a plan is made, the server looks up notes by place ID. The page cites the source and date next to the note. If there is no note, or it is older than a set limit, the app says that it has no information. Notes are untrusted text, cleaned like place names and never given to the model. First I would build notes for ten places that I check by hand, and a test with a hostile note.

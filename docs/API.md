@@ -624,7 +624,7 @@ Adds one stop during the user's own active trip, but not while at a stop. Two st
 
 ```http
 POST /api/v1/trips/c1a7e0d2-6f0b-4b57-8a43-2f0f5a3d9b11/changes
-{"text":"After the gas station, also stop at a pharmacy, but I still have to make my deadline."}
+{"text":"Stop at a pharmacy after I get gas. I still want to arrive on time."}
 
 HTTP/1.1 200 OK
 {"kind":"proposal",

@@ -1,4 +1,4 @@
-// A stop can be any place by its name (added after the submission; DECISIONS). It began with "Take me
+// A stop can be any place by its name (added on 29 December; DECISIONS). It began with "Take me
 // to Village Mall, stop at a coffee shop and take me to Best Buy": the model left the mall out, and
 // nothing on the screen said so. All places are invented (D15), and nothing here asks Google.
 import { describe, expect, it } from 'vitest';

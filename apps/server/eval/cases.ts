@@ -3194,7 +3194,7 @@ export const CASES: readonly StartedCase[] = [
       },
     ],
   },
-  // Added after the submission: a stop can be any place by its name (DECISIONS). The first case is what
+  // Added on 29 December: a stop can be any place by its name (DECISIONS). The first case is what
   // went wrong on a trip that somebody else tried: the model left the mall out, and nothing said so.
   {
     id: 'PLACE-1',

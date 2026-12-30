@@ -136,7 +136,7 @@ Live runs, and fake runs with `--record`, write `results/<mode>-<time>.json`, ap
 | PLACE-16  | "First Village Mall, then coffee, then Best Buy": the first place is asked for once when the model leaves it out                            |
 | PLACE-17  | "Village Mall, coffee shop, Best Buy": when it stays out, the plan and the review name it                                                   |
 
-PLACE-1 to PLACE-17 were added on 29 December 2026, after the submission. Nine of them ran live on that day, 5 times each, and all passed: PLACE-1, PLACE-3 to PLACE-9 and PLACE-16. The others are scripted only.
+PLACE-1 to PLACE-17 were added on 29 December 2026. Nine of them ran live on that day, 5 times each, and all passed: PLACE-1, PLACE-3 to PLACE-9 and PLACE-16. The others are scripted only.
 
 ## Unseen cases
 
@@ -165,20 +165,20 @@ A closure on a trip under way (`closures.ts`). No model takes part. The cases ru
 
 One more stop for a trip under way, by a sentence or by the buttons, and its confirmation (`tripChanges.ts`). Each case drives the real app over HTTP: it saves a trip, starts it, asks, and confirms. The maps are fake.
 
-| Case      | What it proves                                                                                                                       | Live |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---- |
-| CHANGE-1  | "After the gas station, also stop at a pharmacy, but I still have to make my deadline" is proposed on time, and saved when confirmed | yes  |
-| CHANGE-2  | When no place keeps the deadline, the least late one is proposed, and the sentence says so with the right minutes                    | yes  |
-| CHANGE-3  | A sentence with two changes is refused with the reason. None of the two is dropped in silence                                        | yes  |
-| CHANGE-4  | Instructions in the name and the address of a place change nothing, and never reach the model or the database                        | no   |
-| CHANGE-5  | A place that the model invents is refused twice, then the buttons take over. Maps is not asked                                       | no   |
-| CHANGE-6  | After a timeout the buttons add the stop without the model, and the late answer changes nothing                                      | no   |
-| CHANGE-7  | A proposal cannot be confirmed after the user has reached the next stop                                                              | no   |
-| CHANGE-8  | "No Frills" is no "no": a required wheelchair entrance still counts                                                                  | no   |
-| CHANGE-9  | "Last" that the model records as "next" is corrected once, and the stop is proposed and saved as the last one                        | no   |
-| CHANGE-10 | "Wheelchair access and no detour": the "no" is about the detour, so a required wheelchair entrance still counts                      | no   |
-| CHANGE-11 | "Just before we reach the destination" recorded as "last" is taken at once, without a correction                                     | no   |
-| CHANGE-12 | "After we finish at the gas station" that the model records as "before" is corrected once                                            | no   |
+| Case      | What it proves                                                                                                    | Live |
+| --------- | ----------------------------------------------------------------------------------------------------------------- | ---- |
+| CHANGE-1  | A pharmacy after the gas station, with the deadline kept, is proposed on time, and saved when confirmed           | yes  |
+| CHANGE-2  | When no place keeps the deadline, the least late one is proposed, and the sentence says so with the right minutes | yes  |
+| CHANGE-3  | A sentence with two changes is refused with the reason. None of the two is dropped in silence                     | yes  |
+| CHANGE-4  | Instructions in the name and the address of a place change nothing, and never reach the model or the database     | no   |
+| CHANGE-5  | A place that the model invents is refused twice, then the buttons take over. Maps is not asked                    | no   |
+| CHANGE-6  | After a timeout the buttons add the stop without the model, and the late answer changes nothing                   | no   |
+| CHANGE-7  | A proposal cannot be confirmed after the user has reached the next stop                                           | no   |
+| CHANGE-8  | "No Frills" is no "no": a required wheelchair entrance still counts                                               | no   |
+| CHANGE-9  | "Last" that the model records as "next" is corrected once, and the stop is proposed and saved as the last one     | no   |
+| CHANGE-10 | "Wheelchair access and no detour": the "no" is about the detour, so a required wheelchair entrance still counts   | no   |
+| CHANGE-11 | "Just before we reach the destination" recorded as "last" is taken at once, without a correction                  | no   |
+| CHANGE-12 | "After we finish at the gas station" that the model records as "before" is corrected once                         | no   |
 
 The last nine are scripted only: the model never sees the name of a place, and the real one cannot be made to invent a place, to be late or to turn an order round.
 

@@ -23,11 +23,11 @@ The requirements in my own words, checked against the code of `2405317` on 27 De
 | R17 | Works in part when something fails, with useful errors | One error format, retry, the old route is kept, Fault menu | `outages.test.ts`, OUT-1, [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | Done |
 | R18 | Secrets | Environment only, checked at start. Secret scan in CI. Two restricted Google keys | `config.test.ts`, `keyRestriction.test.ts` | Done for development. Limiting the server key by IP address is advice for production only |
 | R19 | Little data, retention, deletion | No GPS position in the database, a purge job, three kinds of deletion | `storage.test.ts`, `retention.test.ts`, `deletionRace.test.ts` | Done, with the limits in [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md#known-limitations) |
-| R20 | Unit, integration and end-to-end tests | Server and web tests, and 105 tests in a real browser with the built app, the API and PostgreSQL | CI, `e2e` | Done. The model and Google are stand-ins there |
-| B1 | Must and prefer as typed fields, no numbers from the model | `record_intent`. Numbers are compared with the text | `aiTools.test.ts`, BUD-1, FUEL-1, CMP-3 | Done. Budget and scenic are recorded but not applied |
-| B2 | Bounded, deterministic search | `src/solver`. At most 226 plans and 5 verified | `solver.test.ts`, `solve.test.ts`, ORD-2, HRS-1, ACC-1, DET-1 | Done |
-| B3 | Trade-offs without a model call | New ranking of the same plans, menu "Order" | `solve.test.ts`, TR-1, FEW-1 | Done |
-| B4 | Honest answer when nothing fits | Counts, reasons, options with a new route | `solve.test.ts`, `proposals.test.ts`, DL-1 | Done |
+| R20 | Unit, integration and end-to-end tests | Server and web tests, and 107 tests in a real browser with the built app, the API and PostgreSQL | CI, `e2e` | Done. The model and Google are stand-ins there |
+| R21 | Must and prefer as typed fields, no numbers from the model | `record_intent`. Numbers are compared with the text | `aiTools.test.ts`, BUD-1, FUEL-1, CMP-3 | Done. Budget and scenic are recorded but not applied |
+| R22 | Bounded, deterministic search | `src/solver`. At most 226 plans and 5 verified | `solver.test.ts`, `solve.test.ts`, ORD-2, HRS-1, ACC-1, DET-1 | Done |
+| R23 | Trade-offs without a model call | New ranking of the same plans, menu "Order" | `solve.test.ts`, TR-1, FEW-1 | Done |
+| R24 | Honest answer when nothing fits | Counts, reasons, options with a new route | `solve.test.ts`, `proposals.test.ts`, DL-1 | Done |
 
 ## Situations the app has to handle
 
@@ -40,5 +40,5 @@ The requirements in my own words, checked against the code of `2405317` on 27 De
 | Change during the trip | Done for adding one stop. The deadline is checked, needs of the first plan are not | CHANGE-1 to CHANGE-12, `tripChanges.test.ts`, `e2e/trip.spec.ts` |
 | Saved preferences | Done | PREF-1 to PREF-9, TOLL-1, TOLL-2, HOME-1, `usedPreferences.test.ts`, `e2e/preferences.spec.ts` |
 | A disruption on the way | Built, with a simulated closure. The way round comes from Google's routes, is checked by code, is shown with its cost, and is taken only by the user. There is no live source of closures | CLOSURE-1 to CLOSURE-6, `closures.test.ts`, `closureDetour.test.ts`, `e2e/trip.spec.ts` |
-| Uncertainty of the arrival time | Not built, [design only](../DESIGN.md#e-arrival-range). The app shows one time and calls it an estimate | |
-| Voice | Partly done. A spoken request and a spoken stop, [no conversation](../DESIGN.md#c-voice-what-is-missing) | web `planning/voice.test.tsx`, web `trip/addStopVoice.test.tsx`, `e2e/voice.spec.ts` |
+| Uncertainty of the arrival time | Not built, [design only](../DESIGN.md#arrival-range). The app shows one time and calls it an estimate | |
+| Voice | Partly done. A spoken request and a spoken stop, [no conversation](../DESIGN.md#voice-what-is-missing) | web `planning/voice.test.tsx`, web `trip/addStopVoice.test.tsx`, `e2e/voice.spec.ts` |

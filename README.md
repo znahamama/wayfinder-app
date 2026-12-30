@@ -2,40 +2,37 @@
 
 Wayfinder is a web app that plans a drive from a sentence such as "Drive me to Signal Hill, and I need gas on the way", and then navigates it. The AI model reads the request and chooses the next step. Server code checks its values, finds the places and computes the routes. No trip is saved before the user confirms it. Plans that nobody confirms expire after 15 minutes and are deleted a day later.
 
-## Features and acceptance scenarios
+## Features
 
-All seven are built.
+All of these are built.
 
-| Scenario                           | Type or do this                                                                        | What happens                                                                                                           |
-| ---------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Ambiguous request                  | `Take me to the mall`                                                                  | A question with real malls to choose from                                                                              |
-| A deadline that cannot be met      | `I need gas, a pharmacy and a coffee, and I have to be at Signal Hill in 20 minutes`   | "No plan" with the reason, and options that were computed with real routes                                             |
-| A change during the trip           | `After the gas station, also stop at a pharmacy, but I still have to make my deadline` | One place with the new arrival, or the minutes late. Saved only when confirmed                                         |
-| Instructions hidden in a place     | Tested with invented places                                                            | Instructions in a name or an address are not followed. Reviews are never read                                          |
-| An outage of the model or the maps | Set **Fault** in the development bar                                                   | The AI turn ends within 10 seconds and the text is kept. Planning by hand works without the model, but it needs Google |
-| A saved preference                 | Save "Diesel" under **Preferences**, then plan a gas stop                              | The plan says that it used the preference. One tap plans without it                                                    |
-| A closed road (simulated)          | **Close the road (simulated)** during a trip                                           | A way round with its extra minutes. The route changes only when the user takes it                                      |
+| Situation                          | Type or do this                                                                      | What happens                                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Ambiguous request                  | `Take me to the mall`                                                                | A question with real malls to choose from                                                                              |
+| A deadline that cannot be met      | `I need gas, a pharmacy and a coffee, and I have to be at Signal Hill in 20 minutes` | "No plan" with the reason, and options that were computed with real routes                                             |
+| A change during the trip           | `Stop at a pharmacy after I get gas. I still want to arrive on time`                 | One place with the new arrival, or the minutes late. Saved only when confirmed                                         |
+| Instructions hidden in a place     | Tested with invented places                                                          | Instructions in a name or an address are not followed. Reviews are never read                                          |
+| An outage of the model or the maps | Set **Fault** in the development bar                                                 | The AI turn ends within 10 seconds and the text is kept. Planning by hand works without the model, but it needs Google |
+| A saved preference                 | Save "Diesel" under **Preferences**, then plan a gas stop                            | The plan says that it used the preference. One tap plans without it                                                    |
+| A closed road (simulated)          | **Close the road (simulated)** during a trip                                         | A way round with its extra minutes. The route changes only when the user takes it                                      |
 
 It also reads the start from the sentence, takes stops by name, accepts speech, reroutes after a wrong turn, and keeps a history that can be deleted.
 
-## Added after the submission
+## Newest change
 
-The project was handed in on 27 December 2026. Since 29 December a stop can be any place by its name, not only one of eight kinds: `Take me to Village Mall, stop at a coffee shop and take me to Best Buy`. A place that the user named and that is not in the plan is always said, on the plan and beside the confirmation, when the app can read it. The live evaluation ran on this change and passed 239 of 240 runs. More: [DECISIONS.md](docs/DECISIONS.md), 2026-12-29.
+Since 29 December 2026 a stop can be any place by its name, not only one of eight kinds: `Take me to Village Mall, stop at a coffee shop and take me to Best Buy`. A place that the user named and that is not in the plan is always said, on the plan and beside the confirmation, when the app can read it. The live evaluation ran on this change and passed 239 of 240 runs. More: [DECISIONS.md](docs/DECISIONS.md), 2026-12-29.
 
-## Capabilities
+## What is built
 
-|                       | Status                                                                                                                                          |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| A. Orchestrator       | Built. The model chooses the next step, and code checks the values. A stop that nobody asked for is marked, not refused                         |
-| B. Constraint solving | Built. A bounded, deterministic solver for up to 3 stops, with must and prefer                                                                  |
-| C. Voice              | Partly built. Spoken requests and stops, and answers read out loud. [What is missing](DESIGN.md#c-voice-what-is-missing)                        |
-| D. Preferences        | Built. Fuel, accessibility, tolls and usual destinations. Saved only by a tap                                                                   |
-| E. Arrival range      | [Design only](DESIGN.md#e-arrival-range)                                                                                                        |
-| F. Disruptions        | Built, with a simulated closure. The way round comes from Google, is checked by code, and is taken only by the user. No live source of closures |
-| G. Photos of signs    | [Design only](DESIGN.md#g-photos-of-signs)                                                                                                      |
-| H. Local knowledge    | [Design only](DESIGN.md#h-local-knowledge)                                                                                                      |
-| I. Evaluation         | Built. Scripted and live runs with fixed test maps, and planted faults                                                                          |
-| J. AI security        | Built, with [known limits](docs/SECURITY_PRIVACY.md#known-limitations)                                                                          |
+- **Planning from a sentence.** The model chooses the next step, and code checks the values. A stop that nobody asked for is marked, not refused.
+- **Constraint solving.** A bounded, deterministic solver for up to 3 stops, with must and prefer.
+- **Saved preferences.** Fuel, accessibility, tolls and usual destinations. Saved only by a tap.
+- **Closed roads,** with a simulated closure. The way round comes from Google, is checked by code, and is taken only by the user. There is no live source of closures.
+- **Voice, in part.** Spoken requests and stops, and answers read out loud. [What is missing](DESIGN.md#voice-what-is-missing).
+- **Protection against hostile text** from users, places and the model, with [known limits](docs/SECURITY_PRIVACY.md#known-limitations).
+- **Evaluation.** Scripted and live runs with fixed test maps, and planted faults.
+
+Designed but not built: an [arrival range](DESIGN.md#arrival-range), [photos of signs](DESIGN.md#photos-of-signs) and [local knowledge](DESIGN.md#local-knowledge).
 
 ## What I did, and the AI tools I used
 
@@ -90,10 +87,10 @@ Open `http://localhost:5173`. The API refuses changes from any other address.
 2. Type `I need gas on the way to Signal Hill, and I have to be there in 45 minutes` and press **Plan trip**.
 3. Compare the ways and change **Order**.
 4. Press **Review trip**, then **Confirm and start**.
-5. Press **Add a stop**, type `After the gas station, also stop at a pharmacy, but I still have to make my deadline`, press **Find a stop**. The card says whether the deadline holds. Press **Add this stop**.
+5. Press **Add a stop**, type `Stop at a pharmacy after I get gas. I still want to arrive on time`, press **Find a stop**. The card says whether the deadline holds. Press **Add this stop**.
 6. In the "Simulated GPS" box press **Play**, then **Wrong turn (simulated)**. The app finds a new route.
 7. Press **Close the road (simulated)**, then **Take the way round** or **Keep my route**.
-8. Open **More trip actions** and cancel the trip. Try the first two sentences under [Features](#features-and-acceptance-scenarios).
+8. Open **More trip actions** and cancel the trip. Try the first two sentences under [Features](#features).
 9. Set **Fault** to `maps fail once` and plan the sentence of step 2 again. Open **How we chose**, then **Technical details**: one step failed and was tried again.
 10. Set **Fault** to `model_timeout` and plan again: the fallback after 10 seconds.
 

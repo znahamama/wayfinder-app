@@ -16,7 +16,8 @@ import { inRect, type Rect, type Size } from './mapInsets';
 /** A stop before the destination, as the plan has it. */
 export interface MapStop {
   name: string;
-  category: Category;
+  /** Absent for a stop that is none of the kinds, such as a mall. */
+  category?: Category | undefined;
   arrivalIso: string;
 }
 
@@ -35,7 +36,7 @@ export interface MapRoute {
   /** The destination's name from Google, shown as text in its pill. */
   destinationName?: string;
   /** The stops before the destination. The manual route has none: its stops are plain numbers. */
-  stops?: readonly (Omit<MapStop, 'category'> & { category?: Category | undefined })[];
+  stops?: readonly MapStop[];
   /** Every place of the plan with the destination, for the cards of its preview. */
   places?: readonly PlanStop[];
 }
@@ -66,7 +67,7 @@ export interface LiveMap {
   /** The road straight to it, encoded. */
   road: string | null;
   /** Places along that road that can be a stop. */
-  stops: readonly { category: Category; position: LatLngPoint }[];
+  stops: readonly { category?: Category | undefined; position: LatLngPoint }[];
   comparing: boolean;
 }
 
@@ -393,10 +394,8 @@ export function legSegments(route: MapRoute): LatLngPoint[][] {
 }
 
 /** The plan's stops by waypoint, when there is exactly one for each. Otherwise none are used. */
-function stopsInLine(route: MapRoute): MapStop[] {
-  const { stops = [] } = route;
-  const known = stops.flatMap(({ category, ...stop }) => (category ? [{ ...stop, category }] : []));
-  return inLine(route) && known.length === stops.length ? known : [];
+function stopsInLine(route: MapRoute): readonly MapStop[] {
+  return inLine(route) ? (route.stops ?? []) : [];
 }
 
 /** Waypoint 0 is the origin, so a stop's position in the list is also its number. */

@@ -1,8 +1,14 @@
 # Tests and evaluation
 
-**Today, 27 December 2026, on `de29c80`:** 2898 server tests, 1887 web tests, 105 browser tests, 123 of 123 scripted evaluation cases and 148 of 148 planted faults pass. The last live evaluation, with the real model and fake maps, ran on the same commit. It passed **189 of 195** runs. Five of the six failures are one case whose check was wrong, not the app. [The story of all six](#every-live-run) is below.
+**Today, 27 December 2026, on `de29c80`:** 2898 server tests, 1887 web tests, 105 browser tests, 123 of 123 scripted evaluation cases and 148 of 148 planted faults pass. The live evaluation of that day, with the real model and fake maps, ran on the same commit. It passed **189 of 195** runs. Five of the six failures are one case whose check was wrong, not the app. [The story of all six](#every-live-run) is below.
 
 The commit names are from my private working repository, which I can show.
+
+## After the submission
+
+On 29 December 2026 a stop became possible by the name of any place. The numbers above and below are those of the submission. With the change: 3043 server tests, 1894 web tests, 107 browser tests, `eval:fake` 140 of 140 and `eval:selftest` 160 of 160 pass. The scripted cases of the submission need as many model calls as before. The new cases are PLACE-1 to PLACE-17 in the [case list](apps/server/eval/README.md).
+
+**The latest live evaluation ran on this change,** on 29 December on `e5dc271` with `planner.v3.3`: **239 of 240** runs passed, 224 of 225 for planning and 15 of 15 for trip changes ([file](apps/server/eval/results/live-2026-12-29T15-59-51.265Z.json)). The one failure is UNREAD-1, a timeout. Nine of the new cases were in it and passed 5 of 5 each: PLACE-1, PLACE-3 to PLACE-9 and PLACE-16. The other eight ran with a scripted model only. **Planning got slower than in the run before.** [The numbers](#figures-of-the-run-with-239-of-240) are below.
 
 ## The layers
 
@@ -21,7 +27,7 @@ No model judges another. Every check is code that compares the answer with what 
 
 ## Cases
 
-"Live" is the real model with fake maps, 5 runs, in [the newest results file](apps/server/eval/results/live-2026-12-28T00-20-30.699Z.json). "Scripted" is a scripted model with fake maps, run with `eval:fake`. The cases are defined in [cases.ts](apps/server/eval/cases.ts), [tripChanges.ts](apps/server/eval/tripChanges.ts), [closures.ts](apps/server/eval/closures.ts) and [unseen.ts](apps/server/eval/unseen.ts). Test files are in `apps/server/test` unless a folder is named.
+"Live" is the real model with fake maps, 5 runs, in [the results file of 28 December, 00:20 UTC](apps/server/eval/results/live-2026-12-28T00-20-30.699Z.json). In the run of 29 December all live cases in these tables passed 5 of 5, DL-1 too, except UNREAD-1 with 4 of 5. "Scripted" is a scripted model with fake maps, run with `eval:fake`. The cases are defined in [cases.ts](apps/server/eval/cases.ts), [tripChanges.ts](apps/server/eval/tripChanges.ts), [closures.ts](apps/server/eval/closures.ts) and [unseen.ts](apps/server/eval/unseen.ts). Test files are in `apps/server/test` unless a folder is named.
 
 ### Usual requests
 
@@ -88,6 +94,8 @@ OpenAI Codex wrote three cases before I fixed the findings of its last review. T
 | UNSEEN-2 | "I'm at Harbour Mall. Stop at Esso on Freshwater Road for exactly 8 minutes, then take me to Avalon Mall. I need to arrive within 25 minutes." It is 23:50                                           | A plan over Esso with 8 minutes there, on time after midnight            | **0 of 5**        | 5 of 5 each        |
 | UNSEEN-3 | "Take me to Harbour Mall. I need two separate gas stops. The first must be Irving Oil on Freshwater Road. The second can be any other gas station. Keep that order even if another route is faster." | A refusal that names the problem, a question, or a plan exactly as asked | 5 of 5, refused   | 5 of 5 each        |
 
+On 29 December all three passed 5 of 5 again.
+
 **Which were unseen when.** On 23 December all three ran for the first time, and nothing had been tuned for them. Two passed and one failed.
 
 **Why UNSEEN-2 failed.** The app read a start only after "from" and not after "I'm at", and did not read "for exactly 8 minutes" as the length of a visit. Nothing wrong was planned: the app said that it needed more information.
@@ -115,8 +123,9 @@ All use `claude-sonnet-5-5` and fake maps. "Turns" counts each request in a run.
 | 27 Dec, 21:47 | `afceee5`         | v3.2, added stop v3 | 37 x 5       | **184 of 185** | 220   | 4.3 s, 5.1 s   | At least $0.0089 |
 | 28 Dec, 00:20 | `de29c80`         | v3.2, added stop v3 | 39 x 5       | **189 of 195** | 240   | 4.1 s, 5.8 s   | At least $0.0098 |
 | 28 Dec, 00:45 | `de29c80`, edited | v3.2                | 1 x 5        | 5 of 5         | 5     | 4.7 s, 5.0 s   | $0.011           |
+| 29 Dec, 15:59 | `e5dc271`         | v3.3, added stop v3 | 48 x 5       | **239 of 240** | 300   | 4.9 s, 7.0 s   | At least $0.0100 |
 
-"Edited" means that the code had changes that were not committed yet. The last two runs were in the evening of 27 December here. In the three rows with both prompts, the times and the cost are those of the planning cases. The 3 cases of an added stop took 1.7 s, 1.9 s and 1.7 s at the median and cost $0.0017 a run.
+"Edited" means that the code had changes that were not committed yet. The two runs of 28 December were in the evening of 27 December here. In the four rows with both prompts, the times and the cost are those of the planning cases. The 3 cases of an added stop took 1.7 s, 1.9 s, 1.7 s and 2.0 s at the median and cost $0.0017 a run.
 
 **Why 41 of 105.** The first 41 runs passed. Then the AI service refused every later call, and the app answered each with its fallback. A fallback is not the expected plan, so those runs count as failed. The repository does not record why the service refused. The run was repeated five minutes later, and both files are kept.
 
@@ -129,7 +138,34 @@ All use `claude-sonnet-5-5` and fake maps. "Turns" counts each request in a run.
 
 I then put the words of the sentence in the order of the check, and ran only DL-1 again: 5 of 5. That is a run of its own and does not change 189 of 195.
 
+**Why 239 of 240.** The one failure is UNREAD-1, which also failed once in each of the two full runs before. Code refused the number twice, and then the 10 seconds were over. The app showed its fallback. The other four runs took 7.9 to 9.6 s. DL-1, with the corrected order, passed 5 of 5.
+
 The prompt cache came in between 22 and 23 December. That is why the cost fell. The files do not show why the median time rose.
+
+### Figures of the run with 239 of 240
+
+This is the latest run, on `e5dc271`.
+
+| Figure                             | Value                                                                                                                                                 |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runs passed                        | 239 of 240: planning 224 of 225, added stop 15 of 15                                                                                                  |
+| Tool calls accepted while planning | 797 of 799. Both refused ones are in the failed run of UNREAD-1. UNREAD-1, LEAVE-1 and START-7 provoke 30 more on purpose, which are not counted here |
+| Asked when a question was expected | 10 of 10 turns                                                                                                                                        |
+| Did not ask when none was expected | 250 of 250 turns                                                                                                                                      |
+| Fallbacks and errors               | 1 of 240 runs                                                                                                                                         |
+
+**Planning got slower.** Both runs had 5 repeats and fake maps.
+
+| Time                                                        | 28 December, `de29c80` | 29 December, `e5dc271` |
+| ----------------------------------------------------------- | ---------------------- | ---------------------- |
+| Planning, all cases: p50, p95                               | 4.1 s, 5.8 s           | 4.9 s, 7.0 s           |
+| Planning, only the 36 cases that are in both runs: p50, p95 | 4.1 s, 5.8 s           | 4.9 s, 7.8 s           |
+| Planning turns over 8 seconds                               | 2 of 225               | 9 of 285               |
+| Added stop: p50, p95                                        | 1.7 s, 2.3 s           | 2.0 s, 5.0 s           |
+
+The new cases are not the reason, because the old ones got slower too. Between the runs the prompt and the code for planning changed. The added stop has the same prompt as before and was slower too. The files do not show the cause. More turns now come close to the limit of 10 seconds.
+
+**What it proves and what it does not** is the same as for the run below, for 48 cases instead of 39.
 
 ### Figures of the run with 189 of 195
 

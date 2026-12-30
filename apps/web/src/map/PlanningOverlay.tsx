@@ -6,11 +6,12 @@
 // The trip view has its own overlay (NavigationOverlay), untouched by this one.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { AdvancedMarker, Polyline, useMap } from '@vis.gl/react-google-maps';
-import { CATEGORIES, splitAt, trackOf, type LatLngPoint } from '@wayfinder/shared';
+import { splitAt, trackOf, type LatLngPoint } from '@wayfinder/shared';
 import {
   PREVIEW_ROUTE,
   arriveAt,
   bubbleTitle,
+  kindLabel,
   resultTitle,
   stopOfCount,
   stopTitle,
@@ -195,7 +196,7 @@ function PlannedStop(props: {
   const { marker, route, focus, visited, onStop } = props;
   const { number, stop } = marker;
   const index = number - 1;
-  const category = CATEGORIES[stop.category].label;
+  const category = kindLabel(stop.category);
   const time = formatArrivalTime(
     stop.arrivalIso,
     route.departIso ?? stop.arrivalIso,
@@ -208,7 +209,7 @@ function PlannedStop(props: {
   return (
     <AdvancedMarker
       position={marker.position}
-      title={stopTitle(number, stop.name, category, time)}
+      title={stopTitle(number, stop.name, stop.category ? category : null, time)}
       zIndex={focused ? Z.focusedStop : Z.stop}
       anchorPoint={CENTRE}
       {...(onStop && { onClick: () => onStop(index) })}
@@ -224,7 +225,11 @@ function PlannedStop(props: {
           <Callout
             pinned={pinned}
             name={stop.name}
-            lines={[category, stopOfCount(number, route.stops?.length ?? 0), arriveAt(time)]}
+            lines={[
+              ...(stop.category ? [category] : []),
+              stopOfCount(number, route.stops?.length ?? 0),
+              arriveAt(time),
+            ]}
           />
         )}
       </span>

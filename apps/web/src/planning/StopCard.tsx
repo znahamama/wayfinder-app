@@ -4,11 +4,12 @@
 // has its photo wide, on top of the card, as soon as there is one. Without one it is a card like the
 // others, and never an empty frame.
 import { useId, useState } from 'react';
-import { CATEGORIES, photoEligible, type PlanStop } from '@wayfinder/shared';
+import { photoEligible, type PlanStop } from '@wayfinder/shared';
 import {
   DESTINATION,
   NOT_IN_REQUEST,
   accessStatuses,
+  kindLabel,
   openQuestion,
   visitLength,
 } from '../lib/copy';
@@ -26,14 +27,15 @@ import { HoursLabel } from './HoursLabel';
 import { PlaceName } from './PlaceName';
 import { StatusLine } from './StatusLine';
 
-/** "Gas station · 52 Kenmount Rd · 7 min stop (app estimate)", or "Destination · 5 Signal Hill Rd". */
-export function stopMeta(stop: PlanStop): string {
+/**
+ * "Gas station · 52 Kenmount Rd · 7 min stop (app estimate)", or "Destination · 5 Signal Hill Rd".
+ * `last`: only its place in the plan makes it the destination, for a stop can have no kind either.
+ */
+export function stopMeta(stop: PlanStop, last: boolean): string {
   const parts = [
-    stop.category ? CATEGORIES[stop.category].label : DESTINATION,
+    last ? DESTINATION : kindLabel(stop.category),
     streetOf(stop),
-    stop.category &&
-      stop.stopMinutes !== undefined &&
-      visitLength(stop.stopMinutes, stop.stopTimeSource),
+    !last && stop.stopMinutes !== undefined && visitLength(stop.stopMinutes, stop.stopTimeSource),
   ];
   return parts.filter(Boolean).join(' · ');
 }
@@ -59,7 +61,7 @@ export function StopCard(props: {
   const loaded = useLoaded(last ? image?.src : undefined);
   const wide = loaded ? image : null;
   // The wide photo has little room below it, and the marker says already that it is the destination.
-  const meta = wide ? streetOf(stop) : stopMeta(stop);
+  const meta = wide ? streetOf(stop) : stopMeta(stop, last);
   // The open card adds only what is not in the header already.
   const access = accessStatuses(stop);
   const question = openQuestion(access);

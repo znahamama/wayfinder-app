@@ -2,8 +2,7 @@
 // bar, what was understood below it, and each part of the work in the card. All of it follows the
 // server's steps (planningFacts.ts). Only the seconds, and the line that they fill, follow the clock.
 import { useEffect, useState } from 'react';
-import { CATEGORIES } from '@wayfinder/shared';
-import { ENTER_ADDRESSES, PLANNING_TITLE, PLANNING_TRIP, foundPlace } from '../lib/copy';
+import { ENTER_ADDRESSES, PLANNING_TITLE, PLANNING_TRIP, foundPlace, kindLabel } from '../lib/copy';
 import { Icon } from '../ui/Icon';
 import { PlaceName } from './PlaceName';
 import { settledPlace, type PlanningFacts } from './planningFacts';
@@ -20,7 +19,7 @@ function wordsOf(facts: PlanningFacts, now: Date): string[] {
   const deadline = deadlineOf(facts, now);
   return [
     ...(understood.destination ? [`To ${understood.destination}`] : []),
-    ...understood.stops.map(({ category, typed }) => typed ?? CATEGORIES[category].label),
+    ...understood.stops.map(({ category, typed }) => typed ?? kindLabel(category)),
     ...(deadline ? [`By ${deadline}`] : []),
   ];
 }

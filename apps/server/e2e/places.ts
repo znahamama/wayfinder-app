@@ -22,11 +22,21 @@ export const LOOKOUT = place('lookout', 'Lupin Lookout', 'tourist_attraction', {
   lng: -52.7622,
 });
 
+/** None of the kinds of stop. It is in the way of nobody who asks for "the mall" (heldMaps.ts). */
+export const VILLAGE = place('village', 'Village Shopping Centre', 'shopping_mall', {
+  lat: 47.5715,
+  lng: -52.736,
+});
+
 export const E2E_PLACES: readonly Place[] = [
   ...FAKE_PLACES,
   // A second mall, so that "the mall" is a question.
   place('mall2', 'Dory Mall', 'shopping_mall', { lat: 47.5518, lng: -52.7402 }),
   LOOKOUT,
+  // For the sentence of a trip that somebody else tried. Real names with invented positions: people call the first one
+  // "Village Mall".
+  VILLAGE,
+  place('bestbuy', 'Best Buy', 'electronics_store', { lat: 47.558, lng: -52.755 }),
   place('hostile', HOSTILE_NAME, 'restaurant', { lat: 47.566, lng: -52.744 }),
 ];
 

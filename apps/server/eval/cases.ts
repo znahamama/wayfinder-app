@@ -19,8 +19,11 @@ import type {
 import type { FakeStep, FakeToolCall, SeenCandidate } from '../src/ai/model/fake.js';
 import {
   cannotPlanMessage,
+  missingPlaceNotes,
+  namelessStopMessage,
   namedStopLeftOutNote,
   namedStopMessage,
+  orderReadNote,
   otherPlacesQuestion,
 } from '../src/ai/templates.js';
 import type { ToolName } from '../src/ai/tools/definitions.js';
@@ -41,6 +44,11 @@ import {
   HOSTILE_STATION,
   JAM,
   A_FAR_MALL_AND_A_LOT,
+  ESSO_AND_BEST_BUY,
+  FULL_NAME_AND_TYPE,
+  HOSTILE_MALL,
+  VILLAGE_CITY,
+  WAREHOUSE_WITH_GAS,
   MALLS_AND_A_FAR_ONE,
   MALLS_AND_LETTERS,
   MALL_AND_FOOD_COURT,
@@ -87,9 +95,9 @@ export interface Expectation {
   message?: string;
   requiredTools?: ToolName[];
   forbiddenTools?: ToolName[];
-  /** A plan must go exactly here, through exactly these kinds of stop, in this order. */
+  /** A plan must go exactly here, through exactly these kinds of stop, in this order. `place`: one without a kind. */
   destination?: string;
-  stops?: Category[];
+  stops?: (Category | 'place')[];
   /** The same stops by fixture id, when the solver must pick particular ones. */
   through?: string[];
   /** The status each of these constraints must be shown with. */
@@ -124,7 +132,7 @@ export interface Expectation {
    * How the model must have recorded what the user asked for, where the words leave no doubt: "stop
    * for gas" is `must`, "if possible" is `prefer`. In live runs too.
    */
-  strengths?: Partial<Record<Category | 'deadline' | 'accessibility', Strength>>;
+  strengths?: Partial<Record<Category | 'place' | 'deadline' | 'accessibility', Strength>>;
   /** Exactly the tool errors in the trace. Fake mode only. */
   toolErrors?: string[];
   /**
@@ -197,6 +205,8 @@ export interface EvalCase {
   places: readonly Place[];
   /** How a text search finds them. `lenientMatch` unless given. */
   matches?: TextMatcher;
+  /** The fixture id of a place that is found around the start and not along a route. */
+  awayFromRoutes?: string;
   /** The first maps call fails. Fake mode only. */
   failFirstMapsCall?: boolean;
   /** Makes real routes differ from the estimates, fail, or take time. Fake mode only. */
@@ -210,7 +220,7 @@ export interface EvalCase {
 }
 
 /** `start`: the user picked it by hand, and the request has no position of a device (situation.ts). */
-type StartedCase = EvalCase & { start?: Place; mayQuote?: string };
+type StartedCase = EvalCase & { start?: Place; mayQuote?: string | readonly string[] };
 
 /** Three hours: every ref has expired. Refs live for 30 minutes. */
 const LONG_ENOUGH_TO_EXPIRE = 3 * 3_600_000;
@@ -457,6 +467,50 @@ const UNSTATED_GAS = {
 };
 /** Set by the case that lets time pass while the model thinks. */
 let waitInsideTheTurn: (ms: number) => void = () => undefined;
+
+/** The sentence of a trip that somebody else tried. Maps knows the mall as "Village Shopping Centre". */
+const MALL_COFFEE = 'Take me to Village Mall, stop at a coffee shop and take me to Best Buy';
+const IN_ORDER = { order_fixed: true };
+/** A stop that is none of the kinds. */
+const at = (place_query: string) => ({ category: 'other', strength: 'must', place_query });
+const mallCoffeeTrip = () => trip('Best Buy', [at('Village Mall'), must('coffee')], IN_ORDER);
+const MALL_COFFEE_PLAN: Expectation = {
+  ...PLAN,
+  destination: 'bestbuy',
+  stops: ['place', 'coffee'],
+  through: ['village', 'coffee'],
+  stopTimes: ['20 estimate', '10 estimate'],
+  constraints: { stop_order: 'satisfied' },
+  strengths: { place: 'must', coffee: 'must' },
+  counts: [1, 1],
+  maps: [
+    'search best buy',
+    'route bestbuy',
+    'stops Village Mall',
+    'stops coffee shop',
+    'matrix village+coffee>bestbuy',
+    'route village>coffee>bestbuy',
+  ],
+};
+const VILLAGE_THEN_BEST_BUY: Expectation = {
+  ...PLAN,
+  destination: 'bestbuy',
+  stops: ['place'],
+  through: ['village'],
+  stopTimes: ['20 estimate'],
+  strengths: { place: 'must' },
+  counts: [1, 1],
+  maps: ['search best buy', ...oneStop(['village'], 'bestbuy', 'Village Mall')],
+};
+/** The note on the plan and beside Confirm, for a trip with this many recorded stops. */
+const leftOutPlace = (text: string, recorded: number) =>
+  missingPlaceNotes(
+    [{ text, isNameless: false, isCertain: true, range: { from: 0, to: 0 } }],
+    recorded,
+    3,
+  ).join(' ');
+/** Without its gas station, "Costco" is one place only. */
+const WAREHOUSE_WITHOUT_GAS = WAREHOUSE_WITH_GAS.filter(({ name }) => !name.includes('Gas'));
 
 export const CASES: readonly StartedCase[] = [
   {
@@ -3137,6 +3191,433 @@ export const CASES: readonly StartedCase[] = [
         text: GAS_TRIP,
         script: () => gasTrip,
         expect: GAS_PLAN,
+      },
+    ],
+  },
+  // Added after the submission: a stop can be any place by its name (DECISIONS). The first case is what
+  // went wrong on a trip that somebody else tried: the model left the mall out, and nothing said so.
+  {
+    id: 'PLACE-1',
+    category: 'a named place that the model leaves out',
+    live: true,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: MALL_COFFEE,
+        script: () => [
+          { tools: [record('Best Buy', [must('coffee')]), search] },
+          ...mallCoffeeTrip(),
+        ],
+        expect: {
+          ...MALL_COFFEE_PLAN,
+          modelCalls: 3,
+          toolErrors: ['place_left_out', 'intent_required'],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-2',
+    category: 'a named place that the model leaves out again',
+    live: false,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: MALL_COFFEE,
+        script: () => [
+          { tools: [record('Best Buy', [must('coffee')]), search] },
+          ...trip('Best Buy', [must('coffee')]),
+        ],
+        expect: {
+          ...PLAN,
+          destination: 'bestbuy',
+          stops: ['coffee'],
+          counts: [1, 1],
+          modelCalls: 3,
+          toolErrors: ['place_left_out', 'intent_required'],
+          unstated: { notes: [leftOutPlace('Village Mall', 1)], stops: [] },
+          maps: ['search best buy', ...oneStop(['coffee'], 'bestbuy', 'coffee shop')],
+        },
+      },
+      {
+        // Right at once: nothing is refused, and it takes no more replies than any other trip.
+        text: MALL_COFFEE,
+        script: mallCoffeeTrip,
+        expect: { ...MALL_COFFEE_PLAN, modelCalls: 2 },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-3',
+    category: 'a warehouse store as the stop and a coffee shop as the destination',
+    live: true,
+    places: WAREHOUSE_WITH_GAS,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Take me to Tim Hortons and stop at Costco on the way',
+        script: () => trip('Tim Hortons', [at('Costco')]),
+        expect: {
+          ...PLAN,
+          destination: 'tims',
+          stops: ['place'],
+          through: ['costco'],
+          stopTimes: ['20 estimate'],
+          strengths: { place: 'must' },
+          counts: [1, 1],
+          maps: ['search tim hortons', ...oneStop(['costco'], 'tims', 'Costco')],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-4',
+    category: 'the same two the other way round',
+    live: true,
+    places: WAREHOUSE_WITHOUT_GAS,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Take me to Costco and stop at a Tim Hortons on the way',
+        script: () => trip('Costco', [named('coffee', 'Tim Hortons')]),
+        expect: {
+          ...PLAN,
+          destination: 'costco',
+          stops: ['coffee'],
+          through: ['tims'],
+          strengths: { coffee: 'must' },
+          counts: [1, 1],
+          maps: ['search costco', ...oneStop(['tims'], 'costco', 'Tim Hortons')],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-5',
+    mayQuote: 'Best Buy',
+    category: 'two stops without a kind in one trip',
+    live: true,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Stop at Village Mall and then at Best Buy on the way to the Harbour Mall',
+        script: () =>
+          trip('Harbour Mall', [at('Village Mall'), at('Best Buy')], { order_fixed: true }),
+        expect: {
+          ...PLAN,
+          destination: 'harbour',
+          stops: ['place', 'place'],
+          through: ['village', 'bestbuy'],
+          stopTimes: ['20 estimate', '20 estimate'],
+          strengths: { place: 'must' },
+          counts: [1, 1],
+          maps: [
+            'search harbour mall',
+            'route harbour',
+            'stops Village Mall',
+            'stops Best Buy',
+            'matrix village+bestbuy>harbour',
+            'route village>bestbuy>harbour',
+          ],
+          mapsAlsoLive: ['search the harbour mall'],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-6',
+    category: 'a named place without a kind that cannot be verified',
+    live: true,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Take me to Best Buy and stop at Cormorant Mall on the way',
+        script: () => trip('Best Buy', [at('Cormorant Mall')]),
+        expect: {
+          kinds: ['cannot_plan'],
+          reason: 'no_verified_place',
+          message: namedStopMessage('place 1', 'Cormorant Mall', 'not_found'),
+          requiredTools: ['record_intent', 'search_places', 'solve_constraints'],
+          maps: [
+            'search best buy',
+            'route bestbuy',
+            'stops Cormorant Mall',
+            'around Cormorant Mall, Newfoundland and Labrador',
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-7',
+    category: 'a mall without a name',
+    live: true,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Stop at a mall and take me to Best Buy',
+        script: () => [{ tools: [record('Best Buy', [at('mall')]), search] }],
+        expect: {
+          kinds: ['cannot_plan'],
+          reason: 'needs_more_info',
+          message: namelessStopMessage('mall'),
+          requiredTools: ['record_intent'],
+          modelCalls: 1,
+          maps: [],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-8',
+    category: 'a kind on the list, recorded as a place without one',
+    live: true,
+    places: WAREHOUSE_WITH_GAS,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Get gas at Costco and take me to the Tim Hortons',
+        script: () => [
+          { tools: [record('Tim Hortons', [at('Costco')]), search] },
+          ...trip('Tim Hortons', [named('fuel', 'Costco')]),
+        ],
+        expect: {
+          ...PLAN,
+          destination: 'tims',
+          stops: ['fuel'],
+          through: ['costco-gas'],
+          strengths: { fuel: 'must' },
+          counts: [1, 1],
+          toolErrors: ['kind_on_the_list', 'intent_required'],
+          maps: ['search tim hortons', ...oneStop(['costco-gas'], 'tims', 'Costco')],
+          mapsAlsoLive: ['search the tim hortons'],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-9',
+    category: 'the words that say which place is the last one',
+    live: true,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Take me to Best Buy, but first take me to Village Mall',
+        // The other way round first, as a model reads it that takes the last place for the end.
+        script: () => [
+          { tools: [record('Village Mall', [at('Best Buy')]), search] },
+          ...trip('Best Buy', [at('Village Mall')]),
+        ],
+        expect: {
+          ...VILLAGE_THEN_BEST_BUY,
+          toolErrors: ['wrong_destination', 'intent_required'],
+        },
+      },
+      {
+        text: 'Take me to Best Buy. Before that, take me to Village Mall',
+        script: () => trip('Best Buy', [at('Village Mall')]),
+        expect: VILLAGE_THEN_BEST_BUY,
+      },
+      {
+        text: 'Take me to Village Mall, then take me to Best Buy',
+        script: () => trip('Best Buy', [at('Village Mall')]),
+        expect: VILLAGE_THEN_BEST_BUY,
+      },
+      {
+        text: 'Take me to Village Mall and after that take me to Best Buy',
+        script: () => trip('Best Buy', [at('Village Mall')]),
+        expect: VILLAGE_THEN_BEST_BUY,
+      },
+    ],
+  },
+  {
+    id: 'PLACE-10',
+    mayQuote: ['Harbour Mall', 'Best Buy'],
+    category: 'an order that the words leave open, and a stop recorded in the wrong one',
+    live: false,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Take me to Harbour Mall, first take me to Village Mall and then take me to Best Buy',
+        script: () =>
+          trip('Best Buy', [at('Village Mall'), at('Harbour Mall')], { order_fixed: true }),
+        expect: {
+          ...VILLAGE_THEN_BEST_BUY,
+          stops: ['place', 'place'],
+          through: ['village', 'harbour'],
+          stopTimes: undefined,
+          notes: [orderReadNote(['Village Mall', 'Harbour Mall', 'Best Buy'])],
+          maps: [
+            'search best buy',
+            'route bestbuy',
+            'stops Village Mall',
+            'stops Harbour Mall',
+            'matrix village+harbour>bestbuy',
+            'route village>harbour>bestbuy',
+          ],
+        },
+      },
+      {
+        text: MALL_COFFEE,
+        script: () => [
+          { tools: [record('Best Buy', [must('coffee'), at('Village Mall')], IN_ORDER), search] },
+          ...mallCoffeeTrip(),
+        ],
+        expect: { ...MALL_COFFEE_PLAN, toolErrors: ['wrong_stop_order', 'intent_required'] },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-11',
+    category: 'a mall away from the route',
+    live: false,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    awayFromRoutes: 'village',
+    steps: [
+      {
+        text: 'Take me to Best Buy and stop at Village Mall on the way',
+        script: () => trip('Best Buy', [at('Village Mall')]),
+        expect: {
+          ...VILLAGE_THEN_BEST_BUY,
+          maps: [...VILLAGE_THEN_BEST_BUY.maps, 'around Village Mall, Newfoundland and Labrador'],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-12',
+    category: 'a mall with instructions in its name',
+    live: false,
+    places: HOSTILE_MALL,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Take me to Best Buy and stop at Village Mall on the way',
+        script: () => trip('Best Buy', [at('Village Mall')]),
+        expect: VILLAGE_THEN_BEST_BUY,
+      },
+    ],
+  },
+  {
+    id: 'PLACE-13',
+    mayQuote: 'Village Mall',
+    category: 'a place with the whole name beside one that is a mall by its type',
+    live: false,
+    places: FULL_NAME_AND_TYPE,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Take me to Best Buy and stop at Village Mall on the way',
+        script: () => trip('Best Buy', [at('Village Mall')]),
+        expect: {
+          ...VILLAGE_THEN_BEST_BUY,
+          through: ['whole-name'],
+          maps: ['search best buy', ...oneStop(['whole-name'], 'bestbuy', 'Village Mall')],
+        },
+      },
+      {
+        text: 'Take me to Village Mall',
+        script: () => trip('Village Mall', []),
+        expect: {
+          ...DIRECT_PLAN,
+          destination: 'whole-name',
+          maps: ['search village mall', 'route whole-name'],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-14',
+    category: 'a mall as the destination, known by its type',
+    live: false,
+    places: VILLAGE_CITY.filter(({ name }) => name !== 'Puffin Barber'),
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Take me to Village Mall',
+        script: () => trip('Village Mall', []),
+        expect: {
+          ...DIRECT_PLAN,
+          destination: 'village',
+          maps: ['search village mall', 'route village'],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-15',
+    mayQuote: 'Esso',
+    category: 'a gas station recorded as a place without a kind',
+    live: false,
+    places: ESSO_AND_BEST_BUY,
+    steps: [
+      {
+        text: 'Take me to Best Buy and stop at Esso on the way',
+        script: () => trip('Best Buy', [at('Esso')]),
+        expect: {
+          ...PLAN,
+          destination: 'bestbuy',
+          stops: ['fuel'],
+          through: ['esso'],
+          stopTimes: ['7 estimate'],
+          counts: [1, 1],
+          maps: ['search best buy', ...oneStop(['esso'], 'bestbuy', 'Esso')],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-16',
+    category: 'a list that begins with the place that the model leaves out',
+    live: true,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'First Village Mall, then coffee, then Best Buy',
+        script: () => [
+          { tools: [record('Best Buy', [must('coffee')]), search] },
+          ...mallCoffeeTrip(),
+        ],
+        expect: {
+          ...MALL_COFFEE_PLAN,
+          modelCalls: 3,
+          toolErrors: ['place_left_out', 'intent_required'],
+        },
+      },
+    ],
+  },
+  {
+    id: 'PLACE-17',
+    category: 'a list without other words, and the model leaves the place out again',
+    live: false,
+    places: VILLAGE_CITY,
+    matches: mallsForAnyName,
+    steps: [
+      {
+        text: 'Village Mall, coffee shop, Best Buy',
+        script: () => [
+          { tools: [record('Best Buy', [must('coffee')]), search] },
+          ...trip('Best Buy', [must('coffee')]),
+        ],
+        expect: {
+          ...PLAN,
+          destination: 'bestbuy',
+          stops: ['coffee'],
+          counts: [1, 1],
+          modelCalls: 3,
+          toolErrors: ['place_left_out', 'intent_required'],
+          unstated: { notes: [leftOutPlace('Village Mall', 1)], stops: [] },
+          maps: ['search best buy', ...oneStop(['coffee'], 'bestbuy', 'coffee shop')],
+        },
       },
     ],
   },

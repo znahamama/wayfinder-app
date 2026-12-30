@@ -9,9 +9,10 @@ import type {
   RouteSource,
   StopTimeSource,
 } from '@wayfinder/shared';
-import { formatDuration } from '@wayfinder/shared';
+import { CATEGORIES, formatDuration } from '@wayfinder/shared';
 import type { ApiError } from '../api';
 import type { ChipStatus } from '../ui/Chip';
+import { isTyped, type AskedStop } from './askedStop';
 import type { NoPlanCause, Place } from './noPlan';
 
 export const ROUTE_SOURCE: Readonly<Record<RouteSource, string>> = {
@@ -107,6 +108,9 @@ export const automaticChecksPassed = (n: number) =>
 
 export const LEAVE_NOW = 'Leave now';
 export const DESTINATION = 'Destination';
+/** "Gas station". A stop that is none of the kinds, such as a mall, is only a stop. */
+export const kindLabel = (category: Category | null | undefined): string =>
+  category ? CATEGORIES[category].label : 'Stop';
 /** A plan that goes straight to the destination. */
 export const WITHOUT_STOP = 'Without a stop';
 export const WHOLE_TRIP = 'Whole trip';
@@ -269,8 +273,8 @@ export const bubbleTitle = (label: string, minutes: string, time: string, select
 export const resultTitle = (n: number, name: string) => `Result ${n}, ${name}`;
 
 /** The accessible name of a planned stop on the map. */
-export const stopTitle = (n: number, name: string, category: string, time: string) =>
-  `Stop ${n}, ${name}, ${category}, arrive ${time}`;
+export const stopTitle = (n: number, name: string, category: string | null, time: string) =>
+  [`Stop ${n}`, name, category, `arrive ${time}`].filter(Boolean).join(', ');
 export const stopOfCount = (n: number, count: number) => `Stop ${n} of ${count}`;
 export const arriveAt = (time: string) => `Arrive ${time}`;
 
@@ -309,25 +313,30 @@ const STOP_NOUNS: Readonly<Record<Category, string>> = {
   atm: 'ATM',
 };
 /** "A coffee stop", "An ATM stop". */
-const aStop = (category: Category) =>
-  `${category === 'atm' ? 'An' : 'A'} ${STOP_NOUNS[category]} stop`;
+const aStop = ({ category, typed }: Place) =>
+  category === null
+    ? `A stop at ${typed}`
+    : `${category === 'atm' ? 'An' : 'A'} ${STOP_NOUNS[category]} stop`;
 /** A kind of place, or the name that the user gave it. */
 const foundNo = ({ category, typed }: Place) =>
-  typed === null ? `We found no ${PLACE_NOUNS[category]}` : `We did not find ${typed}`;
+  category !== null && typed === null
+    ? `We found no ${PLACE_NOUNS[category]}`
+    : `We did not find ${typed}`;
 const atAny = ({ category, typed }: Place) =>
-  typed === null ? `at any ${PLACE_NOUNS[category]}` : `at ${typed}`;
+  category !== null && typed === null ? `at any ${PLACE_NOUNS[category]}` : `at ${typed}`;
 const inARow = (words: readonly string[]) =>
   words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1) ?? ''}`;
-/** "the coffee stop", "the gas stop and the coffee stop", "the 2 coffee stops". */
-export function theStops(stops: readonly Category[]): string {
+/** "the coffee stop", "the gas stop and the stop at "Costco"", "the 2 coffee stops". */
+export function theStops(stops: readonly AskedStop[]): string {
   return inARow(
     [...new Set(stops)].map((kind) => {
+      if (isTyped(kind)) return `the stop at ${kind}`;
       const n = stops.filter((one) => one === kind).length;
       return n === 1 ? `the ${STOP_NOUNS[kind]} stop` : `the ${n} ${STOP_NOUNS[kind]} stops`;
     }),
   );
 }
-const allStops = (stops: readonly Category[]) =>
+const allStops = (stops: readonly AskedStop[]) =>
   stops.length < 2
     ? theStops(stops)
     : stops.length === 2
@@ -400,8 +409,11 @@ const NO_PLAN: {
       headline,
       sentence: null,
       failed: `${headline}.`,
-      wish: aStop(place.category),
-      change: 'Try another kind of stop, or leave it out.',
+      wish: aStop(place),
+      change:
+        place.category === null
+          ? 'Check the name, or leave it out.'
+          : 'Try another kind of stop, or leave it out.',
     };
   },
   unmet: ({ place, needs }) => {
@@ -411,7 +423,7 @@ const NO_PLAN: {
       headline,
       sentence: needs.length > 1 ? `You asked for ${inARow(needs)}.` : null,
       failed: `${headline}.`,
-      wish: `${aStop(place.category)} with ${inARow(needs) || 'all you need'}`,
+      wish: `${aStop(place)} with ${inARow(needs) || 'all you need'}`,
       change: 'Try another stop, or leave this requirement out.',
     };
   },
@@ -421,7 +433,7 @@ const NO_PLAN: {
       headline,
       sentence: 'Google does not say whether the places we found have it.',
       failed: `${headline}. Google does not say.`,
-      wish: `${aStop(place.category)} with ${inARow(needs) || 'all you need'}`,
+      wish: `${aStop(place)} with ${inARow(needs) || 'all you need'}`,
       change: 'Try another stop, or leave this requirement out.',
     };
   },
@@ -431,7 +443,7 @@ const NO_PLAN: {
       headline,
       sentence: 'Some places do not have it. For the others, Google does not say.',
       failed: `${headline}. Some do not have it, and for the others Google does not say.`,
-      wish: `${aStop(place.category)} with ${inARow(needs) || 'all you need'}`,
+      wish: `${aStop(place)} with ${inARow(needs) || 'all you need'}`,
       change: 'Try another stop, or leave this requirement out.',
     };
   },
@@ -482,13 +494,13 @@ export const noPlanWords = <K extends NoPlanCause['kind']>(
 /** A way out. Its title is what the user gets, and its line is what stays. */
 export function optionTitleWords(
   arrival: string,
-  left: readonly Category[],
+  left: readonly AskedStop[],
   change: 'drop_stop' | 'relax_deadline',
 ): string {
   if (left.length > 0) return `Skip ${theStops(left)}, arrive at ${arrival}`;
   return change === 'drop_stop' ? `One stop fewer, arrive at ${arrival}` : `Arrive at ${arrival}`;
 }
-export const optionKeeps = (kept: readonly Category[]) =>
+export const optionKeeps = (kept: readonly AskedStop[]) =>
   kept.length > 0 ? `Keeps ${theStops(kept)}.` : 'No stops on the way.';
 /** Behind a saved preference, where no plan fits (`savedDid` in noPlan.ts). */
 export const SAVED_DID = {
@@ -571,8 +583,14 @@ const STOP_FOR: Readonly<Record<Category, string>> = {
   atm: 'an ATM stop',
 };
 /** "Found places for gas and coffee". A stop that the user named has the user's words. */
-export function placesFoundFor(stops: readonly { category: Category; typed?: string }[]): string {
-  const names = [...new Set(stops.map(({ category, typed }) => typed ?? STOP_FOR[category]))];
+export function placesFoundFor(
+  stops: readonly { category?: Category | undefined; typed?: string | undefined }[],
+): string {
+  const names = [
+    ...new Set(
+      stops.map(({ category, typed }) => typed ?? (category ? STOP_FOR[category] : 'a stop')),
+    ),
+  ];
   const last = names.pop() ?? '';
   return `Found places for ${names.length > 0 ? `${names.join(', ')} and ${last}` : last}`;
 }

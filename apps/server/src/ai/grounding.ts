@@ -8,6 +8,7 @@ import { exactHaversineMeters } from '../maps/geo.js';
 import { hasForbiddenContent, replaceForbidden } from '../maps/sanitize.js';
 import { LatLngSchema, type Place } from '../maps/types.js';
 import { CATEGORY_WORDS, categoryMentions } from './categoryWords.js';
+import { isCategory, type StopCategory, type StopKind } from './stopKind.js';
 import { readTimes, type TimeReading, type Token } from './timeExpressions.js';
 
 /** One word. An "&" inside it belongs to it, so "A&W" is never "W". */
@@ -122,7 +123,7 @@ export function originalPhrase(query: string, userText: string): string | undefi
 
 // ---- starting point ----
 
-const ABBREVIATED = new Set(['st', 'mt', 'dr']);
+export const ABBREVIATED: ReadonlySet<string> = new Set(['st', 'mt', 'dr']);
 /** "And I'm at ...": the user says this about now. After "when" or "tell her" they do not. */
 const BEFORE_I_AM = new Set(
   'and but so because since as hi hey hello ok okay well yes please now currently'.split(' '),
@@ -240,14 +241,14 @@ const NOT_A_NAME = new Set(
   ),
 );
 /** With one of these the phrase is a sentence: "the road from the airport is closed". */
-const IN_A_SENTENCE = new Set(
+export const IN_A_SENTENCE: ReadonlySet<string> = new Set(
   (
     'is are was were be been am has have had will would can could should may must do does did when if ' +
     'because since while i im ill id we you he she they it take get give need want let show find'
   ).split(' '),
 );
 /** Between "to" and "from" stands one place only: "to Avalon Mall from here". */
-const NO_GOAL = new Set(
+export const NO_GOAL: ReadonlySet<string> = new Set(
   'grab pick buy collect order fetch drop see eat pickup deliver meet have a an some'.split(' '),
 );
 /** A name of more words is a sentence that was read wrongly. */
@@ -359,7 +360,7 @@ function isTripFrom(
     !goal.some((word) => NO_GOAL.has(word) || AFTER_START.has(word) || IN_A_SENTENCE.has(word))
   );
 }
-const leadsTo = (word: string) =>
+export const leadsTo = (word: string) =>
   word === '' ||
   BEFORE_A_START.has(word) ||
   /^(?:get|getting|way|head|heading|back|bring)$/.test(word);
@@ -455,9 +456,13 @@ export const shorten = (word: string) => {
   return SHORT[plain] ?? plain;
 };
 
-/** The words that tell the named place from others of its kind. Empty for "a gas station". */
-export function stopNameWords(query: string, category: Category): string[] {
-  return [...meaningfulTokens(query, [category])].map(shorten);
+/**
+ * The words that tell the named place from others of its kind. Empty for "a gas station", and for a
+ * stop of no such kind that is only "a mall".
+ */
+export function stopNameWords(query: string, kind: StopCategory | StopKind): string[] {
+  if (!isCategory(kind)) return destinationNameWords(query);
+  return [...meaningfulTokens(query, [kind])].map(shorten);
 }
 
 /** Places to eat and drink that Google also knows under another type than the one recorded. */
@@ -512,6 +517,27 @@ export function namedStops<
 }
 
 /**
+ * The places that can be a stop which is known by its name alone. The words count as for a
+ * destination, and the name begins with one of them as for any named stop, so that a shop in Village
+ * Mall is not that mall. The whole name wins. A name that also says a kind of stop, which the user
+ * did not type, comes last: "Costco" is Costco Wholesale and not Costco Gas.
+ */
+export function placesOfName<
+  T extends Pick<Place, 'name' | 'shortAddress' | 'types' | 'primaryType'>,
+>(places: readonly T[], query: string): T[] {
+  if (destinationNameWords(query).length === 0) return [];
+  const typed = new Set(tokens(query).map(shorten));
+  const begins = places.filter(({ name }) =>
+    typed.has(withoutThe(tokens(name)).map(shorten)[0] ?? ''),
+  );
+  const named = namedOrMall(begins, (place) => isNamedDestination(query, place), query);
+  const whole = named.filter((place) => isWholeName(query, place));
+  if (whole.length > 0) return whole;
+  const plain = named.filter(({ name }) => categoryMentions(tokens(name)).length === 0);
+  return plain.length > 0 ? plain : named;
+}
+
+/**
  * The request without the names of its stops, for everything that looks for the destination in it:
  * "Lawtons on the way to Avalon Mall" says nothing for a Lawtons in that mall.
  */
@@ -544,7 +570,7 @@ export function hasWords(
 // ---- destination match ----
 
 /** Words that say nothing about which place is meant. Documented in DECISIONS. */
-const STOPWORDS = new Set(
+export const STOPWORDS: ReadonlySet<string> = new Set(
   (
     'a an the to me my i im id we us our you take go going get bring drive driving please ' +
     'stop stopping way on at in of for from by and then with via is be there need want would like ' +
@@ -579,23 +605,23 @@ function meaningfulTokens(userText: string, stopCategories: readonly Category[])
 export function isCategoryInsteadOfDestination(
   query: string,
   userText: string,
-  stopCategories: readonly Category[],
+  stopCategories: readonly StopCategory[],
 ): boolean {
   const all = Category.options;
   const namesOnly = (categories: readonly Category[]) =>
     meaningfulTokens(query, categories).size === 0;
   if (namesOnly([])) return false; // no meaningful word at all
   return (
-    stopCategories.some((category) => namesOnly([category])) ||
+    stopCategories.some((category) => category !== 'other' && namesOnly([category])) ||
     (namesOnly(all) && meaningfulTokens(userText, all).size > 0)
   );
 }
 
-const STREETS = new Set(
+export const STREETS: ReadonlySet<string> = new Set(
   'street road rd avenue ave boulevard blvd highway hwy crescent cres'.split(' '),
 );
 /** Ordinary words too, so they are a street only after "on" or "at". */
-const MAYBE_STREETS = new Set(
+export const MAYBE_STREETS: ReadonlySet<string> = new Set(
   'st drive dr lane ln place pl court ct square sq terrace terr parkway pkwy'.split(' '),
 );
 /** The longest name of a street that is looked for: "St. John's Main". */
@@ -643,6 +669,12 @@ export const KIND_WORDS: ReadonlySet<string> = new Set(
     .split(' ')
     .map(shorten),
 );
+/** Only words for a kind of place: "mall", "train station". */
+export const isKindOfPlace = (typed: string): boolean => {
+  const words = tokens(typed);
+  return words.length > 0 && words.every((word) => KIND_WORDS.has(shorten(word)));
+};
+
 /** Often typed after a name. Google's short address leaves them out. */
 export const REGION_WORDS: ReadonlySet<string> = new Set([
   'nl',
@@ -679,13 +711,51 @@ export function isNamedDestination(
     if (!isKindBesideStop(words)) return true;
     names = [...meaningfulTokens(query, Category.options)].map(shorten);
   }
-  return (
-    hasWords(place, names) &&
-    categoryMentions(words).every(
-      ({ category, from, to }) =>
-        hasWords(place, words.slice(from, to).map(shorten)) || matchesCategory(category, place),
-    )
+  return hasWords(place, names) && hasTypedKinds(query, place);
+}
+
+/** Every kind of stop in the query is in the words of the place, or in its types. */
+function hasTypedKinds(
+  query: string,
+  place: Pick<Place, 'name' | 'shortAddress' | 'types' | 'primaryType'>,
+): boolean {
+  const words = tokensWithoutTimes(query);
+  return categoryMentions(words).every(
+    ({ category, from, to }) =>
+      hasWords(place, words.slice(from, to).map(shorten)) || matchesCategory(category, place),
   );
+}
+
+/** Google's type for a mall, which often has another word in its name: "Village Shopping Centre". */
+const MALL_TYPE = 'shopping_mall';
+
+/**
+ * The type of the place stands for the word "mall" that the user typed. Every other word has to be
+ * there as always, and one of them has to be a name that is in the name of the place. So "the mall"
+ * is no particular one, and neither is a mall on Kenmount Road for "Kenmount Mall".
+ */
+export function isMallByType(
+  query: string,
+  place: Pick<Place, 'name' | 'shortAddress' | 'types' | 'primaryType'>,
+): boolean {
+  const words = destinationNameWords(query);
+  const others = words.filter((word) => word !== 'mall');
+  const isDistinctive = (word: string) => !KIND_WORDS.has(word) && !REGION_WORDS.has(word);
+  return (
+    others.length < words.length &&
+    [place.primaryType, ...(place.types ?? [])].includes(MALL_TYPE) &&
+    hasWords(place, others) &&
+    others.some((word) => isDistinctive(word) && hasWords({ name: place.name }, [word])) &&
+    hasTypedKinds(query, place)
+  );
+}
+
+/** Those with every word of the name. Only when there is none, a mall by its type. */
+export function namedOrMall<
+  T extends Pick<Place, 'name' | 'shortAddress' | 'types' | 'primaryType'>,
+>(places: readonly T[], isNamed: (place: T) => boolean, query: string): T[] {
+  const named = places.filter(isNamed);
+  return named.length > 0 ? named : places.filter((place) => isMallByType(query, place));
 }
 
 const isKindBesideStop = (words: readonly string[]) =>
@@ -722,7 +792,7 @@ export function nameFits(
 }
 
 /** Ordinary words that often stand next to a destination with a capital letter. */
-const NOT_IN_A_NAME = new Set(
+export const NOT_IN_A_NAME: ReadonlySet<string> = new Set(
   (
     'visit head heading navigate travel reach arrive arriving leave leaving start starting show ' +
     'give let lets getting grab pick buy fill make add avoid use using have must should could ' +
@@ -776,7 +846,10 @@ export function fullDestination(
   /** The word at `next` goes on with the name that ends or begins at `at`. */
   const goesOn = (at: number, next: number): boolean => {
     const [here, there] = [words[at], words[next]];
-    if (!here || !there || !isName(there)) return false;
+    if (!here || !there) return false;
+    // The one shop whose name goes on with such a verb. "Best" alone would find Best Western.
+    const isBestBuy = [here.word, there.word].join(' ') === 'best buy';
+    if (!isBestBuy && !isName(there)) return false;
     if (next > at && AFTER_A_NAME.has(there.word)) return false;
     const [left, right] = next < at ? [there, here] : [here, there];
     return /^[^\S\r\n]+$/.test(text.slice(left.end, right.start));

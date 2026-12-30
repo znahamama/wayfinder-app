@@ -1,7 +1,8 @@
 // Applies the requirements that concern a single place, then keeps the first few in provider order,
 // with places that cannot be open for the visit behind the others.
-import type { AccessibilityNeed, Category, RejectionReason } from '@wayfinder/shared';
+import type { AccessibilityNeed, RejectionReason } from '@wayfinder/shared';
 import { visitOf } from '../ai/stopDuration.js';
+import { categoryOfPlace, type StopKind } from '../ai/stopKind.js';
 import { neverOpenDuring } from '../maps/hours.js';
 import type { Place } from '../maps/types.js';
 import { concerns, placeMeets, preferredKinds, type PreferredKind } from './preferred.js';
@@ -52,7 +53,7 @@ export function arrivalWindow(
  * the real arrival time decides. Letters and ranks stay those of the provider order.
  */
 export function buildPool(
-  category: Category,
+  category: StopKind,
   places: readonly Place[],
   constraints: Constraints,
   window?: ArrivalWindow,
@@ -62,10 +63,11 @@ export function buildPool(
   const closed: StopCandidate[] = [];
   // Two stops of one kind share the pool, so the shortest visit counts.
   const visits = constraints.stops.filter((stop) => stop.category === category);
-  const minutes = Math.min(...visits.map((s) => visitOf(category, s.dwellMinutes).minutes));
   places.forEach((place, rank) => {
     const candidate: StopCandidate = { category, letter: letterOf(rank), rank, place };
     const reasons = problems(place, category, constraints);
+    const kind = categoryOfPlace(category, place);
+    const minutes = Math.min(...visits.map((s) => visitOf(kind, s.dwellMinutes).minutes));
     if (reasons.length > 0) pool.rejected.push({ candidate, reasons });
     else if (window && cannotBeOpen(place, minutes, window)) {
       closed.push({ ...candidate, cannotBeOpen: true });
@@ -83,12 +85,14 @@ export function buildPool(
  */
 function withPreferred(
   usable: readonly StopCandidate[],
-  category: Category,
+  category: StopKind,
   constraints: Constraints,
 ): StopCandidate[] {
   const kept = usable.slice(0, CANDIDATES_PER_STOP);
   const later = usable.slice(CANDIDATES_PER_STOP);
-  const kinds = preferredKinds(constraints).filter((kind) => concerns(kind, category));
+  const kinds = preferredKinds(constraints).filter((kind) =>
+    usable.some(({ place }) => concerns(kind, categoryOfPlace(category, place))),
+  );
   const meets = (kind: PreferredKind, { place }: StopCandidate) =>
     placeMeets(kind, place, constraints) === true;
   const needed = new Set<StopCandidate>();
@@ -115,6 +119,9 @@ function withPreferred(
   return [...kept.sort(byRank), ...later.sort(byRank)];
 }
 
+/** What the place itself is, for a stop that is known by its name alone too. */
+export const categoryOf = ({ category, place }: StopCandidate) => categoryOfPlace(category, place);
+
 const cannotBeOpen = (
   place: Place,
   minutes: number,
@@ -123,7 +130,7 @@ const cannotBeOpen = (
 
 function problems(
   place: Place,
-  category: Category,
+  category: StopKind,
   { accessibility, fuelType }: Constraints,
 ): RejectionReason[] {
   const reasons: RejectionReason[] = [];
@@ -132,7 +139,7 @@ function problems(
     if (reported === null) reasons.push('accessibility_unknown');
     if (reported === false) reasons.push('accessibility_not_available');
   }
-  if (fuelType?.strength === 'must' && category === 'fuel') {
+  if (fuelType?.strength === 'must' && categoryOfPlace(category, place) === 'fuel') {
     if (place.fuelTypes === null) reasons.push('fuel_type_unknown');
     else if (!place.fuelTypes.includes(fuelType.value)) reasons.push('fuel_type_not_listed');
   }

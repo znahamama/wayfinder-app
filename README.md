@@ -18,6 +18,10 @@ All seven are built.
 
 It also reads the start from the sentence, takes stops by name, accepts speech, reroutes after a wrong turn, and keeps a history that can be deleted.
 
+## Added after the submission
+
+The project was handed in on 27 December 2026. Since 29 December a stop can be any place by its name, not only one of eight kinds: `Take me to Village Mall, stop at a coffee shop and take me to Best Buy`. A place that the user named and that is not in the plan is always said, on the plan and beside the confirmation, when the app can read it. The live evaluation ran on this change and passed 239 of 240 runs. More: [DECISIONS.md](docs/DECISIONS.md), 2026-12-29.
+
 ## Capabilities
 
 |                       | Status                                                                                                                                          |
@@ -100,18 +104,20 @@ The simulator and **Fault** exist only with `npm run dev`. More: [demo script](d
 `npm test`, `eval:fake`, `eval:selftest` and `test:e2e` need the Docker database. Run them one after the other.
 
 ```sh
-npm test                 # 2898 server tests and 1887 web tests
-npm run eval:fake        # 123 cases, scripted model, fake maps
-npm run eval:selftest    # plants 148 faults and expects each to be caught
+npm test                 # 3043 server tests and 1894 web tests
+npm run eval:fake        # 140 cases, scripted model, fake maps
+npm run eval:selftest    # plants 160 faults and expects each to be caught
 npx playwright install chromium firefox
-npm run test:e2e         # 105 tests in a real browser
+npm run test:e2e         # 107 tests in a real browser
 npm run lint && npm run typecheck && npm run build
 npm run eval:live -- --n 5   # real model, fake maps
 ```
 
 The last command is the one of the recorded live runs. It costs money and writes a result file.
 
-Last live evaluation, 27 December 2026, on `de29c80`: 189 of 195 runs passed. One ran out of time and showed the fallback. The other five are one case whose check was wrong, not the app. More, with every earlier run: [TESTS.md](TESTS.md#every-live-run).
+Last live evaluation, 29 December 2026, on `e5dc271`: 239 of 240 runs passed, 224 of 225 for planning and 15 of 15 for trip changes. The one failure is UNREAD-1, which ran out of time and showed the fallback. **Planning was slower than in the run before:** 4.9 s at the median instead of 4.1 s, and 7.0 s instead of 5.8 s at p95.
+
+The full run before it, 27 December 2026, on `de29c80`, before the change of 29 December: 189 of 195 runs passed. One ran out of time and showed the fallback. The other five are one case whose check was wrong, not the app. More, with every earlier run: [TESTS.md](TESTS.md#every-live-run).
 
 ## Map of the repository
 
@@ -125,7 +131,7 @@ Read next: [design](DESIGN.md), [tests](TESTS.md), [security and privacy](docs/S
 
 1. No turn instructions. The map shows the line, and the bar shows the next stop.
 2. Everything is planned for leaving now. Opening hours are not checked again when a trip is started later.
-3. At most 3 stops, and one when picking by hand. During a trip a stop can be added, not removed.
+3. At most 3 stops, and one when picking by hand. During a trip a stop can be added, not removed, and only one of the eight kinds.
 4. Navigation was tested with simulated positions only. The accuracy of arrival times was not measured.
 5. Live state is in the memory of one server. A restart loses the route.
 

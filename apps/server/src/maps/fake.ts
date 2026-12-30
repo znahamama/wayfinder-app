@@ -179,6 +179,8 @@ export class FakeMapsAdapter implements MapsProvider {
   /** Set to false to make computeRoute find no route. */
   routable = true;
   routeSource: RouteSource = 'google_routes_traffic_aware';
+  /** False for a place that a search along a route does not return. A search around a point does. */
+  isAlongRoutes: (place: Place) => boolean = () => true;
   /** Multiplies the time of routes but not of matrices, so that estimates turn out wrong. */
   routeSlowdown: (args: ComputeRouteArgs) => number = () => 1;
 
@@ -242,6 +244,7 @@ export class FakeMapsAdapter implements MapsProvider {
     return this.respond(signal, z.array(Place), () =>
       this.places
         .filter((p) => this.matches(p, args.query))
+        .filter((p) => !args.alongRoutePolyline || this.isAlongRoutes(p))
         .filter((p) => !args.includedType || (p.types ?? []).includes(args.includedType))
         .slice(0, args.maxResults),
     );

@@ -38,6 +38,12 @@ import { TurnState, operationKey } from './turnState.js';
 
 /** A failed model call is repeated only when this much of the budget is left. */
 const MIN_RETRY_BUDGET_MS = 3_000;
+/**
+ * What the model may be told of a place it left out: it needs a new record and the solver after that.
+ * In the live evaluation three replies took 6 s in the middle and 8 s at the 95th percentile.
+ */
+const REPLIES_AFTER_REMINDER = 2;
+const MIN_REMINDER_BUDGET_MS = 6_000;
 /** ProviderUnavailable in its three forms: 5xx or network, timeout, and Google's own rate limit. */
 const UNAVAILABLE: ReadonlySet<string> = new Set([
   'provider_unavailable',
@@ -296,6 +302,9 @@ async function runLoop(
       messages.push({ role: 'user', content: [{ type: 'text', text: NEEDS_TOOL }] });
       continue;
     }
+    ctx.state.canRecordAgain =
+      trace.modelCalls + REPLIES_AFTER_REMINDER <= MAX_MODEL_CALLS &&
+      deadline.remainingMs() >= MIN_REMINDER_BUDGET_MS;
     const { outcome, results } = await tools.runAll(calls);
     deadline.assertActive();
     if (outcome) return outcome;
@@ -346,7 +355,11 @@ class ToolRunner {
       return result;
     };
 
-    for (const call of independent.filter(isIntent)) await run(call);
+    for (const call of independent.filter(isIntent)) {
+      const result = await run(call);
+      // Nothing is searched for a request that needs an answer first.
+      if (result.ok && 'outcome' in result) return { outcome: result.outcome, results: [] };
+    }
     const found = await Promise.all(independent.filter((call) => !isIntent(call)).map(run));
     // A search can end the turn by itself. Then the terminal call of the same reply does not run.
     for (const result of found) {

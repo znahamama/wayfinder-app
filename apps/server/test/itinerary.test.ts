@@ -292,21 +292,28 @@ describe('what the model is given', () => {
   const sha = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
   const file = (name: string) => readFileSync(path.resolve(import.meta.dirname, '..', name));
 
-  it('is byte for byte the prompt and tool schemas of m3b', () => {
-    expect(sha(file('src/ai/prompts/planner.v3.2.md'))).toBe(PROMPT_SHA256);
+  it('is byte for byte the prompt and tool schemas that were reviewed', () => {
+    expect(sha(file('src/ai/prompts/planner.v3.3.md'))).toBe(PROMPT_SHA256);
     expect(sha(file('src/ai/tools/definitions.ts'))).toBe(DEFINITIONS_SHA256);
     expect(sha(JSON.stringify(TOOL_SPECS))).toBe(TOOL_SPECS_SHA256);
     expect(Object.keys(ToolArgs).sort()).toEqual(TOOL_NAMES);
   });
+
+  it('leaves the prompt of the submission as it was at m3b', () => {
+    expect(sha(file('src/ai/prompts/planner.v3.2.md'))).toBe(SUBMITTED_PROMPT_SHA256);
+  });
 });
 
-// SHA-256 of the files as they are at tag m3b. Pinned, so that the test needs no git history (CI
-// checks out without tags). To recompute, in a full clone from the repo root:
-//   for f in apps/server/src/ai/prompts/planner.v3.2.md apps/server/src/ai/tools/definitions.ts; do git show m3b:$f | shasum -a 256; done
-const PROMPT_SHA256 = 'dfd32ec972af0cc4c2d1c1fe4a63d498dc8d7dda55ebec544aeab9b2c34c5431';
-const DEFINITIONS_SHA256 = 'b99a4889bffc5a4ea7fa0b5481f9fe9dbf3e726d77d17355c8d88639dd55c7d8';
-/** JSON.stringify(TOOL_SPECS) as built from definitions.ts at m3b. */
-const TOOL_SPECS_SHA256 = 'cf12e2d121efa23be878b12528d023d308a7f0acfa8e3a0e49b1adc7ceb9a62b';
+// SHA-256 of the files. Pinned, so that no change to what the model is given goes unnoticed, and so
+// that the test needs no git history (CI checks out without tags). The prompt and the schemas changed
+// once after the submission: a stop can be any place by its name. To recompute, in apps/server:
+//   shasum -a 256 src/ai/prompts/planner.v3.3.md src/ai/tools/definitions.ts
+const PROMPT_SHA256 = '79d7d7f99af2a4cb3fc77db92255f02889ed7b5277810eb7ebb070c7d0b9f645';
+const DEFINITIONS_SHA256 = '00466240d1dade874c517a2e7866797af77949fd787883afa01f3347f1844168';
+/** JSON.stringify(TOOL_SPECS) as built from definitions.ts. */
+const TOOL_SPECS_SHA256 = '1497e3bf10da0fc047cbabcf07ac3c9423ad1d723cad5a8a3ee1341de1fed057';
+/** As at tag m3b, where it was pinned first. */
+const SUBMITTED_PROMPT_SHA256 = 'dfd32ec972af0cc4c2d1c1fe4a63d498dc8d7dda55ebec544aeab9b2c34c5431';
 const TOOL_NAMES = [
   'ask_user',
   'cannot_plan',

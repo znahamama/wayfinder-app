@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Category, Objective, Strength } from '@wayfinder/shared';
 import { deadlineAt } from '../src/ai/deadlineCheck.js';
+import type { StopKind } from '../src/ai/stopKind.js';
 import type { OpeningHours } from '../src/maps/hours.js';
 import type { Place } from '../src/maps/types.js';
 import { arrivalWindow, buildPool } from '../src/solver/candidates.js';
@@ -86,7 +87,7 @@ const legsOf = (shape: Pick<PlanShape, 'stops'>, minutes: Minutes): Leg[] => {
 
 function problem(
   rules: Constraints,
-  places: Partial<Record<Category, Place[]>>,
+  places: Partial<Record<StopKind, Place[]>>,
   estimates: Minutes = {},
   destination = DESTINATION,
 ) {

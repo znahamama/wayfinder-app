@@ -15,12 +15,12 @@ import {
   type RouteWaypoint,
 } from '@wayfinder/shared';
 import type { Logger } from 'pino';
-import { isNamedDestination, namedStops } from '../ai/grounding.js';
+import { isNamedDestination, isWholeName, namedStops, placesOfName } from '../ai/grounding.js';
 import type { Clock } from '../clock.js';
 import { AppError } from '../errors.js';
 import { counted } from '../maps/counting.js';
 import { ProviderRejected } from '../maps/errors.js';
-import { haversineMeters } from '../maps/geo.js';
+import { FAR_AWAY_M, NEARBY_M, haversineMeters } from '../maps/geo.js';
 import { sanitizePlace } from '../maps/sanitize.js';
 import {
   assertCompleteMatrix,
@@ -169,6 +169,63 @@ export class NavigationService {
     );
     guard.assertActive();
     return places.map(sanitizePlace);
+  }
+
+  /**
+   * The places that the user named and that are no kind of stop, such as a mall. What makes them the
+   * right ones is their name alone. Cleaned, in provider order. Issues no refs.
+   */
+  async findNamedAlongRoute(
+    name: string,
+    routeRef: string,
+    sessionId: string,
+    guard: CallGuard,
+  ): Promise<Place[]> {
+    const { encodedPolyline } = this.deps.refs.resolveRoute(routeRef, sessionId);
+    const found = await this.deps.maps.searchText(
+      { query: name, alongRoutePolyline: encodedPolyline, maxResults: CATEGORY_FETCH_SIZE },
+      guard.signal,
+    );
+    guard.assertActive();
+    return this.ofName(found, name);
+  }
+
+  /**
+   * The same around the start, for a place that lies away from the route. One request, with the bias
+   * of a destination and with the region, which a destination gets once its first search is empty.
+   * Places that are far away are left out as for a destination: when one is near. If the one that is
+   * left out has the very name and the near ones do not, none is certain.
+   */
+  async findNamedAround(
+    name: string,
+    origin: Origin,
+    sessionId: string,
+    guard: CallGuard,
+  ): Promise<Place[]> {
+    const { maps } = this.deps;
+    const near = this.resolveOrigin(origin, sessionId).location;
+    const query = this.canAddRegion(name, near) ? `${name}, ${this.deps.region}` : name;
+    const found = await maps.searchText(
+      { query, maxResults: CATEGORY_FETCH_SIZE, ...this.textBias(near), forStop: true },
+      guard.signal,
+    );
+    guard.assertActive();
+    const metersTo = ({ location }: Place) => haversineMeters(near, location);
+    const notFar = found.filter((place) => metersTo(place) <= FAR_AWAY_M);
+    const named = this.ofName(notFar, name);
+    if (!named.some((place) => metersTo(place) <= NEARBY_M)) return this.ofName(found, name);
+    const isExact = (place: Place) => isWholeName(name, sanitizePlace(place));
+    const isGuess = !named.some(isExact) && found.some((p) => !notFar.includes(p) && isExact(p));
+    return isGuess ? [] : named;
+  }
+
+  private ofName(found: readonly Place[], name: string): Place[] {
+    const verified = placesOfName(found.map(sanitizePlace), name);
+    this.deps.logger.info(
+      { raw: found.length, verified: verified.length },
+      'results for a name verified',
+    );
+    return verified;
   }
 
   /** The same along a route that is not behind a ref: that of a trip under way. */
@@ -326,11 +383,15 @@ export class NavigationService {
       return maps.searchText({ query, maxResults, alongRoutePolyline: polyline }, signal);
     const where = { maxResults, ...this.textBias(near) };
     const found = await maps.searchText({ query, ...where }, signal);
-    const hasRegion = query.toLowerCase().includes(region.toLowerCase());
-    if (found.length > 0 || hasRegion || (near && !this.isInArea(near))) return found;
+    if (found.length > 0 || !this.canAddRegion(query, near)) return found;
     guard?.assertActive();
     const inRegion = await maps.searchText({ query: `${query}, ${region}`, ...where }, signal);
     return inRegion.filter((place) => isNamed(sanitizePlace(place)));
+  }
+
+  private canAddRegion(query: string, near: LatLng | undefined): boolean {
+    const hasRegion = query.toLowerCase().includes(this.deps.region.toLowerCase());
+    return !hasRegion && (!near || this.isInArea(near));
   }
 
   private isInArea({ lat, lng }: LatLng): boolean {

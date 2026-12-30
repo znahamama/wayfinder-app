@@ -1,14 +1,17 @@
 // Validation of every tool call, always in this order: allow-list, arguments, refs, phase rules.
-// Messages go to the model, so they never echo its input back or say why a ref is unknown.
+// Messages go to the model, so they never say why a ref is unknown. The only words of others in them
+// are names that the user typed, cleaned like the request itself.
 import type { RefStore } from '../../refs/refStore.js';
 import {
   destinationNameWords,
   isCategoryInsteadOfDestination,
+  redactUserText,
   isGrounded,
   leavesOutStreet,
   stopNameWords,
   withoutStopNames,
 } from '../grounding.js';
+import { MAX_STOPS } from '../leftOut.js';
 import { groundRequest } from '../requestGrounding.js';
 import type { TurnState } from '../turnState.js';
 import { ToolArgs, isToolName, refsIn, type ArgsOf, type ToolCall } from './definitions.js';
@@ -130,7 +133,11 @@ function queryError(
   // taken for any station.
   const onlyAKind = stops.some(
     ({ category, place_query: name }) =>
-      name && category !== 'fuel' && stopNameWords(name, category).length === 0,
+      name &&
+      category !== 'fuel' &&
+      // "Stop at a mall" ends the turn with a question for its name.
+      category !== 'other' &&
+      stopNameWords(name, category).length === 0,
   );
   if (onlyAKind) {
     return failure(
@@ -152,10 +159,23 @@ function queryError(
 /** Numbers, days and an order of stops that the user's own words do not support. */
 function groundingError(
   args: ArgsOf<'record_intent'>,
-  { userText, askedAtMs, timeZone }: ValidationContext,
+  { state, userText, askedAtMs, timeZone }: ValidationContext,
 ): ToolFailure | null {
   const grounding = groundRequest(args, userText, askedAtMs, timeZone);
-  return grounding.ok ? null : failure(grounding.code, grounding.message);
+  if (!grounding.ok) return failure(grounding.code, grounding.message);
+
+  // A place the user asked for is not in the record. Said once, and only while there is time to plan
+  // after it. Otherwise the trip is planned, and the plan says what is missing.
+  const names = grounding.request.asked.missing
+    .filter(({ isCertain, isNameless }) => isCertain && !isNameless)
+    .map(({ text }) => JSON.stringify(redactUserText(text)));
+  const hasRoom = names.length > 0 && args.stops.length < MAX_STOPS;
+  return hasRoom && state.remindOfPlace()
+    ? failure(
+        'place_left_out',
+        `The user also asks to go to ${names.join(' and ')}. Record all of it again with every place, in the order of travel: the last one is destination_query, the others are stops. Use category other for a place that is none of the kinds.`,
+      )
+    : null;
 }
 
 /** Exactly the eligible ones: an offered place becomes eligible once the user picks it. */

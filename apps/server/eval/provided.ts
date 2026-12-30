@@ -27,6 +27,8 @@ const USUAL_MINUTES: Readonly<Record<Category, number>> = {
   parking: 0,
   atm: 3,
 };
+/** The same for a place that is none of these, such as a mall. */
+const OTHER_MINUTES = 20;
 
 export const shortId = (placeId: string) => placeId.replace('ChIJfake_', '');
 
@@ -191,6 +193,36 @@ function isNamed({ name, shortAddress }: Place, wanted: string): boolean {
     .every((word) => own.includes(word));
 }
 
+/**
+ * The place is the one that the user named for a stop without a kind. A shopping mall may have another
+ * word for "mall" in its name, but every other word has to be there, and one of them in the name.
+ */
+function isPlaceOf(place: Place, wanted: string): boolean {
+  if (isNamed(place, wanted)) return true;
+  const others = wanted.toLowerCase().replace(/\bmall\b/, '');
+  const own = others.match(/[a-z0-9]{3,}/g) ?? [];
+  return (
+    others !== wanted.toLowerCase() &&
+    (place.types ?? []).includes('shopping_mall') &&
+    isNamed(place, others) &&
+    own.some((word) => word !== 'the' && isNamed({ ...place, shortAddress: '' }, word))
+  );
+}
+
+/** What maps lists it as first, of our kinds. */
+const firstKindOf = ({ primaryType }: Place) =>
+  CATEGORIES_LISTED.find((kind) => matchesCategory(kind, { types: null, primaryType }));
+const CATEGORIES_LISTED = Object.keys(USUAL_MINUTES) as Category[];
+
+type AskedStop = Intent['stops'][number];
+type MadeStop = PlanVariant['stops'][number];
+
+/** The stop of the plan can be this one of the request: by its name when it has no kind. */
+function serves(asked: AskedStop, { category }: MadeStop, place: Place | undefined): boolean {
+  if (asked.category !== 'other') return asked.category === category;
+  return place !== undefined && isPlaceOf(place, asked.place_query ?? '\0');
+}
+
 /** Shops that maps may list under another type than the kind the user had in mind. */
 const LOOSE_TYPES: Readonly<Partial<Record<Category, RegExp>>> = {
   coffee: /restaurant|cafe|coffee|bakery|donut|bagel|sandwich|tea_house/,
@@ -200,9 +232,21 @@ const LOOSE_TYPES: Readonly<Partial<Record<Category, RegExp>>> = {
 
 /**
  * The place is a stop of this kind: by its type, or because the user named it. Then its type may
- * differ a little, but its name must have no word that they did not type.
+ * differ a little, but its name must have no word that they did not type. Without a kind it has to be
+ * a place that the user named, and one that maps lists as none of our kinds.
  */
-export function isStopOf(category: Category, place: Place, asked: Intent | null): boolean {
+export function isStopOf(
+  category: Category | undefined,
+  place: Place,
+  asked: Intent | null,
+): boolean {
+  if (!category) {
+    const names = (asked?.stops ?? []).filter((stop) => stop.category === 'other');
+    return (
+      firstKindOf(place) === undefined &&
+      names.some((stop) => isPlaceOf(place, stop.place_query ?? '\0'))
+    );
+  }
   if (matchesCategory(category, place)) return true;
   if (!place.types?.some((type) => LOOSE_TYPES[category]?.test(type))) return false;
   const typedWords = (asked?.stops ?? []).flatMap((stop) =>
@@ -263,21 +307,28 @@ function checkStops(
   const made = stops.slice(0, -1);
   for (const { ref, category } of made) {
     const place = placeOf(ref);
-    if (place && !(category && isStopOf(category, place, asked))) {
+    if (place && !isStopOf(category, place, asked)) {
       problems.push(`${name} uses ${shortId(place.placeId)} as a ${category ?? 'nameless'} stop`);
     }
   }
   // With a name there is one stop of its kind.
   for (const { category, place_query: wanted } of asked.stops) {
+    if (category === 'other') continue; // each by its own name, below
     const place = wanted && placeOf(made.find((stop) => stop.category === category)?.ref ?? '');
     if (place && !isNamed(place, wanted)) {
       problems.push(`${name} goes to ${shortId(place.placeId)}, but "${wanted}" was asked for`);
     }
   }
-  const count = (list: readonly { category?: Category | undefined }[], category: Category) =>
+  const count = (list: readonly { category?: string | undefined }[], category: string) =>
     list.filter((stop) => stop.category === category).length;
   const required = asked.stops.filter(({ strength }) => strength === 'must');
+  for (const stop of required.filter(({ category }) => category === 'other')) {
+    if (!made.some((one) => serves(stop, one, placeOf(one.ref)))) {
+      problems.push(`${name} lacks the required stop "${stop.place_query ?? ''}"`);
+    }
+  }
   for (const category of new Set(required.map((stop) => stop.category))) {
+    if (category === 'other') continue;
     if (count(made, category) < count(required, category)) {
       problems.push(`${name} lacks the required ${category} stop`);
     }
@@ -315,17 +366,17 @@ function checkFigures(
   let stopMinutes = 0;
   /** The visit at each stop as the request makes it, in travel order. */
   const visits: number[] = [];
-  for (const { category, stopMinutes: shown, stopTimeSource } of stops.slice(0, -1)) {
-    const lengths = left.filter((stop) => stop.category === category);
-    const match =
-      lengths.find((stop) => (stop.dwell_minutes ?? USUAL_MINUTES[stop.category]) === shown) ??
-      lengths[0];
-    visits.push(match ? (match.dwell_minutes ?? USUAL_MINUTES[match.category]) : (shown ?? 0));
+  for (const made of stops.slice(0, -1)) {
+    const { category, stopMinutes: shown, stopTimeSource } = made;
+    const usual = category ? USUAL_MINUTES[category] : OTHER_MINUTES;
+    const lengths = left.filter((stop) => serves(stop, made, placeOf(made.ref)));
+    const match = lengths.find((stop) => (stop.dwell_minutes ?? usual) === shown) ?? lengths[0];
+    visits.push(match ? (match.dwell_minutes ?? usual) : (shown ?? 0));
     if (!match) continue; // reported as a stop that does not belong
     left.splice(left.indexOf(match), 1);
-    const minutes = match.dwell_minutes ?? USUAL_MINUTES[match.category];
+    const minutes = match.dwell_minutes ?? usual;
     stopMinutes += minutes;
-    expect(`the time at the ${match.category} stop`, shown, minutes);
+    expect(`the time at the ${category ?? 'named'} stop`, shown, minutes);
     expect('its source', stopTimeSource, match.dwell_minutes ? 'user' : 'estimate');
   }
   expect('the time at stops', timing.stopMinutes, stopMinutes);

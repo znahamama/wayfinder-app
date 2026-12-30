@@ -15,6 +15,7 @@ import {
 } from '@wayfinder/shared';
 import { hasForbiddenContent } from '../../maps/sanitize.js';
 import type { ToolSpec } from '../model/types.js';
+import { StopCategory } from '../stopKind.js';
 
 /** Exactly the shape the server issues, so a ref field can carry nothing else. */
 const Ref = z.string().regex(/^pl_[A-Za-z0-9_-]{22}$/);
@@ -37,7 +38,7 @@ export const ToolArgs = {
       stops: z
         .array(
           z.strictObject({
-            category: Category,
+            category: StopCategory,
             strength: Strength,
             place_query: Query.nullish(),
             dwell_minutes: z.number().int().min(1).max(MAX_DWELL_MINUTES).nullish(),
@@ -133,7 +134,11 @@ export const TOOL_SPECS: readonly ToolSpec[] = [
         description:
           'The stops the user asked for. At most 3; empty when none. When order_fixed is true, this is the order of travel: for "coffee after gas" list fuel, then coffee.',
         items: object({
-          category: oneOf(Category.options),
+          category: {
+            ...oneOf([...Category.options, 'other']),
+            description:
+              'The kind of stop. other: a place that is none of these kinds, such as a mall, an electronics store or a warehouse store. It needs place_query.',
+          },
           strength: STRENGTH,
           place_query: {
             description:

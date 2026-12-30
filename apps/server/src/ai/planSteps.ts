@@ -5,6 +5,8 @@ import { PlanStep } from '@wayfinder/shared';
 import type { Logger } from 'pino';
 import type { LatLng } from '../maps/types.js';
 import type { SolveProgress } from '../services/solve.js';
+import { categoryOf } from '../solver/candidates.js';
+import { isCategory } from './stopKind.js';
 
 /** Called without waiting. What it throws is dropped. */
 export type OnStep = (step: PlanStep) => void;
@@ -74,7 +76,13 @@ export class PlanSteps {
           kind: 'stop_places',
           places: [...pools.flatMap(({ kept }) => kept), ...pools.flatMap(({ surplus }) => surplus)]
             .slice(0, MAX_STOP_PLACES)
-            .map(({ category, place }) => ({ category, location: place.location })),
+            .map((candidate) => ({
+              category: categoryOf(candidate),
+              location: candidate.place.location,
+              ...(!isCategory(candidate.category) && {
+                stop: Number(candidate.category.replace('place ', '')),
+              }),
+            })),
         })),
       comparing: () => tell(() => ({ kind: 'comparing' })),
     };

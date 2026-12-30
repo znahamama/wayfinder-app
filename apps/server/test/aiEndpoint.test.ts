@@ -314,7 +314,7 @@ describe('AI logs', () => {
     const app = withScript(script, { logger: createLogger('info', stream) });
     expectKind(await askAs(form, app), 'plan');
     const logs = untimed(output());
-    expect(logs).toContain('"promptVersion":"planner.v3.2"');
+    expect(logs).toContain('"promptVersion":"planner.v3.3"');
     expect(logs).toContain('"argShapes"');
     expect(logs).toContain('unknown_tool');
     const TRACES = /puffin|iceberg|take me|(?<![\w-])(pl_|ChIJ)|47\.5|-52\.7/i;

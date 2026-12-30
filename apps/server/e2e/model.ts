@@ -21,6 +21,8 @@ export const REQUESTS = {
   tooSlow: 'Please bring me to Puffin Plaza Mall and find gas',
   diesel: 'Take me to Puffin Plaza Mall and stop for diesel',
   home: 'Take me home',
+  mallThenCoffee: 'Take me to Village Mall, stop at a coffee shop and take me to Best Buy',
+  forgetful: 'Take me to Village Mall, get a coffee and take me to Best Buy',
   restaurant: 'Take me to Puffin Plaza Mall and stop at a restaurant',
   addPharmacy:
     'After the gas station, also stop at a pharmacy, but I still have to make my deadline',
@@ -33,6 +35,7 @@ const READING_MS = 800;
 /** What a careful model records. Every stop is a must. */
 function intent(
   destination: string,
+  /** Kinds. A name with capital letters is a place that is none of them. */
   stops: string[],
   withinMinutes?: number,
   fuel: string | null = null,
@@ -41,7 +44,10 @@ function intent(
     name: 'record_intent',
     input: {
       destination_query: destination,
-      stops: stops.map((category) => ({ category, strength: 'must' })),
+      stops: stops.map((stop) => ({
+        ...(/^[A-Z]/.test(stop) ? { category: 'other', place_query: stop } : { category: stop }),
+        strength: 'must',
+      })),
       order_fixed: false,
       arrival_deadline_local: null,
       deadline_day: 'today',
@@ -99,6 +105,15 @@ const SCRIPTS: Readonly<Record<string, (chosen: boolean) => FakeStep[]>> = {
   ],
   [REQUESTS.diesel]: () => trip(MALL, ['fuel'], undefined, 'diesel'),
   [REQUESTS.home]: () => trip('home', []),
+  // As on a trip that somebody else tried: the mall is left out at first. The server asks for it, once.
+  [REQUESTS.mallThenCoffee]: () => [
+    { tools: [intent('Best Buy', ['coffee']), SEARCH] },
+    ...trip('Best Buy', ['Village Mall', 'coffee']),
+  ],
+  [REQUESTS.forgetful]: () => [
+    { tools: [intent('Best Buy', ['coffee']), SEARCH] },
+    ...trip('Best Buy', ['coffee']),
+  ],
   [REQUESTS.restaurant]: () => trip(MALL, ['restaurant']),
   [REQUESTS.addPharmacy]: () => [
     {

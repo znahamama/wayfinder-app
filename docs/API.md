@@ -316,7 +316,7 @@ HTTP/1.1 200 OK
  "rejected":[{"label":"Gas station","name":"Foghorn Gas","category":"fuel","reasons":["closed_at_arrival"],"explanation":"closed when you would arrive"}],"notes":[],
  "counts":{"evaluated":3,"verified":3},"calls":{"searches":1,"matrixElements":16,"routes":4},"allStopsRequired":true,
  "explanation":"Route to your destination with 1 stop: Stop 1 (fuel). Driving time is about 7 minutes. Estimated arrival is 4:14 PM NT, allowing 7 minutes at stops. Driving estimate from Google; stop time is an app estimate. That is 16 minutes before your deadline of 4:30 PM NT today.",
- "trace":{"traceId":"0b8f6a52-5d0c-4c53-9f0e-2f4f3f1f7a11","promptVersion":"planner.v3.2","model":"claude-sonnet-5-5","modelCalls":2,"toolCalls":[{"name":"record_intent","ok":true,"latencyMs":0},{"name":"search_places","ok":true,"latencyMs":310},{"name":"solve_constraints","ok":true,"latencyMs":1300}],"merged_duplicates":0,"mapsCalls":{"destinationSearches":1,"stopSearches":1,"matrixElements":16,"routes":4,"placeLookups":0,"requests":7},"latencyMs":6200,"inputTokens":8400,"outputTokens":420,"estimatedCostUsd":0.021,"usageComplete":true}}
+ "trace":{"traceId":"0b8f6a52-5d0c-4c53-9f0e-2f4f3f1f7a11","promptVersion":"planner.v3.3","model":"claude-sonnet-5-5","modelCalls":2,"toolCalls":[{"name":"record_intent","ok":true,"latencyMs":0},{"name":"search_places","ok":true,"latencyMs":310},{"name":"solve_constraints","ok":true,"latencyMs":1300}],"merged_duplicates":0,"mapsCalls":{"destinationSearches":1,"stopSearches":1,"matrixElements":16,"routes":4,"placeLookups":0,"requests":7},"latencyMs":6200,"inputTokens":8400,"outputTokens":420,"estimatedCostUsd":0.021,"usageComplete":true}}
 ```
 
 - `proposalId`, `planDigest` and `expiresAt` identify the stored proposal of exactly this plan. See "Proposals" below for confirming it.
@@ -340,6 +340,7 @@ HTTP/1.1 200 OK
 | `timing.departIso` | The moment the plans were judged by: "now" for this solve. Every time below counts from it |
 | `stops[].arrivalIso` | When the car gets to this place. For a stop: `departIso`, plus the legs up to it, plus the visits before it. For the destination: always equal to `timing.arrivalIso` |
 | `stops[].leaveIso` | Stops only: `arrivalIso` plus `stopMinutes` |
+| `stops[].category` | One of the eight kinds. Absent for the destination, which is the last one, and for a stop that is none of them, such as a mall |
 | `stops[].hours` | A stop: `open_for_visit` (open for the whole visit) or `not_verified`. The destination: `open_at_arrival`, `not_verified` or `closed_at_arrival` (the plan then also has a warning) |
 | `stops[].accessibility` | Only when the request asked for an accessibility need: `[{ "need": "wheelchair_entrance" \| "wheelchair_parking", "status": "yes" \| "no" \| "unknown" }]` on every stop and on the destination. `unknown` means the provider did not say |
 | `stops[].shortAddress` | The address, when Google gave one. Not part of the digest |
@@ -351,7 +352,7 @@ HTTP/1.1 200 OK
 - A stop's `ref` is the same in the plan, its alternatives, its options and a rerank of the same solve. Compare refs to tell which stops two plans share.
 - The AI-free path (`/routes/preview`) has none of these fields. It has no visit times: its `etaIso` is driving only.
 
-- `route.etaIso` is driving only. `timing.arrivalIso` adds the time at stops, which is what the user gave for a stop (1 to 240 minutes), or else comes from a fixed table (fuel 7, coffee 10, pharmacy 10, grocery 15, restaurant 30, EV charging 25, parking 0, ATM 3 minutes). `stops[].stopTimeSource` says which: `user` or `estimate`. Both are absent for the destination.
+- `route.etaIso` is driving only. `timing.arrivalIso` adds the time at stops, which is what the user gave for a stop (1 to 240 minutes), or else comes from a fixed table (fuel 7, coffee 10, pharmacy 10, grocery 15, restaurant 30, EV charging 25, parking 0, ATM 3, and 20 minutes for a stop without a kind). `stops[].stopTimeSource` says which: `user` or `estimate`. Both are absent for the destination.
 - `notes` names the times in the request that nothing was done with, for example `A time in your request wasn't used: '30 minutes'`. For a deadline tomorrow it also says `Departure-time planning isn't supported. Times assume you leave now.` Wishes that no data can check are named in one note, in the app's own words: `Not checked: quiet, patio.` The list is fixed: quiet, avoiding highways, patio, wifi and drive-through. These stay the same when the plans are ranked again. From 3 hours of driving it also has `This is a long drive: 2,635 km, 35 h 15 min. Check that it is the right place.`, for the plan at the top or for the first of the `options`. That one is made again for each ranking. `notes` is empty when there is nothing to say.
 - `rejected` lists at most five places of each kind. `notCompared` is present when that cut off places that were never compared, with one line for each kind: `Gas station: and 3 more not compared, because three others came first.`
 - `deadline` appears when the user gave one. `display` shows how it was read, in the server's `TIMEZONE`: `4:30 PM NT today`, `4:30 PM tomorrow NT`, or `3:00 PM NT on another day`. `status` compares it with `timing.arrivalIso`: `on_time` when the margin is at least the buffer of max(5 min, 10% of the driving time), `at_risk` below that, `late` when negative, and `deadline_passed` when the deadline is before now. `marginMinutes` is rounded down.
@@ -438,6 +439,11 @@ Errors use the usual envelope: 400 `validation_error`; 400 `invalid_selection` w
 | `ungrounded_number` | A time, detour or length of visit has no matching span of the right kind in the text, or belongs to another stop |
 | `ungrounded_day` | The recorded day is not the one the user gave |
 | `wrong_stop_order` | The text states an order of stops, and the record does not follow it |
+| `wrong_destination` | With more than one "take me to", the words name another place as the last one |
+| `kind_on_the_list` | A stop is recorded as `other`, and the text names one of the eight kinds for it |
+| `place_left_out` | The text asks for a named place that is not in the record. Once in a turn, and only with enough time |
+
+A stop recorded as `other` without a name answers `cannot_plan` with `needs_more_info`, for example `Which mall? Write its name, and I can plan the stop.`
 
 ## POST /api/v1/ai/solves/:solveId/rerank
 

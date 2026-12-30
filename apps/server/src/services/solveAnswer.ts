@@ -27,8 +27,9 @@ import {
   unstatedNeedNote,
   unstatedStopNote,
 } from '../ai/unstated.js';
+import { isCategory, type StopKind } from '../ai/stopKind.js';
 import type { Place } from '../maps/types.js';
-import { accessibilityOf } from '../solver/candidates.js';
+import { accessibilityOf, categoryOf } from '../solver/candidates.js';
 import { stopsShortOfPlaces } from '../solver/enumerate.js';
 import { bindingViolations, knownViolations, uncheckedPlans } from '../solver/select.js';
 import {
@@ -104,7 +105,9 @@ const REJECTED_PER_CATEGORY = 5;
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const minutes = (seconds: number) => Math.round(seconds / 60);
-const kindOf = (category: Category) => CATEGORIES[category].label;
+/** A kind of stop in our words. One that has none is what the user called it. */
+const kindOf = (kind: StopKind, constraints: Constraints): string =>
+  isCategory(kind) ? CATEGORIES[kind].label : askedFor(constraints, kind);
 
 export function presentPlan(
   report: Report,
@@ -122,7 +125,9 @@ export function presentPlan(
     notes: [...solve.notes, ...longDriveNote(evaluation)],
     timeZone,
     explanation: planExplanation({
-      stops: winner.shape.stops.map(({ candidate }) => candidate.category),
+      stops: winner.shape.stops.map(({ candidate: { category } }) =>
+        isCategory(category) ? category : askedFor(solve.constraints, category),
+      ),
       drivingSeconds: evaluation.drivingSeconds,
       visits: evaluation.visits,
       departMs: Date.parse(winner.itinerary.departIso),
@@ -270,7 +275,9 @@ function whyChosen(
     );
   }
   if (shape.omitted.length > 0) {
-    const left = shape.omitted.map((slot) => kindOf(constraints.stops[slot]?.category ?? 'fuel'));
+    const left = shape.omitted.map((slot) =>
+      kindOf(constraints.stops[slot]?.category ?? 'fuel', constraints),
+    );
     sentences.push(`It leaves out what you marked as optional: ${left.join(', ')}.`);
   }
   return sentences;
@@ -374,7 +381,7 @@ function requirement(violation: Violation, solve: Solve): string {
 
 /** A kind of stop for which places were found, and every one of them is closed. */
 export interface ClosedKind {
-  category: Category;
+  category: StopKind;
   found: number;
   /** Some more were found that do not meet another requirement. */
   someUnfit: boolean;
@@ -406,9 +413,10 @@ export function allClosed(
 }
 
 /** What the user asked for there: the name they typed, or the kind of stop. */
-function askedFor({ stops }: Constraints, category: Category): string {
+function askedFor({ stops }: Constraints, category: StopKind): string {
   const typed = stops.find((stop) => stop.category === category && stop.typed)?.typed;
-  return typed ? `"${typed}"` : kindOf(category);
+  if (typed) return `"${typed}"`;
+  return isCategory(category) ? CATEGORIES[category].label : 'Stop';
 }
 
 /** The nearest one comes first in the list of places below. */
@@ -431,7 +439,9 @@ function missingPlaces(solve: Solve): string[] {
   if (without.length > 0) return without;
   const { constraints, pools } = solve;
   const { slots, places } = stopsShortOfPlaces(constraints, pools);
-  const names = slots.map((slot) => kindOf(constraints.stops[slot]?.category ?? 'fuel'));
+  const names = slots.map((slot) =>
+    kindOf(constraints.stops[slot]?.category ?? 'fuel', constraints),
+  );
   return slots.length > 0 ? [`${names.join(', ')}: ${tooFewPlaces(slots.length, places)}`] : [];
 }
 
@@ -445,7 +455,7 @@ function stopsWithoutPlace({ constraints, pools }: Solve): string[] {
         kept.length === 0 &&
         constraints.stops.some((s) => s.category === category && s.strength === 'must'),
     )
-    .map(({ category, rejected }) => `${kindOf(category)}: ${withoutPlace(rejected)}`);
+    .map(({ category, rejected }) => `${kindOf(category, constraints)}: ${withoutPlace(rejected)}`);
 }
 
 /** Google does not say whether it meets a requirement, and nothing says that it does not. */
@@ -481,7 +491,7 @@ function optionSummary(
 ) {
   const left = solve.constraints.stops
     .filter((_, slot) => !shape.stops.some((stop) => stop.slot === slot))
-    .map(({ category }) => kindOf(category));
+    .map(({ category }) => kindOf(category, solve.constraints));
   const leftOut = `the optional ${left.length === 1 ? 'stop' : 'stops'} (${left.join(', ')})`;
   if (change === 'drop_stop') {
     const arrival = formatArrival(evaluation.arrivalMs, itinerary.departIso, timeZone);
@@ -538,7 +548,9 @@ function summarize(
   const list: ConstraintSummary[] = constraints.stops.map(({ category, strength }, slot) => ({
     kind: 'stop',
     strength,
-    label: `${kindOf(category)} stop`,
+    label: isCategory(category)
+      ? `${kindOf(category, constraints)} stop`
+      : `Stop at ${kindOf(category, constraints)}`,
     ...judge('stop', slot),
   }));
   const add = (
@@ -716,7 +728,7 @@ function constraintsOf(
       case 'fuel_type': {
         const stations = shape.stops
           .map(({ candidate }) => candidate)
-          .filter(({ category }) => category === 'fuel');
+          .filter((candidate) => categoryOf(candidate) === 'fuel');
         if (stations.length === 0) {
           const note = noFuelLeft(solve)
             ? 'It rules out every gas station that was found, so this plan has none.'
@@ -766,7 +778,7 @@ function constraintsOf(
     });
   }
   // A saved fuel type that played no part in this plan is not shown with it.
-  const hasStation = shape.stops.some(({ candidate }) => candidate.category === 'fuel');
+  const hasStation = shape.stops.some(({ candidate }) => categoryOf(candidate) === 'fuel');
   return hasStation || noFuelLeft(solve)
     ? summary
     : summary.filter(({ preference }) => preference !== 'fuel_type');
@@ -774,7 +786,10 @@ function constraintsOf(
 
 /** A saved fuel type is required, and no gas station that was found has it. */
 function noFuelLeft({ constraints, pools }: Solve): boolean {
-  const fuel = pools.find(({ category }) => category === 'fuel');
+  const fuel = pools.find(
+    ({ category, rejected }) =>
+      category === 'fuel' || rejected.some(({ candidate }) => categoryOf(candidate) === 'fuel'),
+  );
   return (
     constraints.fuelType?.isPreference === true &&
     fuel?.kept.length === 0 &&
@@ -896,12 +911,14 @@ function notChosen(
       .map(({ candidate }) => candidate);
     if (hidden.length > 0) {
       const why = whyLeftOut(hidden, solve.pools);
-      notCompared.push(`${kindOf(category)}: and ${hidden.length} more not compared, ${why}.`);
+      notCompared.push(
+        `${kindOf(category, solve.constraints)}: and ${hidden.length} more not compared, ${why}.`,
+      );
     }
     return all.slice(0, REJECTED_PER_CATEGORY).map(({ candidate, reasons }) => ({
       label: askedFor(solve.constraints, category),
       name: candidate.place.name,
-      category,
+      category: categoryOf(candidate),
       reasons,
       explanation: reasons
         .map((reason) =>

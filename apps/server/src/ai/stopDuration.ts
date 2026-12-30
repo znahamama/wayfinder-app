@@ -1,6 +1,7 @@
 // How long a visit to a stop takes, as a server function. It is deliberately not a model tool:
 // the model never does arithmetic on times. Values are fixed estimates.
 import type { Category, StopTimeSource } from '@wayfinder/shared';
+import { isCategory, type StopKind } from './stopKind.js';
 
 const STOP_MINUTES: Readonly<Record<Category, number>> = {
   fuel: 7,
@@ -13,8 +14,11 @@ const STOP_MINUTES: Readonly<Record<Category, number>> = {
   atm: 3,
 };
 
-export function estimateStopDuration(category: Category): number {
-  return STOP_MINUTES[category];
+/** For a place that is none of these kinds, such as a mall. */
+const OTHER_MINUTES = 20;
+
+export function estimateStopDuration(kind: StopKind | undefined): number {
+  return kind && isCategory(kind) ? STOP_MINUTES[kind] : OTHER_MINUTES;
 }
 
 /** The time at one stop, and who says so. */
@@ -24,10 +28,10 @@ export interface Visit {
 }
 
 /** What the user gave counts. The table is only for the rest. */
-export function visitOf(category: Category, given: number | null | undefined): Visit {
+export function visitOf(kind: StopKind | undefined, given: number | null | undefined): Visit {
   return given
     ? { minutes: given, source: 'user' }
-    : { minutes: estimateStopDuration(category), source: 'estimate' };
+    : { minutes: estimateStopDuration(kind), source: 'estimate' };
 }
 
 /** Departure plus driving plus every visit: the one sum behind plans, ETAs and deadlines. */

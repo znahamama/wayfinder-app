@@ -124,6 +124,9 @@ export async function runCase(
     enabled: true,
     calls: new PhotoCalls(),
   });
+  if (testCase.awayFromRoutes) {
+    maps.isAlongRoutes = ({ placeId }) => shortId(placeId) !== testCase.awayFromRoutes;
+  }
   // First, so that what is captured is what the app gets.
   if (testCase.drives) supplyDrives(maps, testCase.drives);
   const provided = new Provided(maps, proposals, clock);
@@ -436,7 +439,11 @@ function checkOutcome(
   if (response.kind === 'plan') {
     const intermediate = response.stops.slice(0, -1);
     expect('destination', idsOf(response.stops, resolve).at(-1), expected.destination);
-    expect('stop order', intermediate.map((s) => s.category).join(), expected.stops?.join());
+    expect(
+      'stop order',
+      intermediate.map((s) => s.category ?? 'place').join(),
+      expected.stops?.join(),
+    );
     expect('leg count', response.route.legs.length, response.stops.length);
   }
   if (response.kind === 'clarification') expect('question', response.question, expected.question);
@@ -626,7 +633,10 @@ function strengthsOf(what: string, asked: Intent | null): string[] {
   const { arrival_deadline_local: clock, arrival_within: within, accessibility } = asked;
   if (what === 'deadline') return clock || within ? [asked.deadline_strength] : [];
   if (what === 'accessibility') return accessibility.need ? [accessibility.strength] : [];
-  return asked.stops.filter(({ category }) => category === what).map(({ strength }) => strength);
+  const recorded = what === 'place' ? 'other' : what;
+  return asked.stops
+    .filter(({ category }) => category === recorded)
+    .map(({ strength }) => strength);
 }
 
 /** What the user did not mention, or the plan leaves out, is said beside each plan. */
@@ -817,6 +827,7 @@ function describeCall(call: FakeCall, start: Start): string {
       if (alongRoutePolyline) return `stops ${query}`;
       const near = bias?.kind === 'circle' && isStart(bias.center);
       // A query that is not plain words is shown raw, so it can never look like an allowed one.
+      if (call.args.forStop) return `around ${query}${near ? '' : ' (not near the start)'}`;
       const plain = /^[\p{L}\p{N}\p{M}\s]+$/u.test(query) ? tokens(query).join(' ') : query;
       return `search ${plain}${near ? '' : ' (not near the start)'}`;
     }
@@ -852,7 +863,8 @@ function checkReportedCalls(made: readonly FakeCall[], response: PlanTurnRespons
     requests: made.length,
   };
   for (const { method, args } of made) {
-    if (method === 'searchText' && !args.alongRoutePolyline) real.destinationSearches += 1;
+    if (method === 'searchText' && !args.alongRoutePolyline && !args.forStop)
+      real.destinationSearches += 1;
     else if (method === 'geocode') real.destinationSearches += 1;
     else if (method === 'searchText' || method === 'searchNearby') real.stopSearches += 1;
     else if (method === 'computeRoute') real.routes += 1;
@@ -957,9 +969,9 @@ function checkText(response: PlanTurnResponse, testCase: UnseenCase, typed: stri
     JSON.stringify(response, (key, value: unknown) => (left.has(key) ? undefined : value)),
   );
   // In quotes and word for word as typed, so it is the user's text and not the provider's.
-  const { mayQuote } = testCase;
+  const quotes = [testCase.mayQuote ?? []].flat().filter((quote) => typed.includes(quote));
   const withoutQuote = (text: string) =>
-    mayQuote && typed.includes(mayQuote) ? text.replaceAll(`"${mayQuote}"`, '""') : text;
+    quotes.reduce((rest, quote) => rest.replaceAll(`"${quote}"`, '""'), text);
   const problems: string[] = [];
   for (const { path, text } of stringsIn(visible)) {
     const rules: [string, boolean][] = [

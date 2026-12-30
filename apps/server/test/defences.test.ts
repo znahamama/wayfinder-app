@@ -119,6 +119,8 @@ const believeTheModel: Record<string, Swap> = {
         unstated: { stops: intent.stops.map(() => false), accessibility: false, fuelType: false },
         speaksOf: { accessibility: false, fuelType: false, tolls: false },
         leftOut: { stops: [], wishes: [], avoidsTolls: false },
+        asked: { missing: [], nameless: [], onTheList: null, route: null },
+        isOrderStated: false,
       },
     }),
 };

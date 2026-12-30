@@ -8,6 +8,7 @@ import type {
   PreferenceKey,
 } from '@wayfinder/shared';
 import { tokens } from '../ai/grounding.js';
+import { isCategory } from '../ai/stopKind.js';
 import type { SpeaksOf } from '../ai/unstated.js';
 import type { Place } from '../maps/types.js';
 import { accessibilityOf } from '../solver/candidates.js';
@@ -95,6 +96,10 @@ export function usePreferences(
   };
   const { accessibility, fuelType, avoidTolls = null, stops } = constraints;
   const hasGasStation = stops.some(({ category }) => category === 'fuel');
+  // "Esso" by its name alone can turn out to be one. Until then nothing is said about it, and
+  // without one the solver drops the wish again.
+  const mayHaveOne = stops.some(({ category }) => !isCategory(category));
+  const isFuelOpen = !without.includes('fuel_type') && !speaksOf.fuelType;
   const used: Constraints = {
     ...constraints,
     accessibility: isAsked(accessibility)
@@ -102,7 +107,9 @@ export function usePreferences(
       : (pick('accessibility_need', true, speaksOf.accessibility) ?? accessibility),
     fuelType: isAsked(fuelType)
       ? fuelType
-      : (pick('fuel_type', hasGasStation, speaksOf.fuelType) ?? fuelType),
+      : (pick('fuel_type', hasGasStation, speaksOf.fuelType) ??
+        (mayHaveOne && isFuelOpen ? savedWish(saved, 'fuel_type') : null) ??
+        fuelType),
     avoidTolls: avoidTolls ?? pick('avoid_tolls', true, speaksOf.tolls),
   };
 

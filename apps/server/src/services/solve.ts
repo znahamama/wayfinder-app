@@ -2,7 +2,6 @@
 // real routes, and stores a proposal for every plan that is shown. The solver decides, this file
 // only does the provider calls and keeps within their limits.
 import type {
-  Category,
   MapsCalls,
   Objective,
   Origin,
@@ -11,6 +10,7 @@ import type {
 } from '@wayfinder/shared';
 import type { Logger } from 'pino';
 import { deadlineAt, relabel } from '../ai/deadlineCheck.js';
+import { categoryOfPlace, isCategory, type StopKind } from '../ai/stopKind.js';
 import type { Clock } from '../clock.js';
 import { AppError } from '../errors.js';
 import { noMapsCalls } from '../maps/counting.js';
@@ -19,7 +19,7 @@ import { exactHaversineMeters } from '../maps/geo.js';
 import type { Place } from '../maps/types.js';
 import type { RefStore } from '../refs/refStore.js';
 import type { SolveStore } from '../refs/solveStore.js';
-import { arrivalWindow, buildPool } from '../solver/candidates.js';
+import { arrivalWindow, buildPool, categoryOf } from '../solver/candidates.js';
 import { enumeratePlans } from '../solver/enumerate.js';
 import { evaluatePlan } from '../solver/evaluate.js';
 import {
@@ -153,7 +153,7 @@ export interface SolveProgress {
 
 /** No verified place is the one the user named for a required stop. */
 export class NamedStopMissing extends Error {
-  constructor(readonly category: Category) {
+  constructor(readonly category: StopKind) {
     super('named stop not found');
   }
 }
@@ -164,7 +164,7 @@ export interface SolveInput extends Owner {
   constraints: Constraints;
   notes: readonly string[];
   /** The sentence for an optional stop whose named place cannot be verified. Needed with a name. */
-  notFound?: (category: Category) => string;
+  notFound?: (category: StopKind) => string;
   missing: readonly string[];
   canRemember: readonly PreferenceInput[];
   objective: Objective;
@@ -345,7 +345,7 @@ export async function prepare(
   {
     origin,
     destinationRef,
-    constraints,
+    constraints: asked,
     notes,
     notFound: notFoundNote,
     missing,
@@ -359,32 +359,53 @@ export async function prepare(
   const destination = refs.resolvePlace(destinationRef, sessionId);
   const end = destination.placeId;
 
-  const avoidTolls = Boolean(constraints.avoidTolls);
+  const avoidTolls = Boolean(asked.avoidTolls);
   const direct = await operations.run(`route:${end}${avoidTolls ? ':no tolls' : ''}`, () =>
     navigation.previewRoute({ origin, stops: [destinationRef] }, sessionId, budget, { avoidTolls }),
   );
   const directLeg = legOf(direct);
   progress?.directRoute(direct.encodedPolyline);
 
-  const categories = [...new Set(constraints.stops.map(({ category }) => category))];
-  const named = (category: Category) =>
-    constraints.stops.find((stop) => stop.category === category && stop.query);
-  const notFound: Category[] = [];
+  const categories = [...new Set(asked.stops.map(({ category }) => category))];
+  const named = (category: StopKind) =>
+    asked.stops.find((stop) => stop.category === category && stop.query);
+  const notFound: StopKind[] = [];
+  // The destination is no stop on the way to itself, also when both have the same name.
+  const onTheWay = (places: readonly Place[]) => places.filter(({ placeId }) => placeId !== end);
+  /** Known by its name alone: along the route, and only without a result once around the start. */
+  const findNamed = async (kind: StopKind, name: string) => {
+    const along = await operations.run(`stops:${kind}:${name}:${end}`, () =>
+      navigation.findNamedAlongRoute(name, direct.routeRef, sessionId, budget),
+    );
+    if (onTheWay(along).length > 0) return along;
+    return operations.run(`stops around:${kind}:${name}`, () =>
+      navigation.findNamedAround(name, origin, sessionId, budget),
+    );
+  };
   const found = await settleAll(
     categories.map(async (category) => {
       const { query, strength } = named(category) ?? {};
-      const places = await operations.run(`stops:${category}:${query ?? ''}:${end}`, () =>
-        navigation.findAlongRoute(category, direct.routeRef, sessionId, budget, query),
+      const places = onTheWay(
+        isCategory(category)
+          ? await operations.run(`stops:${category}:${query ?? ''}:${end}`, () =>
+              navigation.findAlongRoute(category, direct.routeRef, sessionId, budget, query),
+            )
+          : await findNamed(category, query ?? ''),
       );
-      // The destination is no stop on the way to itself, also when both have the same name.
-      const onTheWay = places.filter(({ placeId }) => placeId !== end);
-      if (query && onTheWay.length === 0) {
+      if (query && places.length === 0) {
         if (strength === 'must') throw new NamedStopMissing(category);
         notFound.push(category);
       }
-      return onTheWay;
+      return places;
     }),
   );
+  // A saved fuel type says nothing when no stop turned out to be a gas station.
+  const mayRefuel = categories.some(
+    (category, i) =>
+      category === 'fuel' || found[i]?.some((place) => categoryOfPlace(category, place) === 'fuel'),
+  );
+  const constraints: Constraints =
+    asked.fuelType?.isPreference && !mayRefuel ? { ...asked, fuelType: null } : asked;
   const nowMs = operations.poolsAt(clock());
   const window = arrivalWindow(constraints, nowMs, directLeg.durationSeconds, timeZone);
   const pools = categories.map((category, i) =>
@@ -632,13 +653,20 @@ class SolveRun {
     }
   }
 
-  private refOf({ place, category }: StopCandidate): string {
-    const { stopRefs } = this.solve;
+  private refOf(candidate: StopCandidate): string {
+    const { place, category } = candidate;
+    const { stopRefs, constraints } = this.solve;
     const key = `${category}:${place.placeId}`;
     let ref = stopRefs.get(key);
     if (!ref) {
       this.input.budget.assertActive();
-      ref = this.deps.refs.issuePlace(place, this.input.sessionId, { category });
+      ref = this.deps.refs.issuePlace(place, this.input.sessionId, {
+        category: categoryOf(candidate),
+        // Without a kind of ours, the user's own words are the only name for it that is kept.
+        userText: isCategory(category)
+          ? undefined
+          : constraints.stops.find((stop) => stop.category === category)?.typed,
+      });
       stopRefs.set(key, ref);
     }
     return ref;
@@ -678,7 +706,7 @@ class SolveRun {
         ...shape.stops.map(({ slot, candidate }) => ({
           ref: this.refOf(candidate),
           name: candidate.place.name,
-          category: candidate.category,
+          category: categoryOf(candidate),
           ...(constraints.stops[slot]?.notInRequest && { notInRequest: true as const }),
         })),
         { ref: this.solve.destinationRef, name: this.solve.destination.name },
@@ -928,7 +956,7 @@ export function traceOf({ pools, plans, constraints }: Solve, objective: Objecti
   const order = verificationOrder(estimates, objective, constraints);
   return {
     candidates: pools.map(({ category, kept, surplus, rejected }) => ({
-      category: category satisfies Category,
+      category: category satisfies StopKind,
       kept: kept.map(({ letter }) => letter),
       beyondLimit: surplus.length,
       rejected: rejected.map(({ candidate, reasons }) => ({

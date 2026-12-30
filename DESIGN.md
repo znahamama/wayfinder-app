@@ -143,10 +143,10 @@ I use `claude-sonnet-5-5` because it accepts strict tool schemas and I know the 
 
 **Versions** are Markdown files in [apps/server/src/ai/prompts](apps/server/src/ai/prompts), and the log names the version of each turn.
 
-| Prompt     | Now                                 | Before                 |
-| ---------- | ----------------------------------- | ---------------------- |
-| Planning   | `planner.v3.2`, since 20 December   | v1, v2, v2.1, v3, v3.1 |
-| Added stop | `trip-change.v3`, since 25 December | v1, v2                 |
+| Prompt     | Now                                 | Before                       |
+| ---------- | ----------------------------------- | ---------------------------- |
+| Planning   | `planner.v3.3`, since 29 December   | v1, v2, v2.1, v3, v3.1, v3.2 |
+| Added stop | `trip-change.v3`, since 25 December | v1, v2                       |
 
 **Schemas and checks.** Every tool is strict at the provider. The server checks again with zod, then compares times, limits, order and names with the user's text, and accepts only references from this turn and session.
 
@@ -175,6 +175,8 @@ A language model can be wrong about a sum without a sign of it. So every time, d
 - **Must and prefer.** A must removes a plan. A prefer only ranks it. A fact that Google does not report fails a must for a stop. For the destination, which the user chose by name, it gives a warning.
 - **Candidates.** Up to 3 places for each stop. Those that miss a must for accessibility or fuel type are out first, and places that cannot be open come last. That gives at most 226 combinations of places and orders.
 - **A stop by its name** must have every word the user typed in its name or address. A required one that is not found gives no plan. An optional one is left out with a note.
+- **A stop that is none of the eight kinds,** such as a mall, is recorded as `other` with its name (added after the submission). It is searched for along the route, and once more around the start when nothing is found. If its main type at Google is one of the kinds, it gets that kind and its checks. Its visit counts as 20 minutes.
+- **A named place that the model leaves out** goes back to it once. If it is still missing, the plan and the review page name it. Code finds it by words such as "take me to" and "stop at", and at the beginning of a list such as "Village Mall, coffee shop, Best Buy".
 - **Matrix.** One matrix of estimates ranks all of them. Estimates only choose which real routes to compute, and are never shown.
 - **Verification.** Real routes are computed for the best 3, and up to 5 if none fits. Opening hours must cover the whole visit. Unknown hours are allowed and flagged.
 - **Objectives.** Fastest, shortest distance, accessible first, fewest stops. They compare in a fixed order, without weights. Changing the objective needs no model call.
@@ -268,12 +270,16 @@ How long each thing is kept is in [Security and privacy](docs/SECURITY_PRIVACY.m
 
 | Measurement                                                                                                                                                                   | Commit    | Maps | Sample              | Median       | Slow end              | Cost                        |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---- | ------------------- | ------------ | --------------------- | --------------------------- |
-| [Last full live evaluation](apps/server/eval/results/live-2026-12-28T00-20-30.699Z.json), planning                                                                            | `de29c80` | Fake | 180 runs, 225 turns | 4.1 s        | p95 5.8 s, max 10.0 s | Mean at least $0.0098 a run |
+| [Last full live evaluation](apps/server/eval/results/live-2026-12-29T15-59-51.265Z.json), planning                                                                            | `e5dc271` | Fake | 225 runs, 285 turns | 4.9 s        | p95 7.0 s, max 10.0 s | Mean at least $0.0100 a run |
+| The same run, added stop                                                                                                                                                      | `e5dc271` | Fake | 15                  | 2.0 s        | p95 5.0 s             | Mean $0.0017                |
+| [The full live evaluation before it](apps/server/eval/results/live-2026-12-28T00-20-30.699Z.json), planning                                                                   | `de29c80` | Fake | 180 runs, 225 turns | 4.1 s        | p95 5.8 s, max 10.0 s | Mean at least $0.0098 a run |
 | The same run, added stop                                                                                                                                                      | `de29c80` | Fake | 15                  | 1.7 s        | p95 2.3 s             | Mean $0.0017                |
 | [Gas and coffee, before](evidence/smoke/measure-planning-2026-12-23T08-53-05-597Z.json) early work and cache                                                                  | See note  | Real | 5                   | 6.9 s        | max 7.5 s             | Median $0.026               |
 | Gas and coffee, with both: [round 1](evidence/smoke/measure-planning-2026-12-23T08-58-44-100Z.json), [round 2](evidence/smoke/measure-planning-2026-12-23T09-07-37-764Z.json) | See note  | Real | 5 and 5             | 5.6 s, 5.4 s | max 5.8 s, 5.5 s      | Median $0.008               |
 
-"At least", because one run ended before the model reported its usage. Google's cost is not in the table.
+"At least", because in each of the two evaluations one run ended before the model reported its usage. Google's cost is not in the table.
+
+**Planning got slower between the last two evaluations:** from 4.1 to 4.9 s at the median and from 5.8 to 7.0 s at p95. The 36 cases that are in both runs got slower too, so the new cases are not the reason. The prompt and the code changed between the runs, and the files do not show the cause. 239 of 240 runs passed, and the one failure was a timeout. More: [TESTS.md](TESTS.md#figures-of-the-run-with-239-of-240).
 
 Note: the files with real maps name no commit. They were added with the change they measure, in `f29f3e4` on 23 December, and were not repeated since. They leave out HTTP and the database. In the rounds with the cache it was warm. A turn that fills the cache costs about $0.019, which I worked out and did not measure.
 
@@ -302,8 +308,10 @@ More of them, with dates, are in [DECISIONS.md](docs/DECISIONS.md).
 - An accessibility need applies to every stop of a plan, not to one of them.
 - When a stop is named, a plan can have only one stop of that kind. Nicknames such as "Timmies" are not found.
 - Budget and scenic routes are not applied. The app says so.
-- The note about left-out stops can miss an unusual wording, or a number of stops such as "two coffees". When the model leaves out a whole name, the app does not notice.
-- A deadline it cannot read, such as "in 20-30 minutes", costs an extra model call. In each of the last two full live evaluations one of five such runs went over 10 seconds. A time of leaving such as "tonight around 9" can cost one too, and took 7.4 to 8.9 s.
+- The note about left-out stops can miss an unusual wording, or a number of stops such as "two coffees". A name that was left out is noticed after words such as "take me to", "stop at" and "visit", but not in small letters after "via", "at" or "then".
+- A stop whose name has a word for one of the eight kinds is checked as that kind. So "Cash Converters" and "Food Basics" are refused.
+- The model may take a warehouse store such as Costco for a grocery store. Google lists it as something else, so it is then refused.
+- A deadline it cannot read, such as "in 20-30 minutes", costs an extra model call. In each of the last three full live evaluations one of five such runs went over 10 seconds. A time of leaving such as "tonight around 9" can cost one too, and took 7.4 to 9.0 s.
 - A word such as "Premium" or "Diesel" in the name of the start counts as a wish for that fuel. A saved fuel type is then not used, and the plan says so.
 - A clarification is the only memory between requests. Before the trip starts, "add a coffee stop" is read as a new request.
 
@@ -319,7 +327,7 @@ More of them, with dates, are in [DECISIONS.md](docs/DECISIONS.md).
 **On the way**
 
 - There are no turn instructions, only the line and the next stop.
-- A stop can only be added, not removed or replaced. None can be added while the user is at a stop.
+- A stop can only be added, not removed or replaced, and it must be one of the eight kinds. None can be added while the user is at a stop.
 - An added stop is not checked against needs of the first plan, because they are not stored. A time in its sentence is not used. The card says both.
 - Turning around on the same road does not count as off route, and the way back is not added to the arrival time until a new route is computed.
 - A length of time on another day, such as "tomorrow in 20 minutes", is marked as not checked in the plan. During the drive there is no such mark.

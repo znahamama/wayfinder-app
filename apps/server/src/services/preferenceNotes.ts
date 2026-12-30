@@ -12,6 +12,7 @@ import {
   tooDear,
   type PreferredKind,
 } from '../solver/preferred.js';
+import { categoryOf } from '../solver/candidates.js';
 import { eligiblePlans, feasibleByObjective } from '../solver/select.js';
 import type { Constraints, Evaluation, PlanShape, StopCandidate } from '../solver/types.js';
 import type { Solve, SolvedPlan } from './solve.js';
@@ -59,7 +60,8 @@ export function preferenceNotes(
   for (const kind of kinds) {
     if (better.includes(kind)) continue;
     const missing = winner.shape.stops.some(
-      ({ candidate }) => concerns(kind, candidate.category) && !meets(kind, candidate, constraints),
+      ({ candidate }) =>
+        concerns(kind, categoryOf(candidate)) && !meets(kind, candidate, constraints),
     );
     if (missing) notes[kind] = whyNotMet(kind, solve, objective, winner.shape, fastest);
   }
@@ -87,7 +89,8 @@ function reasonFor(
 ): string {
   const everywhere = (kind: PreferredKind) =>
     shape.stops.every(
-      ({ candidate }) => !concerns(kind, candidate.category) || meets(kind, candidate, constraints),
+      ({ candidate }) =>
+        !concerns(kind, categoryOf(candidate)) || meets(kind, candidate, constraints),
     );
   const nouns = kinds.filter(everywhere).map((kind) => nounOf(kind, constraints));
   return [
@@ -113,13 +116,14 @@ function whyNotMet(
   const isFuel = kind === 'fuel_type';
   const score = ({ stops }: PlanShape) =>
     stops.filter(
-      ({ candidate }) => concerns(kind, candidate.category) && meets(kind, candidate, constraints),
+      ({ candidate }) =>
+        concerns(kind, categoryOf(candidate)) && meets(kind, candidate, constraints),
     ).length;
 
   // The places that could have been used where the plan shown has one that does not meet it.
   const lacking = new Set(
     shown.stops.flatMap(({ candidate }) =>
-      concerns(kind, candidate.category) && !meets(kind, candidate, constraints)
+      concerns(kind, categoryOf(candidate)) && !meets(kind, candidate, constraints)
         ? [candidate.category]
         : [],
     ),

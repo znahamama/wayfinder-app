@@ -45,7 +45,10 @@ export function checkFacts(response: PlanTurnResponse, known: Known): string[] {
     const same = known.provided
       .placesFound()
       .some((p) => isShownAs(p, name, category, known.provided.asked));
-    if (!same) problems.push(`a place not chosen is shown as ${category}, unlike maps returned it`);
+    if (!same)
+      problems.push(
+        `a place not chosen is shown as ${category ?? 'one without a kind'}, unlike maps returned it`,
+      );
   }
   return problems;
 }
@@ -66,8 +69,12 @@ const plansIn = (
 /** Only links, coordinates and the like are taken out of what maps returned. */
 const shownText = (text: string | undefined) => (text && sanitizePlaceText(text)) || undefined;
 
-const isShownAs = (place: Place, name: string, category: Category, asked: Intent | null) =>
-  shownText(place.name) === name && isStopOf(category, place, asked);
+const isShownAs = (
+  place: Place,
+  name: string,
+  category: Category | undefined,
+  asked: Intent | null,
+) => shownText(place.name) === name && isStopOf(category, place, asked);
 
 function checkPlace(
   where: string,

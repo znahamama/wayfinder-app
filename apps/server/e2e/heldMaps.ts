@@ -9,7 +9,7 @@ import type {
   RoutePoint,
   SearchTextArgs,
 } from '../src/maps/types.js';
-import { LOOKOUT } from './places.js';
+import { LOOKOUT, VILLAGE } from './places.js';
 
 const HOLD_MS = 500;
 
@@ -25,7 +25,10 @@ export class HeldMaps extends FakeMapsAdapter {
   override async searchText(args: SearchTextArgs, signal?: AbortSignal): Promise<Place[]> {
     const along = args.alongRoutePolyline !== undefined && args.alongRoutePolyline === this.road;
     await this.hold(along || args.query === LOOKOUT.name, signal);
-    return super.searchText(args, signal);
+    const found = await super.searchText(args, signal);
+    // Maps knows "Village Mall" under its other name. "The mall" stays the question of two malls that
+    // the other journeys answer.
+    return /village/i.test(args.query) ? [VILLAGE] : found.filter((one) => one !== VILLAGE);
   }
 
   override async computeRoute(args: ComputeRouteArgs, signal?: AbortSignal) {

@@ -10,6 +10,7 @@ import {
   type RejectedCandidate,
 } from '@wayfinder/shared';
 import type { NoPlanAnswer } from '../planning/types';
+import { isTyped, type AskedStop, type Typed } from './askedStop';
 import { NO_PLAN_SEVERAL, noPlanWords, optionTitleWords } from './copy';
 import { formatShortArrival } from './format';
 
@@ -21,9 +22,9 @@ export type NoPlanCause =
       /** Nothing was left out. If something was, it could still be in time. */
       allChecked: boolean;
       /** The stops that were asked for. */
-      stops: readonly Category[];
+      stops: readonly AskedStop[];
       /** The earliest arrival among the options, and the stops that it leaves out. */
-      earliest: { time: string; without: readonly Category[] } | null;
+      earliest: { time: string; without: readonly AskedStop[] } | null;
       /** An option is in time without a stop that was only a wish. */
       fitsWithout: boolean;
     }
@@ -56,10 +57,10 @@ interface NeedCause<K> {
 }
 
 /** What a cause is about: a kind of stop, or the name that the user typed for it, in quotes. */
-export interface Place {
-  category: Category;
-  typed: string | null;
-}
+export type Place =
+  | { category: Category; typed: string | null }
+  /** A stop that is none of the kinds: its name is all there is. */
+  | { category: null; typed: Typed };
 
 /** "4:59 PM NT today" as a headline has it: "4:59 PM". Another day than today stays. */
 export function shortDeadline(display: string): string | null {
@@ -69,25 +70,27 @@ export function shortDeadline(display: string): string | null {
   return day ? `${time} ${day}` : time;
 }
 
-const categoryOf = (label: string): Category | undefined =>
-  Category.options.find((one) => CATEGORIES[one].label === label);
+/** "Gas station", or a name in quotation marks. */
+const askedStop = (label: string): AskedStop | undefined =>
+  isTyped(label) ? label : Category.options.find((one) => CATEGORIES[one].label === label);
 const stopLines = (constraints: readonly ConstraintSummary[]) =>
   constraints.flatMap(({ kind, label, status }) => {
-    const category = kind === 'stop' ? categoryOf(label.replace(/ stop$/, '')) : undefined;
-    return category ? [{ category, status }] : [];
+    // "Gas station stop", or `Stop at "Village Mall"`.
+    const asked = kind === 'stop' && askedStop(label.replace(/ stop$|^Stop at /, ''));
+    return asked ? [{ asked, status }] : [];
   });
 
 /** The stops of an option, without the destination, and those of the request that it leaves out. */
 export function stopsOf({ stops, constraintSummary }: PlanOption): {
-  kept: Category[];
-  left: Category[];
+  kept: AskedStop[];
+  left: AskedStop[];
 } {
-  return {
-    kept: stops.slice(0, -1).flatMap(({ category }) => category ?? []),
-    left: stopLines(constraintSummary).flatMap(({ category, status }) =>
-      status === 'not_satisfied' ? [category] : [],
-    ),
-  };
+  const lines = stopLines(constraintSummary);
+  const left = lines.flatMap(({ asked, status }) => (status === 'not_satisfied' ? [asked] : []));
+  const kinds = stops.slice(0, -1).flatMap(({ category }) => category ?? []);
+  // The name of a stop is only in the request. Its place can have a kind all the same.
+  const kept = lines.flatMap(({ asked, status }) => (status === 'not_satisfied' ? [] : [asked]));
+  return { kept: kept.some(isTyped) ? kept : kinds, left };
 }
 
 const arrivalOf = ({ timing }: PlanOption, timeZone: string) =>
@@ -97,9 +100,13 @@ const arrivalOf = ({ timing }: PlanOption, timeZone: string) =>
 export const optionTitle = (option: PlanOption, timeZone: string): string =>
   optionTitleWords(arrivalOf(option, timeZone), stopsOf(option).left, option.change);
 
-const placeOf = (category: Category, rejected: readonly RejectedCandidate[]): Place => {
-  const label = rejected.find((one) => one.category === category)?.label;
-  return { category, typed: label?.startsWith('"') ? label : null };
+/** A name is on the places that were found for it, and their kind on those for a kind. */
+const isFor = (asked: AskedStop) => (one: RejectedCandidate) =>
+  isTyped(asked) ? one.label === asked : one.category === asked;
+const placeOf = (asked: AskedStop, rejected: readonly RejectedCandidate[]): Place => {
+  if (isTyped(asked)) return { category: null, typed: asked };
+  const label = rejected.find(isFor(asked))?.label;
+  return { category: asked, typed: label?.startsWith('"') ? label : null };
 };
 
 const CLOSED: ReadonlySet<string> = new Set(['closed_at_arrival', 'closes_during_visit']);
@@ -126,34 +133,38 @@ function openingOf(message: string): string | null {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-function closedCauses({ rejected, message }: NoPlanAnswer): NoPlanCause[] {
-  const closed = Category.options.flatMap((category) => {
+function closedCauses(answer: NoPlanAnswer): NoPlanCause[] {
+  const { rejected, message } = answer;
+  const names = stopLines(answer.constraintSummary).flatMap(({ asked }) =>
+    isTyped(asked) ? [asked] : [],
+  );
+  const closed = [...Category.options, ...new Set(names)].flatMap((asked) => {
     const compared = rejected.filter(
       (one) =>
-        one.category === category &&
+        isFor(asked)(one) &&
+        // What was found for a name is counted there, whatever its kind is.
+        (isTyped(asked) || !names.some((name) => name === one.label)) &&
         !one.reasons.includes(NOT_COMPARED) &&
         !one.reasons.some(isAboutNeeds),
     );
     const reasons = compared.flatMap((one) => one.reasons);
     if (reasons.length === 0 || !reasons.every((reason) => CLOSED.has(reason))) return [];
-    return [{ category, closesTooSoon: reasons.includes('closes_during_visit') }];
+    return [{ asked, closesTooSoon: reasons.includes('closes_during_visit') }];
   });
   if (closed.length === 0) {
     return [{ kind: 'closed', place: null, closesTooSoon: false, opens: null }];
   }
-  return closed.map(({ category, closesTooSoon }) => ({
+  return closed.map(({ asked, closesTooSoon }) => ({
     kind: 'closed',
-    place: placeOf(category, rejected),
+    place: placeOf(asked, rejected),
     closesTooSoon,
     opens: closed.length === 1 ? openingOf(message) : null,
   }));
 }
 
 /** "diesel", "wheelchair-accessible parking": what the places of this kind were turned down for. */
-function needsOf(category: Category, answer: NoPlanAnswer): string[] {
-  const reasons = answer.rejected
-    .filter((one) => one.category === category)
-    .flatMap((one) => one.reasons);
+function needsOf(asked: AskedStop, answer: NoPlanAnswer): string[] {
+  const reasons = answer.rejected.filter(isFor(asked)).flatMap((one) => one.reasons);
   return (['fuel_type', 'accessibility'] as const).flatMap((kind) => {
     if (!reasons.some((reason) => reason.startsWith(kind))) return [];
     const label = answer.constraintSummary.find((one) => one.kind === kind)?.label;
@@ -165,23 +176,23 @@ function needsOf(category: Category, answer: NoPlanAnswer): string[] {
 
 /** `text` is "Gas station: none of the 3 places found on the way meets your requirements". */
 function withoutPlace(text: string, answer: NoPlanAnswer): NoPlanCause | null {
-  const [, kinds = '', what = ''] = /^([^:]+): (.+)$/.exec(text) ?? [];
+  const [, kinds = '', what = ''] = /^("[^"]*"|[^:]+): (.+)$/.exec(text) ?? [];
   const few = /^(\d+) stops need different places, and only (\d+) /.exec(what);
   if (few) return { kind: 'too_few', needed: Number(few[1]), found: Number(few[2]) };
-  const category = categoryOf(kinds);
-  if (!category) return null;
-  const place = placeOf(category, answer.rejected);
+  const asked = askedStop(kinds);
+  if (!asked) return null;
+  const place = placeOf(asked, answer.rejected);
   if (what.startsWith('no verified place was found')) return { kind: 'nothing_found', place };
   const unmet = /not meet your requirements|\bmeets your requirements/.test(what);
   const unreported = /not report everything|\breports everything/.test(what);
   if (!unmet && !unreported) return null;
   const kind = unmet && unreported ? 'unmet_or_unreported' : unmet ? 'unmet' : 'unreported';
-  return { kind, place, needs: needsOf(category, answer) };
+  return { kind, place, needs: needsOf(asked, answer) };
 }
 
 function causesFor(text: string, answer: NoPlanAnswer): NoPlanCause[] {
   const { constraintSummary, options, timeZone } = answer;
-  const stops = stopLines(constraintSummary).map(({ category }) => category);
+  const stops = stopLines(constraintSummary).map(({ asked }) => asked);
   const display = /^Arrive by (.+)$/.exec(text)?.[1];
   if (display !== undefined) {
     const [first] = options

@@ -4,6 +4,7 @@
 import { Category, type AccessibilityNeed, type FuelType } from '@wayfinder/shared';
 import { CATEGORY_WORDS } from './categoryWords.js';
 import { destinationTokens, phraseTokens, stopNameWords, type TokenRange } from './grounding.js';
+import { isCategory, kindsOf, type StopKind } from './stopKind.js';
 import type { TimeReading } from './timeExpressions.js';
 import type { Intent } from './tools/definitions.js';
 
@@ -72,7 +73,7 @@ export interface Word {
 }
 /** Words `from` to `to` (not included) ask for a stop. */
 interface Mention {
-  category: Category;
+  category: StopKind;
   from: number;
   to: number;
   isPlural: boolean;
@@ -227,9 +228,11 @@ function unstatedStops(
   words: readonly Word[],
   reading: TimeReading,
 ): boolean[] {
-  const named = stops.map(({ category, place_query: query }): Mention[] => {
+  const kinds = kindsOf(stops);
+  const named = stops.map(({ place_query: query }, i): Mention[] => {
+    const category = kinds[i];
     const at = query ? phraseTokens(query, reading)[0] : undefined;
-    if (!query || !at || stopNameWords(query, category).length === 0) return [];
+    if (!query || !category || !at || stopNameWords(query, category).length === 0) return [];
     const name = reading.tokens
       .slice(at.from, at.to)
       .flatMap(({ word }) => (word === '-' ? [] : word));
@@ -244,8 +247,8 @@ function unstatedStops(
   const mentions = [...kindMentions(words), ...named.flat()].sort((a, b) => a.from - b.from);
   const quantities = quantitiesOf(words, mentions);
   const flags = stops.map(() => true);
-  for (const category of new Set(stops.map((stop) => stop.category))) {
-    const own = stops.flatMap((stop, i) => (stop.category === category ? [i] : []));
+  for (const category of new Set(kinds)) {
+    const own = kinds.flatMap((kind, i) => (kind === category ? [i] : []));
     const isNamed = (i: number) => (named[i] ?? []).length > 0;
     const namedFirst = [...own.filter(isNamed), ...own.filter((i) => !isNamed(i))];
     const asked = stopsAskedFor(category, mentions, quantities, words);
@@ -255,11 +258,11 @@ function unstatedStops(
 }
 
 /** Every word for a kind of stop, of all kinds. */
-export function kindMentions(words: readonly Word[]): Mention[] {
+export function kindMentions(words: readonly Word[]): (Mention & { category: Category })[] {
   return Category.options.flatMap((category) =>
     [...CATEGORY_WORDS[category], ...MORE_CATEGORY_WORDS[category]].flatMap((phrase) => {
       const { length } = phrase.split(' ');
-      return positions(phrase.split(' '), words).map((from): Mention => {
+      return positions(phrase.split(' '), words).map((from) => {
         const to = from + length;
         const isPlural = PLURALS.has(phrase) || PLURAL_NOUNS.has(words[to]?.word ?? '');
         return { category, from, to, isPlural, isName: false };
@@ -270,7 +273,7 @@ export function kindMentions(words: readonly Word[]): Mention[] {
 
 /** How many stops of this kind the words ask for. */
 function stopsAskedFor(
-  category: Category,
+  category: StopKind,
   mentions: readonly Mention[],
   quantities: ReadonlyMap<Mention, readonly number[]>,
   words: readonly Word[],
@@ -394,8 +397,8 @@ const sentence = (thing: string, what: string, where: Where) =>
   `You did not mention ${thing}. ${ENDINGS[where](what)}`;
 
 /** `isExtra`: the user mentioned this kind of stop, but fewer of them. */
-export const unstatedStopNote = (category: Category, where: Where, isExtra = false) => {
-  const noun = STOP_NOUNS[category];
+export const unstatedStopNote = (kind: StopKind, where: Where, isExtra = false) => {
+  const noun = isCategory(kind) ? STOP_NOUNS[kind] : 'a place with this name';
   return sentence(isExtra ? `another ${noun.replace(/^an? /, '')}` : noun, 'stop', where);
 };
 export const unstatedNeedNote = (need: AccessibilityNeed, where: 'in_plan' | 'no_plan') =>

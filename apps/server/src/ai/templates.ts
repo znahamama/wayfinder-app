@@ -5,11 +5,13 @@ import {
   formatArrival,
   formatDuration,
   type CannotPlanReason,
-  type Category,
   type FallbackReason,
 } from '@wayfinder/shared';
 import type { DeadlineResult } from './deadlineCheck.js';
+import type { MissingPlace } from './askedPlaces.js';
+import { isKindOfPlace, redactUserText } from './grounding.js';
 import type { VisitLimit } from './requestGrounding.js';
+import { isCategory, type StopKind } from './stopKind.js';
 import type { Visit } from './stopDuration.js';
 
 export function clarificationQuestion(): string {
@@ -64,12 +66,15 @@ export type NamedStopProblem = 'not_found' | 'several';
 
 /** Quotes the user's own words, as they were typed. */
 export function namedStopMessage(
-  category: Category,
+  category: StopKind,
   typed: string | undefined,
   problem: NamedStopProblem,
 ): string {
-  const kind = CATEGORIES[category].label;
   const place = quoted(typed);
+  if (!isCategory(category)) {
+    return `I could not verify ${place} as a stop. Check the name, or use Pick stops yourself.`;
+  }
+  const kind = CATEGORIES[category].label;
   switch (problem) {
     case 'not_found':
       return `I could not verify ${place} on the way (${kind}). Check its name or road, or ask for this kind of stop without a name.`;
@@ -79,13 +84,60 @@ export function namedStopMessage(
 }
 
 /** For an optional one, which gives a plan without it. */
-export function namedStopLeftOutNote(category: Category, typed: string | undefined): string {
+export function namedStopLeftOutNote(category: StopKind, typed: string | undefined): string {
+  if (!isCategory(category)) {
+    return `I could not verify ${quoted(typed)} as a stop, so no plan has this stop.`;
+  }
   return `I could not verify ${quoted(typed)} on the way (${CATEGORIES[category].label}), so no plan has this stop.`;
 }
 
+/** "Stop at a mall": a kind of place that is no kind of stop, or "my office". Nothing is guessed. */
+export function namelessStopMessage(typed: string | undefined): string {
+  const which =
+    typed && isKindOfPlace(typed)
+      ? `Which ${typed.toLowerCase()}?`
+      : `I cannot tell which place ${typed ? `"${typed}"` : 'you mean'} is.`;
+  return `${which} Write its name, and I can plan the stop.`;
+}
+
+/** For an optional one, which gives a plan without it. */
+export const namelessStopNote = (typed: string | undefined): string =>
+  `You mentioned ${typed ? `"${cut(typed)}"` : 'a place'} without its name, so no plan has this stop.`;
+
+/** Longer than any name. What was read is no name then, and is cut. */
+const MAX_QUOTED = 60;
+const cut = (text: string) =>
+  text.length > MAX_QUOTED ? `${text.slice(0, MAX_QUOTED).trimEnd()}...` : text;
+
+/**
+ * Places that the user's words ask for and that were not recorded. Always true as it stands: it says
+ * what was read, and that no stop was planned for it.
+ */
+export function missingPlaceNotes(
+  places: readonly MissingPlace[],
+  recordedStops: number,
+  maxStops: number,
+): string[] {
+  const isFull = recordedStops >= maxStops;
+  return places.map(({ text, isNameless }, i) => {
+    const what = `You mentioned "${cut(redactUserText(text))}", but it was not planned as a stop.`;
+    if (isNameless) return `${what} Write its name to add it.`;
+    return isFull && i === places.length - 1
+      ? `${what} Trips can have up to ${maxStops} stops.`
+      : what;
+  });
+}
+
+/** For "take me to" more than once, when the words do not settle the order. */
+export function orderReadNote(names: readonly string[]): string {
+  const places = names.map((name) => `"${cut(name)}"`).join(', then ');
+  return `The order in your request was not clear. It was read as ${places}.`;
+}
+
 /** The plan needs one number. This says which one, where the user gave a limit. */
-export function visitLimitNote({ category, minutes: count, kind, text }: VisitLimit): string {
-  const plan = `You asked for '${text}' (${CATEGORIES[category].label}). The plan counts ${minutes(count)} there`;
+export function visitLimitNote({ category, name, minutes: count, kind, text }: VisitLimit) {
+  const where = isCategory(category) ? CATEGORIES[category].label : quoted(name);
+  const plan = `You asked for '${text}' (${where}). The plan counts ${minutes(count)} there`;
   return kind === 'at_least'
     ? `${plan}, so a longer visit makes you arrive later.`
     : `${plan}, the longest you gave.`;
@@ -103,7 +155,8 @@ export function fallbackMessage(reason: FallbackReason): string {
 }
 
 export function planExplanation(plan: {
-  stops: readonly Category[];
+  /** A kind of ours, or the user's own name for the stop. */
+  stops: readonly string[];
   drivingSeconds: number;
   visits: readonly Visit[];
   departMs: number;
@@ -116,7 +169,7 @@ export function planExplanation(plan: {
   const arrival = formatArrival(plan.arrivalMs, plan.departMs, plan.timeZone);
   const driving = `Driving time is about ${longTime(Math.max(1, Math.round(plan.drivingSeconds / 60)))}.`;
   const count = plan.stops.length;
-  const list = plan.stops.map((category, i) => `Stop ${i + 1} (${category.replaceAll('_', ' ')})`);
+  const list = plan.stops.map((stop, i) => `Stop ${i + 1} (${stop.replaceAll('_', ' ')})`);
   const sentences =
     count > 0
       ? [

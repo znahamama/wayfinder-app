@@ -42,7 +42,7 @@ export function placeMeets(
 }
 
 /** Is this wish about a stop of this kind? */
-export const concerns = (kind: PreferredKind, category: Category) =>
+export const concerns = (kind: PreferredKind, category: Category | undefined) =>
   kind === 'accessibility' || category === 'fuel';
 
 /** How many stops meet it. */

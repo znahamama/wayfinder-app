@@ -2,10 +2,10 @@
 // with a role. Spans never overlap, so one number never means two things. What the model records is
 // compared with these spans (requestGrounding.ts). Wording that is not certain gives a span without
 // a value, or none: it grounds nothing. The limits are listed in DECISIONS, "CP3 pass 2".
-import type { Category } from '@wayfinder/shared';
 import { wallClock } from '@wayfinder/shared';
 import { replaceForbidden } from '../maps/sanitize.js';
 import { categoryMentions, type Mention } from './categoryWords.js';
+import type { StopKind } from './stopKind.js';
 
 export interface Token {
   /** Lower case, with a straight apostrophe. */
@@ -45,7 +45,7 @@ export interface DurationSpan extends Place {
   /** Null when it is not a whole number of minutes, or not certain, as in "20-30 minutes". */
   minutes: number | null;
   /** The kind of stop nearest to a dwell. */
-  category?: Category;
+  category?: StopKind;
   /** For a dwell that is no exact length. `text` has the words that say so: "at least 8 minutes". */
   limit?: { kind: 'at_least' | 'at_most'; text: string };
 }
@@ -217,7 +217,7 @@ export function withNames({ text, tokens }: TimeReading, names: readonly Mention
   const isPart = (one: Mention, other: Mention) =>
     overlap(one, other) && one.to - one.from < other.to - other.from;
   const own = names.filter((name) => !names.some((other) => isPart(name, other)));
-  const kinds = categoryMentions(tokens.map(({ word }) => word)).filter(
+  const kinds: readonly Mention[] = categoryMentions(tokens.map(({ word }) => word)).filter(
     (kind) => !own.some((name) => overlap(kind, name)),
   );
   const mentions: Mention[] = [];
@@ -670,7 +670,7 @@ class Reader {
     return undefined;
   }
 
-  private nearestCategory(from: number, to: number): Category | undefined {
+  private nearestCategory(from: number, to: number): StopKind | undefined {
     const clause = this.tokens[from]?.clause;
     // "20 minutes at the pharmacy" says it outright, however near another one is.
     let next = this.is(to, '-') ? to + 1 : to;

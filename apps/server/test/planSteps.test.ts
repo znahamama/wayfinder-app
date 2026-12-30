@@ -171,6 +171,24 @@ describe('what is told', () => {
     expect(found.map(({ category }) => category)).toEqual(['coffee', 'fuel', 'fuel']);
   });
 
+  it('a stop without a kind has its name, and its places say which stop they are for', async () => {
+    const script = () => {
+      const stops = [
+        { category: 'coffee', strength: 'must' },
+        { category: 'other', strength: 'must', place_query: 'Codfish College' },
+      ];
+      return [{ tools: [intent([], null, 'Puffin Plaza', { stops }), SEARCH] }, { tools: [SOLVE] }];
+    };
+    const text = 'Take me to Puffin Plaza, get coffee and stop at codfish college';
+    const { steps } = await both({ script, input: { text } });
+    expect(only(steps, 'understood')[0]?.stops).toEqual([
+      { category: 'coffee' },
+      { typed: 'codfish college' },
+    ]);
+    const { location } = FAKE_PLACES.find(({ name }) => name === 'Codfish College') as Place;
+    expect(only(steps, 'stop_places')[0]?.places).toContainEqual({ location, stop: 2 });
+  });
+
   it('a saved "home" has the word the user typed and never the name of the place', async () => {
     const preferences: SavedPreference[] = [
       { key: 'usual_destination', name: 'home', placeId: 'ChIJfake_coffee1' },

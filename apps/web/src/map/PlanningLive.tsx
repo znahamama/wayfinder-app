@@ -2,8 +2,8 @@
 // step, and fades once a later step or the answer takes it away. Must be a child of Map.
 import { useMemo, type CSSProperties } from 'react';
 import { AdvancedMarker, Polyline } from '@vis.gl/react-google-maps';
-import { CATEGORIES, decodePolyline, splitAt, trackOf, type LatLngPoint } from '@wayfinder/shared';
-import { foundPlace } from '../lib/copy';
+import { decodePolyline, splitAt, trackOf, type LatLngPoint } from '@wayfinder/shared';
+import { foundPlace, kindLabel } from '../lib/copy';
 import { categoryIcon, Icon } from '../ui/Icon';
 import { MOTION_MS, ROAD_STYLE } from '../ui/tokens';
 import { metresBetween, placeKey, type LiveMap } from './planningMap';
@@ -70,7 +70,7 @@ export function PlanningLive(props: {
         .toSorted((a, b) => away(a.position) - away(b.position))
         .map((stop, i) => ({
           ...stop,
-          key: `${stop.category} ${placeKey(stop.position)}`,
+          key: `${stop.category ?? 'place'} ${placeKey(stop.position)}`,
           delay: Math.round((i / Math.max(1, stops.length - 1)) * STOPS_APART_MS),
         }));
     }, [stops, origin?.lat, origin?.lng]),
@@ -88,7 +88,7 @@ export function PlanningLive(props: {
           // A second kind of stop can be at the same place.
           key={`stop-${key}`}
           position={position}
-          title={CATEGORIES[category].label}
+          title={kindLabel(category)}
           zIndex={zIndex.stop}
           anchorPoint={CENTRE}
         >

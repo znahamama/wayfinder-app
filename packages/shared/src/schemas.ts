@@ -415,7 +415,10 @@ export type OpenTime = z.infer<typeof OpenTime>;
 export const PlanStop = z.object({
   ref: z.string(),
   name: z.string(),
-  /** Absent for the destination. */
+  /**
+   * Absent for the destination, which is the last one. Absent also for a stop that is none of the
+   * kinds on the list, such as a mall.
+   */
   category: Category.optional(),
   /** Absent for the destination, like its source. */
   stopMinutes: z.number().int().nonnegative().optional(),
@@ -579,7 +582,7 @@ export type FallbackReason = z.infer<typeof FallbackReason>;
 /** Every Google Maps request of one turn, also those that failed or were repeated. */
 export const MapsCalls = z.object({
   destinationSearches: z.number().int().nonnegative(),
-  /** Searches for stops along the direct route. */
+  /** Searches for stops: along the direct route, and once more around the start for a name. */
   stopSearches: z.number().int().nonnegative(),
   /** Origins times destinations of every route matrix. A matrix is a single request. */
   matrixElements: z.number().int().nonnegative(),
@@ -691,7 +694,8 @@ export const RejectedCandidate = z.object({
   label: z.string(),
   /** The provider's words. Show it only as a labelled name. */
   name: z.string(),
-  category: Category,
+  /** Absent for a place that is none of the kinds on the list. */
+  category: Category.optional(),
   reasons: z.array(RejectionReason).min(1),
   /** Template text for the reasons. */
   explanation: z.string(),
@@ -863,7 +867,8 @@ export const PlanStep = z.discriminatedUnion('kind', [
     stops: z
       .array(
         z.strictObject({
-          category: Category,
+          /** Absent for a stop that is none of the kinds on the list. */
+          category: Category.optional(),
           /** Only when the user named a particular place for this stop. */
           typed: z.string().optional(),
         }),
@@ -894,7 +899,14 @@ export const PlanStep = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('stop_places'),
     places: z
-      .array(z.strictObject({ category: Category, location: StepLocation }))
+      .array(
+        z.strictObject({
+          category: Category.optional(),
+          location: StepLocation,
+          /** For a stop without a kind: which one of `understood.stops`, from 1. */
+          stop: z.number().int().min(1).max(3).optional(),
+        }),
+      )
       .min(1)
       .max(12),
   }),

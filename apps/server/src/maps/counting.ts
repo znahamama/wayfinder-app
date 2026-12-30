@@ -20,7 +20,7 @@ export function counted(maps: MapsProvider, calls: MapsCalls): MapsProvider {
   };
   return {
     searchText: (args, signal) => {
-      add(args.alongRoutePolyline ? 'stopSearches' : 'destinationSearches');
+      add(args.alongRoutePolyline || args.forStop ? 'stopSearches' : 'destinationSearches');
       return maps.searchText(args, signal);
     },
     searchNearby: (args, signal) => {

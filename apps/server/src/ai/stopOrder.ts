@@ -1,8 +1,8 @@
 // The order of the stops, as the user stated it. Only explicit words between two kinds of stop
 // count: "coffee after gas", "gas, then coffee", "before coffee, get gas", "first gas and coffee".
 // A list alone states no order.
-import type { Category } from '@wayfinder/shared';
 import type { Mention } from './categoryWords.js';
+import type { StopKind } from './stopKind.js';
 import { overlap, type TimeReading } from './timeExpressions.js';
 
 const set = (words: string) => new Set(words.split(' '));
@@ -23,19 +23,19 @@ interface Group {
 }
 
 /** Pairs of kinds of stop: the first must be visited before the second. */
-export type Precedence = readonly [Category, Category];
+export type Precedence = readonly [StopKind, StopKind];
 
 export interface StopWords {
   precedence: Precedence[];
   /** The kinds of stop in the order of their first mention. */
-  mentioned: Category[];
+  mentioned: StopKind[];
 }
 
 export function readStopOrder(
   { tokens, mentions, spans }: TimeReading,
   /** Where the destination was named. "The supermarket" is no stop there. */
   destination: { from: number; to: number } | undefined,
-  categories: readonly Category[],
+  categories: readonly StopKind[],
 ): StopWords {
   const stops = mentions.filter(
     (mention) =>
@@ -141,7 +141,7 @@ function isAfterwards([first, second]: string[]): boolean {
 
 /** Every stated pair can be read from this order. */
 export function followsOrder(
-  order: readonly Category[],
+  order: readonly StopKind[],
   precedence: readonly Precedence[],
 ): boolean {
   return precedence.every(([a, b]) => {

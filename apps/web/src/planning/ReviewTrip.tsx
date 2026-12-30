@@ -48,7 +48,7 @@ export function ReviewTrip({ variant, timeZone }: { variant: PlanVariant; timeZo
                     : formatVisit(stop.arrivalIso, stop.leaveIso, departIso, timeZone)}
                 </p>
                 <p className="wf-review-meta" aria-hidden="true">
-                  {stopMeta(stop)}
+                  {stopMeta(stop, last)}
                 </p>
                 {/* Everything: here is no card to open for the rest. */}
                 <div className="wf-review-status">

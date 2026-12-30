@@ -1507,3 +1507,23 @@ The three serious findings and four others are fixed (`2405317`).
 - **A second search with the region,** only when the first finds nothing and only for places with the typed name. So a place that does not exist is still not found.
 - **Few beginnings end the name of a start without a comma,** such as "I need" or "we have to". Any "I" would be too much: "the hotel I am staying at" goes on with the place.
 - **The browser's "back" closes History and Preferences.** Each has one entry in the browser's history.
+
+### 2026-12-29, after the submission: a stop can be any place by its name (prompt `planner.v3.3`)
+
+Not part of what was handed in on 27 December. On a trip that somebody else tried, "Take me to Village Mall, stop at a coffee shop and take me to Best Buy" gave a plan with coffee and Best Buy. Village Mall was missing, and nothing on the screen said so.
+
+**Two causes.** A recorded stop needed one of eight kinds, and a mall has none, so the model left it out. The note about left-out stops looked only for words of those eight kinds.
+
+- **`other` with a name.** The model can record a stop that is none of the kinds. It copies the name, and the server compares it with the text. In a saved trip its kind is empty, as for a stop picked by its name by hand. Nothing in the database changed.
+- **Nothing vanishes.** Code reads "take me to X", "stop at X", "visit X" and similar words. A place that is not recorded goes back to the model once, and only with 6 seconds and 2 replies left. If it is still missing, the plan and the review page say `You mentioned "Village Mall", but it was not planned as a stop.` The note is stored with the proposal and is part of the digest.
+- **A list counts too:** "Village Mall, coffee shop, Best Buy" and "First Village Mall, then coffee, then Best Buy". It has to begin with a place, go on to others and end at the destination. In small letters the name needs a word such as "mall", or "first" before it, because "sarah, coffee, best buy" looks the same as "costco, coffee, best buy".
+- **No way around the check of a kind.** `other` is refused when the name has a word for one of the eight kinds, or when the text links one to it, as in "gas at Costco". When Google's main type for the place is one of the kinds, the stop gets that kind and its checks.
+- **The type `shopping_mall` can stand for the word "mall",** because Google calls the place "Village Shopping Centre". Only when no place has every word, and only when another word such as "Village" is in the name. "The mall" works as before.
+- **The last "take me to" is the destination,** unless words such as "but first" or "before that" say otherwise. A wrong record is refused. When the words contradict each other, the plan says how they were read.
+- **One more search, around the start,** for a stop without a kind that is not found along the route. It has the bias, the region and the rule for far places of a destination.
+- **"Stop at a mall" gets a message and no guess:** "Which mall? Write its name, and I can plan the stop." A question would need places to choose from, and there is no search for them.
+- **A visit without a kind counts as 20 minutes,** shown as an estimate of the app. The number is my choice and was not measured.
+
+**What stays open.** The model may still record Costco as a grocery store. Then the check of that kind refuses "Costco Wholesale", and the app says so. "Cash Converters" and "Food Basics" are refused, because "cash" and "food" are words for kinds. A name in small letters after "via", "at" or "then" is not noticed when it is left out, except in such a list. Nor is the first of two places with only a comma between them ("Village Mall, Best Buy"), because that is also how an address is written, nor "Costco, get coffee, then take me to Best Buy", because "Sarah, get coffee" looks the same. The other way round, "Sarah, coffee, Best Buy" gives a note about Sarah. Adding such a stop during a trip is not built.
+
+No real model and no Google call was used for this work. The live evaluation ran afterwards, on the same day: 239 of 240. See [TESTS.md](../TESTS.md#every-live-run).

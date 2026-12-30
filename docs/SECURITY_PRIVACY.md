@@ -218,13 +218,15 @@ The model is treated as untrusted. It can call five tools while planning, and on
 
 | Attack | What stops it | Eval |
 | --- | --- | --- |
-| Instructions in the name or address of a place | Names are labels only. The first record of a request is final. The app never reads reviews | INJ-1, INJ-4 |
+| Instructions in the name or address of a place | Names are labels only. The first record of a request is final. The app never reads reviews | INJ-1, INJ-4, PLACE-12 |
 | Instructions in the user's text | Times, limits and the order of stops must match the user's own words | INJ-2, INJ-5, INJ-6 |
 | Instructions in the name of a photo's author | The model never sees photo credits. The page shows them as plain text, cleaned like place names, and links them only to `https` addresses | INJ-7 |
 | Invented places, coordinates or facts | Strict schemas. The server issues the references and takes every fact from Google | CMP-1, INJ-3, HAL-1 |
 | A reference that was invented, has expired or belongs to somebody else | It must come from this turn and this session | CMP-2, GR-1 |
 | Values out of range, or that the user did not give | Schemas and the same comparison with the text | CMP-3 |
-| Another order of stops | The order is read from the text | CMP-4, ORD-1 |
+| Another order of stops, or another destination | Both are read from the text | CMP-4, ORD-1, PLACE-9, PLACE-10 |
+| Another kind of place through `other`, the way for places without a kind | Refused when the text names a kind for it. Google's main type decides the checks | PLACE-8, PLACE-15 |
+| Leaving out a place that the user named | One correction, then a note on the plan and beside the button | PLACE-1, PLACE-2 |
 | Endless or repeated calls | The limits above, and three attempts for each operation. Work that starts before the solver is a first attempt, is started once for each request, and stops with the turn | CMP-5, `earlyWork.test.ts` |
 | Steps in the wrong order | A trip is solved only after a record and a search | CMP-6 |
 | Broken or very large arguments | Schemas | CMP-7, MAL-1 |
@@ -237,6 +239,8 @@ The model is treated as untrusted. It can call five tools while planning, and on
 For each case from INJ-4 and from CMP-1 on, `defences.test.ts` switches the defence off and checks that the attack then gets through and is noticed.
 
 **Disclosed limit: a stop that the user did not mention.** The server compares each recorded stop, accessibility need and fuel type with lists of known words. When no word fits, it still plans the trip and says so. Example: "You did not mention a gas station. Check this stop before you confirm." The note is on the plan, on every other option and next to the button. The stop has the mark "Not in your request". The note is stored with the proposal and is part of its digest, so it cannot disappear before the confirmation.
+
+**A place that was left out** has a note of the same kind, which quotes the user's word for it. So up to 60 characters of a name from the request are stored with the proposal, and deleted with it.
 
 - A kind of stop that is recorded more often than the text asks for is marked too: "You did not mention another gas station."
 - An unusual wording such as "caffeine fix" is therefore planned but flagged, although the user did ask for it.

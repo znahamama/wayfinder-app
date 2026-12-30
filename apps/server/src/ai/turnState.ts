@@ -49,6 +49,9 @@ export class TurnState implements Operations {
   readonly unverified = new Map<string, ProviderError>();
 
   private startReminded = false;
+  private placeReminded = false;
+  /** Set by the loop after each reply: there are replies and time for a new record and the solver. */
+  canRecordAgain = false;
   private outages = 0;
 
   constructor(
@@ -64,6 +67,13 @@ export class TurnState implements Operations {
   remindOfStart(): boolean {
     if (this.startReminded) return false;
     this.startReminded = true;
+    return true;
+  }
+
+  /** True once: a place that the record leaves out is sent back a single time, and noted after that. */
+  remindOfPlace(): boolean {
+    if (this.placeReminded || !this.canRecordAgain) return false;
+    this.placeReminded = true;
     return true;
   }
 

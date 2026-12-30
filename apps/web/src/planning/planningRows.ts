@@ -1,6 +1,5 @@
 // What the planning panel says about each part of the work, worked out from the facts alone. No row
 // is done, or being done, because some time has passed.
-import type { Category } from '@wayfinder/shared';
 import {
   CHECKING_TIMES,
   PLANNING_ROWS,
@@ -57,8 +56,12 @@ export function planningRows(facts: PlanningFacts, now: Date): PlanningRow[] {
     },
   ];
   if (wanted.length > 0) {
-    const found = new Set<Category>(stops?.map(({ category }) => category));
-    const names = wanted.filter(({ category }) => found.has(category));
+    // A stop without a kind is found by its number: its place can be of any kind, or of none.
+    const names = wanted.filter(({ category }, i) =>
+      stops?.some((found) =>
+        category ? found.category === category && found.stop === undefined : found.stop === i + 1,
+      ),
+    );
     rows.push({
       key: 'stops',
       icon: categoryIcon(wanted[0]?.category),

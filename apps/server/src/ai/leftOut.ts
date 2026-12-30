@@ -13,6 +13,7 @@ import {
   tokens,
 } from './grounding.js';
 import type { TimeReading } from './timeExpressions.js';
+import { categoriesOf } from './stopKind.js';
 import type { Intent } from './tools/definitions.js';
 import { STOP_NOUNS, TOLL_WORDS, kindMentions, positions, type Word } from './unstated.js';
 
@@ -43,11 +44,13 @@ const ARTICLES = set('a an the some any my our');
 const ENDS = set(', . ; : ! ? ( ) but then also plus so because since if while');
 const SENTENCE_ENDS = set('. ! ?');
 /** "No gas and get coffee": such a word after "and" begins something new. */
-const BEGINS = set(
+export const BEGINS: ReadonlySet<string> = set(
   'stop stopping get getting grab grabbing pick picking find finding buy buying take go going visit ' +
     'visiting make fill refuel need want have drive bring then also maybe please we i id im',
 );
-const NEGATIONS = set('no not dont without never skip already instead doesnt didnt wont nor');
+export const NEGATIONS: ReadonlySet<string> = set(
+  'no not dont without never skip already instead doesnt didnt wont nor',
+);
 /** "No later than 5", "not too late": nothing is refused. */
 const AFTER_A_LIMIT = set(
   'later more longer less earlier too only over problem worries hurry rush',
@@ -96,9 +99,16 @@ const AVOIDS = set('avoid avoids avoiding');
 const STAY_OFF = /\b(?:stay|staying|keep|keeping) off\b/;
 const INDIFFERENT = set('mind care problem fine ok okay already');
 
-/** Compares every word of the request with the record. */
-export function leftOut(intent: Intent, reading: TimeReading): LeftOut {
-  const text = withoutNames(intent, reading);
+/**
+ * Compares every word of the request with the record. `places`: names of places that are missing as a whole, so their words ask
+ * for nothing else.
+ */
+export function leftOut(
+  intent: Intent,
+  reading: TimeReading,
+  places: readonly Range[] = [],
+): LeftOut {
+  const text = withoutNames(intent, reading, places);
   // The kinds are read without hyphens, as everywhere else.
   const kept = text.flatMap((word, at) => (word.word === '-' ? [] : [at]));
   const words = kept.map((at) => text[at] as Word);
@@ -113,18 +123,14 @@ export function leftOut(intent: Intent, reading: TimeReading): LeftOut {
 const stopNamesOf = ({ stops }: Intent) => stops.flatMap(({ place_query }) => place_query ?? []);
 
 /** One word for each token. The names of the destination, the start and the stops are blank. */
-function withoutNames(intent: Intent, reading: TimeReading): Word[] {
+function withoutNames(intent: Intent, reading: TimeReading, places: readonly Range[]): Word[] {
   const { text, tokens: read } = reading;
   const words = read.map(({ word, kind }) =>
     kind === 'punctuation' ? word : tokens(word).join(' '),
   );
   const { destination_query: query, stops } = intent;
-  const full = fullDestination(
-    query,
-    text,
-    stops.map(({ category }) => category),
-  );
-  const goals = [query, full].flatMap((name) => phraseTokens(name, reading));
+  const full = fullDestination(query, text, categoriesOf(stops));
+  const goals = [...[query, full].flatMap((name) => phraseTokens(name, reading)), ...places];
   const stopNames = stopNamesOf(intent).flatMap((name) => phraseTokens(name, reading));
   const blank = [...goals, ...startOf(words, [...goals, ...stopNames])];
   const isIn = (ranges: readonly Range[], at: number) =>
@@ -142,7 +148,7 @@ const AFTER_A_START = set('to with via and then by for through stop stopping ple
  * "From the coffee shop on Water Street to ...", "I'm at the pharmacy, ...". "Coffee from the gas
  * station" is no start.
  */
-function startOf(words: readonly string[], names: readonly Range[]): Range[] {
+export function startOf(words: readonly string[], names: readonly Range[]): Range[] {
   return words.flatMap((word, at) => {
     const from = startCue(words, at);
     if (from === undefined || words.slice(at + 1, at + 3).some((next) => NO_PLACE.has(next)))
@@ -163,7 +169,7 @@ function startOf(words: readonly string[], names: readonly Range[]): Range[] {
 
 function missingStops(intent: Intent, words: readonly Word[], afterGoal: number): Category[] {
   const at = (i: number) => words[i]?.word ?? '';
-  const recorded = new Set(intent.stops.map(({ category }) => category));
+  const recorded = new Set(categoriesOf(intent.stops));
   const none = NO_STOP.flatMap((phrase) => rangesOf(phrase, words));
   const mentions = kindMentions(words);
   const between = (from: number, to: number) => words.slice(from, to).map(({ word }) => word);
@@ -218,7 +224,7 @@ function missingStops(intent: Intent, words: readonly Word[], afterGoal: number)
 const rangesOf = (phrase: readonly string[], words: readonly Word[]): Range[] =>
   positions(phrase, words).map((from) => ({ from, to: from + phrase.length }));
 
-function isQuestion(at: number, words: readonly Word[]): boolean {
+export function isQuestion(at: number, words: readonly Word[]): boolean {
   const end = words.findIndex(({ word }, i) => i >= at && SENTENCE_ENDS.has(word));
   if (words[end]?.word !== '?') return false;
   const begin = words.findLastIndex(({ word }, i) => i < at && SENTENCE_ENDS.has(word)) + 1;
@@ -262,7 +268,7 @@ function endOf(at: number, words: readonly Word[]): number {
   return end < 0 ? words.length : end;
 }
 
-function isNegated(at: number, words: readonly Word[], items: readonly Range[]): boolean {
+export function isNegated(at: number, words: readonly Word[], items: readonly Range[]): boolean {
   const begin = beginOf(at, words, items);
   return words
     .slice(begin, at)
@@ -307,7 +313,7 @@ function otherWishes(words: readonly Word[]): Pick<LeftOut, 'wishes' | 'avoidsTo
 // ---- what the user reads ----
 
 /** The most stops that can be recorded (tools/definitions.ts). */
-const MAX_STOPS = 3;
+export const MAX_STOPS = 3;
 
 const STOP_NAMES: Readonly<Record<Category, string>> = {
   fuel: 'gas',

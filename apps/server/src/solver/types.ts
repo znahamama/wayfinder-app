@@ -2,7 +2,6 @@
 // Everything it knows comes in as data, and every decision goes out with a reason code.
 import type {
   AccessibilityNeed,
-  Category,
   FuelType,
   Objective,
   RejectionReason,
@@ -11,6 +10,7 @@ import type {
 } from '@wayfinder/shared';
 import type { Deadline, DeadlineResult } from '../ai/deadlineCheck.js';
 import type { Visit } from '../ai/stopDuration.js';
+import type { StopKind } from '../ai/stopKind.js';
 import type { VisitHours } from '../maps/hours.js';
 import type { Place } from '../maps/types.js';
 
@@ -35,7 +35,8 @@ export interface Wish<T> {
 }
 
 export interface WantedStop {
-  category: Category;
+  /** A kind on the list, or the key of this one stop when only its name is known (stopKind.ts). */
+  category: StopKind;
   strength: Strength;
   /** The user's words do not show it. Every plan has to say so. */
   notInRequest?: true;
@@ -65,7 +66,8 @@ export interface Constraints {
 }
 
 export interface StopCandidate {
-  category: Category;
+  /** Of the stop it was found for. What the place itself is: `categoryOfPlace`. */
+  category: StopKind;
   /** A, B, C in provider order among everything found for the category. */
   letter: string;
   /** Position in provider order. */
@@ -89,9 +91,9 @@ export interface Rejected {
   reasons: RejectionReason[];
 }
 
-/** The candidates of one category after the requirements were applied. */
+/** The candidates for one kind of stop, or for one named stop, after the requirements were applied. */
 export interface CandidatePool {
-  category: Category;
+  category: StopKind;
   /** The ones plans are made of. */
   kept: StopCandidate[];
   /** They meet the requirements too, but came after the limit. Closed ones are there last. */

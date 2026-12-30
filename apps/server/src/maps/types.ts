@@ -137,6 +137,8 @@ export interface SearchTextArgs {
   bias?: LocationBias;
   regionCode?: string;
   alongRoutePolyline?: string;
+  /** Around the start, and yet for a stop. For counting only: the provider is not told. */
+  forStop?: true;
   /** Narrowing only. Callers must still verify category membership from `types`. */
   includedType?: string;
   maxResults: number;

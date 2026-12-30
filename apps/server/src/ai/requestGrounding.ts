@@ -1,10 +1,17 @@
 // Compares what the model recorded with the typed reading of the user's own words, before anything
 // is asked of maps. A value is accepted only from a span of the right type and role, and each span
 // serves one field. The day of a deadline and the order of mention are read here, not by the model.
-import type { Category } from '@wayfinder/shared';
-import { destinationTokens, phraseTokens, stopNameWords, type TokenRange } from './grounding.js';
+import { askedPlaces, type AskedPlaces } from './askedPlaces.js';
+import {
+  destinationTokens,
+  phraseTokens,
+  redactUserText,
+  stopNameWords,
+  type TokenRange,
+} from './grounding.js';
 import { leftOut, type LeftOut } from './leftOut.js';
-import { followsOrder, readStopOrder } from './stopOrder.js';
+import { isCategory, kindsOf, type StopKind } from './stopKind.js';
+import { followsOrder, readStopOrder, type Precedence } from './stopOrder.js';
 import {
   clockValue,
   overlap,
@@ -23,7 +30,7 @@ export interface GroundedRequest {
   /** The day of the recorded deadline. */
   day: 'today' | 'tomorrow' | 'another';
   /** The kinds of stop in the order of their first mention. */
-  mentioned: readonly Category[];
+  mentioned: readonly StopKind[];
   /** Visits that the user gave as a limit and not as an exact length. */
   visitLimits: readonly VisitLimit[];
   /** Times the user gave that no field uses, exactly as typed. */
@@ -36,9 +43,16 @@ export interface GroundedRequest {
   speaksOf: SpeaksOf;
   /** Asked for and not recorded, or nothing the app can check: said on every plan. */
   leftOut: LeftOut;
+  /** Places that the words ask for, and what is missing of them in the record. */
+  asked: AskedPlaces;
+  /** The words give the order of the stops, also when the model did not say so. */
+  isOrderStated: boolean;
 }
+
 export interface VisitLimit {
-  category: Category;
+  category: StopKind;
+  /** What the user called a stop that is no kind on the list. */
+  name?: string;
   /** The recorded length, which the plan counts. */
   minutes: number;
   kind: 'at_least' | 'at_most';
@@ -97,9 +111,11 @@ function readRequest(
   allNames: readonly TokenRange[];
 } {
   const plain = readTimes(userText);
-  const named = stops.flatMap(({ category, place_query: name }) =>
-    name && stopNameWords(name, category).length > 0 ? { category, name } : [],
-  );
+  const kinds = kindsOf(stops);
+  const named = stops.flatMap(({ place_query: name }, i) => {
+    const category = kinds[i];
+    return name && category && stopNameWords(name, category).length > 0 ? { category, name } : [];
+  });
   const whole = destinationTokens(
     query,
     plain,
@@ -216,8 +232,10 @@ export function groundRequest(
   }
 
   const visitLimits: VisitLimit[] = [];
-  for (const { category, dwell_minutes: dwell } of intent.stops) {
-    if (typeof dwell !== 'number') continue;
+  const order = kindsOf(intent.stops);
+  for (const [i, { place_query: name, dwell_minutes: dwell }] of intent.stops.entries()) {
+    const category = order[i];
+    if (typeof dwell !== 'number' || !category) continue;
     const visits = durations.filter(
       (span): span is DurationSpan & { minutes: number } =>
         !used.has(span) &&
@@ -235,19 +253,37 @@ export function groundRequest(
       );
     }
     used.add(match);
-    if (match.limit) visitLimits.push({ category, minutes: dwell, ...match.limit });
+    if (match.limit) {
+      const called = !isCategory(category) && name ? { name } : {};
+      visitLimits.push({ category, ...called, minutes: dwell, ...match.limit });
+    }
   }
 
   // ---- the order of the stops ----
-  const order = intent.stops.map(({ category }) => category);
   const { precedence, mentioned } = readStopOrder(reading, destination, order);
   if (precedence.length > 0 && !(intent.order_fixed && followsOrder(order, precedence))) {
-    const pairs = precedence.map(([first, second]) => `${first} before ${second}`);
+    return wrongOrder(precedence, intent);
+  }
+  const asked = askedPlaces(intent, reading, destination);
+  if (asked.onTheList) {
+    const { name, kind } = asked.onTheList;
     return refuse(
-      'wrong_stop_order',
-      `The user stated an order: ${[...new Set(pairs)].join(', ')}. List stops in the order of travel and set order_fixed to true.`,
+      'kind_on_the_list',
+      `${JSON.stringify(redactUserText(name))} is a ${kind} stop by the user's own words. Record category ${kind} for it, never other.`,
     );
   }
+  const { route } = asked;
+  if (route?.endsAtStop) {
+    return refuse(
+      'wrong_destination',
+      `The user's words end the trip at ${nameOf(route.endsAtStop, intent)}. Record that as destination_query, and every place before it under stops, in the order of travel.`,
+    );
+  }
+  // What "then" and "first" say about two stops counts more than where they stand in the text.
+  const isSettled = ([a, b]: Precedence) =>
+    precedence.some(([c, d]) => (a === c && b === d) || (a === d && b === c));
+  const stated = (route?.precedence ?? []).filter((pair) => !isSettled(pair));
+  if (!followsOrder(order, stated)) return wrongOrder(stated, intent);
 
   /** Told once, however often it was typed. A time that is used is not told again as unused. */
   const told = new Set([...used].flatMap((span) => (span.type === 'clock' ? clockKey(span) : [])));
@@ -268,15 +304,36 @@ export function groundRequest(
     )
     .map(({ text }) => text);
   const unstated = unstatedItems(intent, reading, names);
-  const left = leftOut(intent, reading);
+  const left = leftOut(
+    intent,
+    reading,
+    asked.missing.map(({ range }) => range),
+  );
   const about = speaksOf(reading, names);
   return {
     ok: true,
     request: {
-      ...{ day, mentioned, visitLimits, unused, unstated, speaksOf: about, leftOut: left },
+      ...{ day, mentioned, visitLimits, unused, unstated, speaksOf: about, leftOut: left, asked },
+      isOrderStated: route !== null && order.length > 1,
       departures: departures.map(departureText),
     },
   };
+}
+
+/** For the model, which knows the stops by these words: a kind, or the name that it recorded. */
+function nameOf(kind: StopKind, { stops }: Intent): string {
+  if (isCategory(kind)) return kind;
+  return JSON.stringify(stops[kindsOf(stops).indexOf(kind)]?.place_query ?? 'other');
+}
+
+function wrongOrder(precedence: readonly Precedence[], intent: Intent): Grounding {
+  const pairs = precedence.map(
+    ([first, second]) => `${nameOf(first, intent)} before ${nameOf(second, intent)}`,
+  );
+  return refuse(
+    'wrong_stop_order',
+    `The user stated an order: ${[...new Set(pairs)].join(', ')}. List stops in the order of travel and set order_fixed to true.`,
+  );
 }
 
 /** The same for "9 PM", "9" and "21:00". */

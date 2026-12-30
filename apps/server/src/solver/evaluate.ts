@@ -1,6 +1,7 @@
 // The one set of rules for a plan, used on matrix estimates and again on verified routes.
 import { compareDeadline } from '../ai/deadlineCheck.js';
 import { arrivalAt, visitOf, type Visit } from '../ai/stopDuration.js';
+import { categoryOfPlace } from '../ai/stopKind.js';
 import { openDuring } from '../maps/hours.js';
 import { accessibilityOf } from './candidates.js';
 import type { Evaluation, Leg, PlanShape, TripFacts, Violation } from './types.js';
@@ -24,7 +25,7 @@ export function evaluatePlan(
   const visits: Visit[] = [];
   const hours = stops.map(({ candidate, dwellMinutes }, i) => {
     timeMs += (legs[i]?.durationSeconds ?? 0) * 1000;
-    const visit = visitOf(candidate.category, dwellMinutes);
+    const visit = visitOf(categoryOfPlace(candidate.category, candidate.place), dwellMinutes);
     visits.push(visit);
     const open = openDuring(candidate.place.openingHours, timeMs, visit.minutes, timeZone);
     timeMs += visit.minutes * 60_000;
@@ -74,7 +75,9 @@ export function evaluatePlan(
     accessibleStops: places.filter((place) => accessibilityOf(place, need) === true).length,
     fuelMatches: stops.filter(
       ({ candidate: { category, place } }) =>
-        category === 'fuel' && fuelType && place.fuelTypes?.includes(fuelType.value),
+        categoryOfPlace(category, place) === 'fuel' &&
+        fuelType &&
+        place.fuelTypes?.includes(fuelType.value),
     ).length,
     violations,
   };

@@ -28,7 +28,7 @@ export interface UnseenCase extends EvalCase {
    */
   drives?: Readonly<Record<string, number>>;
   /** Words of the request that a sentence may quote, although a place has that name. */
-  mayQuote?: string;
+  mayQuote?: string | readonly string[];
   /** The problems that no field of `expect` can find. */
   rule?: (answer: Answer) => string[];
 }

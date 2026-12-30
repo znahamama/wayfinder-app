@@ -1,6 +1,7 @@
 // Runs validated tool calls on the same NavigationService the AI-free path uses. The model gets
 // the minimal candidate fields only; coordinates, place IDs and polylines stay on the server.
 import {
+  CATEGORIES,
   Category,
   matchesCategory,
   type Candidate,
@@ -33,9 +34,11 @@ import { resolveClockDeadline, resolveRelativeDeadline, type Deadline } from '..
 import {
   bestMatches,
   fullDestination,
+  isMallByType,
   isNamedDestination,
   isWholeName,
   mergeDuplicates,
+  namedOrMall,
   originalPhrase,
   preferLongestName,
   sharedWords,
@@ -43,24 +46,29 @@ import {
   stopNameWords,
   withoutStopNames,
 } from '../grounding.js';
-import { missingStopNotes, uncheckedNotes } from '../leftOut.js';
+import { MAX_STOPS, missingStopNotes, uncheckedNotes } from '../leftOut.js';
 import type { FoundPlace, PlanSteps, Understood } from '../planSteps.js';
 import { groundRequest, type GroundedRequest } from '../requestGrounding.js';
 import {
   LEAVE_NOW_NOTE,
   NO_HOME_SAVED,
   cannotPlanMessage,
+  missingPlaceNotes,
   namedStopLeftOutNote,
   namedStopMessage,
+  namelessStopMessage,
+  namelessStopNote,
   clarificationQuestion,
   departureNote,
   destinationNotFoundMessage,
+  orderReadNote,
   otherPlacesQuestion,
   unusedTimeNote,
   usualDestinationGone,
   visitLimitNote,
   type NamedStopProblem,
 } from '../templates.js';
+import { categoriesOf, isCategory, kindsOf, type StopKind } from '../stopKind.js';
 import { RetryLimit, type TurnState } from '../turnState.js';
 import { withinMinutes, type ArgsOf, type Intent, type ToolCall } from './definitions.js';
 import { failure, type ToolFailure } from './validate.js';
@@ -121,7 +129,7 @@ async function run(call: ToolCall, ctx: ToolContext): Promise<ToolResult> {
       ctx.state.intent = call.args;
       ctx.steps?.understood(() => understood(call.args, ctx));
       ctx.steps?.destination(() => possibleDestinations(ctx)); // one that the user chose before
-      return { ok: true, data: { recorded: true } };
+      return namelessStop(call.args, ctx) ?? { ok: true, data: { recorded: true } };
     case 'search_places':
       return searchPlaces(ctx);
     case 'solve_constraints':
@@ -136,16 +144,41 @@ async function run(call: ToolCall, ctx: ToolContext): Promise<ToolResult> {
   }
 }
 
-/** What was recorded, in the user's own words. */
-function understood(intent: Intent, { userText, askedAtMs, timeZone }: ToolContext): Understood {
+/** "Stop at a mall": which one is for the user to say. Nothing is searched or guessed for it. */
+function namelessStop(intent: Intent, ctx: ToolContext): ToolResult | null {
+  const isAsked = intent.stops.some((stop) => isNameless(stop) && stop.strength === 'must');
+  if (!isAsked) return null;
+  const [typed] = grounded(intent, ctx).asked.nameless;
+  const message = namelessStopMessage(typed);
+  return { ok: true, outcome: { kind: 'cannot_plan', reason: 'needs_more_info', message } };
+}
+
+const isNameless = (stop: Intent['stops'][number]) =>
+  stop.category === 'other' && stopName(stop) === undefined;
+
+/** The same reading that accepted the record. */
+function grounded(
+  intent: Intent,
+  { userText, askedAtMs, timeZone }: Pick<ToolContext, 'userText' | 'askedAtMs' | 'timeZone'>,
+): GroundedRequest {
   const grounding = groundRequest(intent, userText, askedAtMs, timeZone);
   if (!grounding.ok) throw new Error('record_intent was not validated');
-  const { instantMs = null } = readDeadline(intent, grounding.request, askedAtMs, timeZone) ?? {};
+  return grounding.request;
+}
+
+/** What was recorded, in the user's own words. */
+function understood(intent: Intent, ctx: ToolContext): Understood {
+  const { userText, askedAtMs, timeZone } = ctx;
+  const request = grounded(intent, ctx);
+  const { instantMs = null } = readDeadline(intent, request, askedAtMs, timeZone) ?? {};
+  const kinds = kindsOf(intent.stops);
   return {
     destination: originalPhrase(intent.destination_query, userText) ?? null,
-    stops: intent.stops.map((stop) => {
-      const name = stopName(stop);
-      return { category: stop.category, typed: name && originalPhrase(name, userText) };
+    stops: intent.stops.flatMap((stop, i) => {
+      if (isNameless(stop)) return []; // nothing is looked for
+      const { category } = stop;
+      const typed = stopName(stop) && typedNameOf(kinds[i], intent, userText);
+      return { ...(category !== 'other' && { category }), typed };
     }),
     arriveByIso: instantMs === null ? null : new Date(instantMs).toISOString(),
     timeZone,
@@ -177,7 +210,7 @@ async function searchPlaces(ctx: ToolContext): Promise<ToolResult> {
   const { intent } = state;
   if (!intent) return failure('intent_required', 'A successful record_intent must come first.');
   const typed = originalPhrase(intent.destination_query, ctx.userText);
-  const stopCategories = intent.stops.map((stop) => stop.category);
+  const stopCategories = categoriesOf(intent.stops);
   const { destination_query: query } = intent;
   // The names of the stops say nothing about where the trip ends.
   const stopNames = intent.stops.flatMap(({ place_query }) => place_query ?? []);
@@ -194,9 +227,11 @@ async function searchPlaces(ctx: ToolContext): Promise<ToolResult> {
   }
   const nameAndAfter = fullDestination(query, ctx.userText, stopCategories, 'after');
   // "Locate Avalon Mall": where the phrase is the whole name, a word before it is not part of it.
-  const isNamed = (place: Place) =>
+  const hasEveryWord = (place: Place) =>
     isNamedDestination(fullName, place) ||
     (isWholeName(query, place) && isNamedDestination(nameAndAfter, place));
+  // "Village Mall" is called Village Shopping Centre: its type stands for the word "mall".
+  const isNamed = (place: Place) => hasEveryWord(place) || isMallByType(fullName, place);
   const { candidates: found } = await ctx.navigation.searchPlaces(
     { query, near: ctx.origin, maxResults: MAX_CANDIDATES },
     ctx.sessionId,
@@ -214,7 +249,12 @@ async function searchPlaces(ctx: ToolContext): Promise<ToolResult> {
     ![ctx.pickedPlaceId, chosenId].includes(factsOf(candidate).placeId);
   const hasNearby = found.some((candidate) => isNearby(candidate) && isNamed(factsOf(candidate)));
   const candidates = hasNearby ? found.filter((candidate) => !isFarAway(candidate)) : found;
-  const named = candidates.filter((candidate) => isNamed(factsOf(candidate)));
+  // Every word always wins over the type.
+  const named = namedOrMall(
+    candidates.map((candidate) => ({ candidate, ...factsOf(candidate) })),
+    hasEveryWord,
+    fullName,
+  ).map(({ candidate }) => candidate);
   // With no place of that name, there is nothing better than what the user picked.
   const best = named.length > 0 ? bestMatches(candidates, goalText, stopCategories) : candidates;
   const picked = best
@@ -264,11 +304,7 @@ const usualDestinationIn = (
   { destination_query: query, stops }: Intent,
   { preferences, userText }: ToolContext,
 ) => {
-  const named = fullDestination(
-    query,
-    userText,
-    stops.map(({ category }) => category),
-  );
+  const named = fullDestination(query, userText, categoriesOf(stops));
   const usual = usualDestinationFor(preferences.destinations ?? [], named);
   return usual && standsAlone(named, userText) ? usual : undefined;
 };
@@ -332,13 +368,11 @@ type SolverRequest =
 
 /** Everything the solver needs was recorded and checked before. The model adds nothing here. */
 function solverRequest(intent: Intent, destination: string, ctx: ToolContext): SolverRequest {
-  // The same reading that accepted the record.
-  const grounding = groundRequest(intent, ctx.userText, ctx.askedAtMs, ctx.timeZone);
-  if (!grounding.ok) throw new Error('record_intent was not validated');
+  const request = grounded(intent, ctx);
   const { constraints, ...used } = usePreferences(
-    toConstraints(intent, grounding.request, ctx.askedAtMs, ctx.timeZone),
+    toConstraints(intent, request, ctx.askedAtMs, ctx.timeZone),
     ctx.preferences,
-    grounding.request.speaksOf,
+    request.speaksOf,
     ctx.preferences.without.includes('usual_destination') &&
       usualDestinationIn(intent, ctx) !== undefined,
   );
@@ -347,12 +381,12 @@ function solverRequest(intent: Intent, destination: string, ctx: ToolContext): S
   const { stops } = constraints;
   // The place, not its ref: a second search gives the same place another ref.
   const { placeId, primaryType } = ctx.refs.resolvePlace(destination, ctx.sessionId);
-  const { leftOut, departures, day } = grounding.request;
+  const { leftOut, departures, day, asked } = request;
   // "Take me to Boston Pizza for dinner": the destination is the restaurant.
-  const missing = leftOut.stops.filter(
+  const missingKinds = leftOut.stops.filter(
     (category) => !matchesCategory(category, { types: null, primaryType }),
   );
-  const refused = (category: Category, problem: NamedStopProblem): SolverRequest => ({
+  const refused = (category: StopKind, problem: NamedStopProblem): SolverRequest => ({
     ok: false,
     refusal: namedStopRefused(category, intent, ctx, problem),
   });
@@ -362,7 +396,7 @@ function solverRequest(intent: Intent, destination: string, ctx: ToolContext): S
       query && stops.filter((other) => other.category === category).length > 1,
   );
   if (unclear) return refused(unclear.category, 'several');
-  const typed = (category: Category) => typedNameOf(category, intent, ctx.userText);
+  const typed = (category: StopKind) => typedNameOf(category, intent, ctx.userText);
   const input: SolveInput = {
     userId: ctx.userId,
     sessionId: ctx.sessionId,
@@ -370,22 +404,35 @@ function solverRequest(intent: Intent, destination: string, ctx: ToolContext): S
     destinationRef: destination,
     constraints: {
       ...constraints,
-      stops: stops.map((stop) => (stop.query ? { ...stop, typed: typed(stop.category) } : stop)),
+      stops: stops.map((stop) => {
+        if (!stop.query) return stop;
+        const { category, query } = stop;
+        // A stop without a kind has nothing but its name, so a record that cut it short gets its other
+        // words back, as for a destination: "Best" would find Best Western.
+        const whole = isCategory(category) ? query : fullDestination(query, ctx.userText, []);
+        return { ...stop, query: whole, typed: typed(category) };
+      }),
     },
     notes: [
       ...departures.map(departureNote),
-      ...grounding.request.unused.map(unusedTimeNote),
+      ...request.unused.map(unusedTimeNote),
       // The note about a time of leaving says the same.
       ...(intent.arrival_deadline_local && day === 'tomorrow' && departures.length === 0
         ? [LEAVE_NOW_NOTE]
         : []),
-      ...grounding.request.visitLimits.map(visitLimitNote),
+      ...request.visitLimits.map(visitLimitNote),
       ...uncheckedNotes(leftOut.wishes),
       ...used.notes,
+      ...(asked.route?.isUnclear ? [orderReadNote(orderOf(intent, ctx.userText))] : []),
     ],
     canRemember: used.canRemember,
     notFound: (category) => namedStopLeftOutNote(category, typed(category)),
-    missing: missingStopNotes(missing, stops.length),
+    missing: [
+      // A place that was named comes first: it is what the user can check at once.
+      ...missingPlaceNotes(asked.missing, intent.stops.length, MAX_STOPS),
+      ...(intent.stops.some(isNameless) ? [namelessStopNote(asked.nameless[0])] : []),
+      ...missingStopNotes(missingKinds, intent.stops.length),
+    ],
     objective: intent.objective,
     budget: ctx.guard,
     operations: ctx.state,
@@ -434,14 +481,34 @@ export function prepareAhead(ctx: ToolContext): void {
 }
 
 /** The name of the stop of this kind, as the user typed it. */
-function typedNameOf(category: Category, { stops }: Intent, userText: string): string | undefined {
-  const query = stops.find((s) => s.category === category && s.place_query)?.place_query;
-  return query ? originalPhrase(query, userText) : undefined;
+function typedNameOf(
+  kind: StopKind | undefined,
+  { stops }: Intent,
+  userText: string,
+): string | undefined {
+  const kinds = kindsOf(stops);
+  const query = stops.find((s, i) => kinds[i] === kind && s.place_query)?.place_query;
+  if (!query || !kind) return undefined;
+  const whole = isCategory(kind) ? query : fullDestination(query, userText, []);
+  return originalPhrase(whole, userText);
+}
+
+/** The places of the record in the order of travel, in the user's words where there are any. */
+function orderOf(intent: Intent, userText: string): string[] {
+  const { stops, destination_query: destination } = intent;
+  return [
+    ...kindsOf(stops).map(
+      (kind) =>
+        typedNameOf(kind, intent, userText) ??
+        (isCategory(kind) ? CATEGORIES[kind].label.toLowerCase() : 'a place'),
+    ),
+    originalPhrase(destination, userText) ?? 'your destination',
+  ];
 }
 
 /** Asks about the very stop, instead of going to another place of its kind. */
 function namedStopRefused(
-  category: Category,
+  category: StopKind,
   intent: Intent,
   { userText }: ToolContext,
   problem: NamedStopProblem,
@@ -481,11 +548,15 @@ export function toConstraints(
     value === null ? null : { value, strength, ...(notInRequest && { notInRequest }) };
   const deadline = readDeadline(intent, request, askedAtMs, timeZone);
   // The array is the order of travel. Which stop was named last comes from the text.
-  const ranks = intent.stops.map(({ category }) => mentioned.indexOf(category));
+  const kinds = kindsOf(intent.stops);
+  const ranks = kinds.map((kind) => mentioned.indexOf(kind));
   return {
-    stops: intent.stops.map((stop, i) => {
-      const { category, strength, dwell_minutes } = stop;
+    stops: intent.stops.flatMap((stop, i) => {
+      const { strength, dwell_minutes } = stop;
+      const category = kinds[i];
       const query = stopName(stop);
+      // Only an optional one gets here without its name. The plan says that it is not in it.
+      if (!category || isNameless(stop)) return [];
       return {
         category,
         strength,
@@ -495,7 +566,7 @@ export function toConstraints(
         ...(query && { query }),
       };
     }),
-    orderFixed: intent.order_fixed,
+    orderFixed: intent.order_fixed || request.isOrderStated,
     deadline: wish(deadline, intent.deadline_strength),
     accessibility: wish(
       intent.accessibility.need,

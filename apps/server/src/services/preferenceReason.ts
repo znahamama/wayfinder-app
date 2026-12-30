@@ -6,6 +6,7 @@ import type {
   PreferenceKey,
   RejectionReason,
 } from '@wayfinder/shared';
+import { isCategory } from '../ai/stopKind.js';
 import { accessibilityOf } from '../solver/candidates.js';
 import type { CandidatePool, Constraints } from '../solver/types.js';
 import type { Solve } from './solve.js';
@@ -136,5 +137,5 @@ function ruledOut(
         : all === 2
           ? 'both places'
           : `all ${all} places`;
-  return `${they} out ${places} found for your ${STOPS[category]}.`;
+  return `${they} out ${places} found for your ${isCategory(category) ? STOPS[category] : 'named stop'}.`;
 }

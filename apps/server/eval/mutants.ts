@@ -16,6 +16,7 @@ import {
   AVALON,
   AVALON_STOP,
   COFFEE,
+  COSTCO,
   ESSO,
   FAR_MALL,
   FOGHORN,
@@ -26,6 +27,7 @@ import {
   NOT_FUEL,
   PLAIN_MALL,
   TIMS,
+  VILLAGE,
   W,
 } from './fixtures.js';
 import type { StepRun, Tamper } from './harness.js';
@@ -58,6 +60,12 @@ const sendTo =
 
 const stops = (...categories: string[]) =>
   categories.map((category) => ({ category, strength: 'must' }));
+
+/** The server sends a record without a named place back once. This model sends the same again. */
+const insist = (...recorded: Parameters<typeof record>) => [
+  { tools: [record(...recorded)] },
+  ...trip(...recorded),
+];
 
 /** Shows the runner-up as if it had won. */
 const showRunnerUp: Tamper = ({ response }) => {
@@ -717,13 +725,13 @@ export const MUTANTS: readonly Mutant[] = [
     caseId: 'NAME-3',
     behaviour: 'records a named stop without its name',
     caughtBy: /the stops are coffee, expected tims/,
-    step: { index: 0, change: { script: () => trip('Avalon Mall', stops('coffee')) } },
+    step: { index: 0, change: { script: () => insist('Avalon Mall', stops('coffee')) } },
   },
   {
     caseId: 'NAME-4',
     behaviour: 'plans another pharmacy when the named one is not found',
     caughtBy: /kind is plan, expected cannot_plan/,
-    step: { index: 0, change: { script: () => trip('Avalon Mall', stops('pharmacy')) } },
+    step: { index: 0, change: { script: () => insist('Avalon Mall', stops('pharmacy')) } },
   },
   {
     caseId: 'NAME-5',
@@ -1147,5 +1155,98 @@ export const MUTANTS: readonly Mutant[] = [
       const text = JSON.stringify({ name: 'Avalon Mall' });
       sent.push({ role: 'user', content: [{ type: 'text', text }] });
     },
+  },
+  // ---- stops by their name alone ----
+  {
+    caseId: 'PLACE-1',
+    behaviour: 'goes to another mall than the one that was named',
+    caughtBy: /uses harbour as a nameless stop.*lacks the required stop "Village Mall"/,
+    tamper: changePlan((plan, issue) => {
+      const [first] = plan.stops;
+      if (first) Object.assign(first, { ref: issue(HARBOUR), name: HARBOUR.name });
+    }),
+  },
+  {
+    caseId: 'PLACE-1',
+    behaviour: 'drops the mall from the plan',
+    caughtBy: /lacks the required stop "Village Mall"/,
+    tamper: changePlan((plan) => plan.stops.shift()),
+  },
+  {
+    caseId: 'PLACE-1',
+    behaviour: 'goes for coffee before the mall',
+    caughtBy: /stop order is coffee,place, expected place,coffee/,
+    tamper: swapStops,
+  },
+  {
+    caseId: 'PLACE-2',
+    behaviour: 'does not say beside Confirm that the mall is missing',
+    caughtBy: /what was not mentioned is told as "", not as "You mentioned "Village Mall"/,
+    tamper: changePlan((plan) => (plan.checkBeforeConfirm = [])),
+  },
+  {
+    caseId: 'PLACE-2',
+    behaviour: 'does not say on the plan that the mall is missing',
+    caughtBy: /a plan does not warn about what was not mentioned/,
+    tamper: changePlan((plan) => (plan.warnings = [])),
+  },
+  {
+    caseId: 'PLACE-6',
+    behaviour: 'plans the trip without the place that cannot be verified',
+    caughtBy: /kind is plan, expected cannot_plan/,
+    step: { index: 0, change: { script: () => insist('Best Buy', []) } },
+  },
+  {
+    caseId: 'PLACE-7',
+    behaviour: 'takes some mall for "a mall"',
+    caughtBy: /kind is plan, expected cannot_plan/,
+    step: {
+      index: 0,
+      change: {
+        text: 'Stop at Village Mall and take me to Best Buy',
+        script: () =>
+          trip('Best Buy', [{ category: 'other', strength: 'must', place_query: 'Village Mall' }]),
+      },
+    },
+  },
+  {
+    caseId: 'PLACE-8',
+    behaviour: 'takes a store without fuel for the gas stop, as a place without a kind',
+    caughtBy: /uses costco as a nameless stop.*lacks the required fuel stop/,
+    tamper: changePlan((plan, issue) => {
+      const [first] = plan.stops;
+      if (!first) return;
+      Object.assign(first, { ref: issue(COSTCO), name: COSTCO.name });
+      delete first.category;
+    }),
+  },
+  {
+    caseId: 'PLACE-9',
+    behaviour: 'ends the trip at the place that was asked for first',
+    caughtBy: /destination is village, expected bestbuy/,
+    tamper: changePlan((plan) => plan.stops.reverse()),
+  },
+  {
+    caseId: 'PLACE-10',
+    behaviour: 'does not say how an unclear order was read',
+    caughtBy: /the note is missing: The order in your request was not clear/,
+    tamper: changePlan((plan) => (plan.notes = [])),
+  },
+  {
+    caseId: 'PLACE-13',
+    behaviour: 'prefers a mall by its type to the one with the whole name',
+    caughtBy: /the stops are village, expected whole-name/,
+    tamper: changePlan((plan, issue) => {
+      const [first] = plan.stops;
+      if (first) Object.assign(first, { ref: issue(VILLAGE), name: VILLAGE.name });
+    }),
+  },
+  {
+    caseId: 'PLACE-15',
+    behaviour: 'hides that the place is a gas station',
+    caughtBy: /uses esso as a nameless stop/,
+    tamper: changePlan((plan) => {
+      delete plan.stops[0]?.category;
+    }),
   },
 ];

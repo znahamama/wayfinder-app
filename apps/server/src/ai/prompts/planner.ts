@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-export const PROMPT_VERSION = 'planner.v3.2';
+export const PROMPT_VERSION = 'planner.v3.3';
 
 export const PLANNER_PROMPT = readFileSync(
   path.join(import.meta.dirname, `${PROMPT_VERSION}.md`),
